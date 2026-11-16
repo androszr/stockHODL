@@ -601,10 +601,10 @@ change must work on every iPhone size the app already supports.
     three tokens sit outside sRGB and inside Display P3, so pre-flattening
     would visibly dull them against the browser on the same phone.
 
-  `pnpm ios:gen` runs both. The `contracts` job in `ci.yml` reruns them and
-  fails on `git diff --exit-code` — that check IS the anti-drift mechanism, and
-  it runs on ubuntu because the codegen is Node. The same job greps the client
-  for `Double(`: non-negotiable #1 ported, with `Charts/PlotPoints.swift` the
+  `pnpm ios:gen` runs both. No workflow currently regenerates the Swift
+  contracts (the `contracts` job in `ci.yml` no longer exists), so the
+  anti-drift check is run locally: `pnpm ios:gen && git diff --exit-code
+  ios/StockHODLShared/Generated/`. The CI grep for `Double(` covers the client: non-negotiable #1 ported, with `Charts/PlotPoints.swift` the
   one allowlisted exception when Swift Charts arrives in C3.
 
   **Three targets, two source folders.** `ios/StockHODL/` is the app;
@@ -1607,8 +1607,10 @@ change must work on every iPhone size the app already supports.
   is a second view over the SAME `LiveStore` the Holdings tab reads — no
   second stream, no second poll, no request of its own. It shows every
   portfolio, ignoring the scope chips, exactly as the web Dashboard does.
-  `HoldingsSort.swift` (six orderings, raw decimal keys, unknown as its own
-  bucket — its TypeScript original was retired 2026-09-23) gives BOTH screens the sort picker the
+  `HoldingsSort.swift` (eight orderings — Today added 2026-11-16,
+  plans/2026-11-16-ios-sort-by-todays-move.md; the raw twins `dayPctRaw` /
+  `extendedPctRaw` ride beside the formatted figures; raw decimal keys, unknown
+  as its own bucket — its TypeScript original was retired 2026-09-23) gives BOTH screens the sort picker the
   phone had nowhere; each remembers separately, as on the web.
 
   **Options on the phone (S3, 2026-08-18)** needed five bearer routes, all

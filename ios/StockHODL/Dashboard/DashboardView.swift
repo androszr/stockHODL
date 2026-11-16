@@ -234,7 +234,8 @@ struct DashboardView: View {
             HoldingSortKeys(
                 symbol: row.statics.symbol,
                 valueRaw: row.live?.valuePLNRaw,
-                profitRaw: row.live?.unrealizedPLNRaw
+                profitRaw: row.live?.unrealizedPLNRaw,
+                todayRaw: row.live?.todayMoveRaw
             )
         }
     }

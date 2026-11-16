@@ -180,12 +180,23 @@ enum DemoBook {
 
     // MARK: - Live payload
 
+    /// "+1,15%" / "−1,40%" -> "1.15" / "-1.40": the ordering twin the server
+    /// would send beside the formatted figure.
+    static func rawPercent(_ text: String) -> String {
+        text.replacingOccurrences(of: "%", with: "")
+            .replacingOccurrences(of: "+", with: "")
+            .replacingOccurrences(of: "−", with: "-")
+            .replacingOccurrences(of: ",", with: ".")
+    }
+
     static func liveHolding(_ row: Row) -> LiveHolding {
         LiveHolding(
             cachedPrice: nil,
             dayPct: figure(row.dayPct, row.dayDirection),
+            dayPctRaw: rawPercent(row.dayPct),
             direction: .gain,
             extended: nil,
+            extendedPctRaw: nil,
             instrumentId: row.instrumentId,
             price: usd(row.priceUSD),
             unrealizedPct: row.unrealizedPct,

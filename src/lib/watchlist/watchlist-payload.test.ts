@@ -65,6 +65,9 @@ describe('composeWatchlistPayload — figure composition', () => {
     expect(i.dayPct?.text).toBe(fmtPct(dec(quote().dayChangePct!)));
     expect(i.dayPct?.direction).toBe('gain');
     expect(i.extended).toBeNull();
+    // Holdings-only ordering twins must not leak onto the watchlist wire shape.
+    expect(i).not.toHaveProperty('dayPctRaw');
+    expect(i).not.toHaveProperty('extendedPctRaw');
   });
 
   it('nulls every figure for a wrong-currency quote — never the wrong money', () => {

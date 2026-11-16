@@ -166,6 +166,10 @@ export interface LiveHolding {
   extended:
     | (LiveFigure & { kind: 'early' | 'late'; live: boolean; endedAtMs: number | null })
     | null;
+  /** Ordering twin of `dayPct` — decimal string, never rendered; null exactly when `dayPct` is. */
+  dayPctRaw: string | null;
+  /** Ordering twin of `extended.text` — decimal string, never rendered; null exactly when `extended` is. */
+  extendedPctRaw: string | null;
   /** Formatted PLN amount, '+'-signed on gains; null without quote + rate. */
   unrealizedPLN: string | null;
   /** fmtPct output — already '—' when the percentage is undefined. */
@@ -368,6 +372,8 @@ export interface QuoteFigures {
   price: LiveHolding['price'];
   dayPct: LiveHolding['dayPct'];
   extended: LiveHolding['extended'];
+  dayPctRaw: LiveHolding['dayPctRaw'];
+  extendedPctRaw: LiveHolding['extendedPctRaw'];
 }
 
 /**
@@ -393,6 +399,10 @@ export function quoteFigures(
 
   return {
     price: usable ? fmtMoney(dec(usable.price), currency) : null,
+    // Ordering twins: emitted from the SAME Decimals, null in lockstep.
+    dayPctRaw: dayPctDec === null ? null : toNumeric(dayPctDec),
+    extendedPctRaw:
+      extPctDec === null || usable?.extendedKind == null ? null : toNumeric(extPctDec),
     dayPct:
       dayPctDec === null ? null : { text: fmtPct(dayPctDec), direction: directionOf(dayPctDec) },
     extended:
@@ -471,6 +481,8 @@ function composeSlice(
       cachedPrice,
       dayPct: figures.dayPct,
       extended: figures.extended,
+      dayPctRaw: figures.dayPctRaw,
+      extendedPctRaw: figures.extendedPctRaw,
       unrealizedPLN: p.unrealizedPLN === null ? null : signedMoney(p.unrealizedPLN, 'PLN'),
       unrealizedPct: fmtPct(pct),
       direction: directionOf(p.unrealizedPLN),

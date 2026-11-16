@@ -20,13 +20,17 @@ enum LiveFixture {
         valuePLN: String? = "12 345,67 PLN",
         dayPct: LiveFigure? = nil,
         extended: ExtendedFigure? = nil,
-        cachedPrice: CachedPrice? = nil
+        cachedPrice: CachedPrice? = nil,
+        dayPctRaw: String? = nil,
+        extendedPctRaw: String? = nil
     ) -> LiveHolding {
         LiveHolding(
             cachedPrice: cachedPrice,
             dayPct: dayPct,
+            dayPctRaw: dayPctRaw,
             direction: direction,
             extended: extended,
+            extendedPctRaw: extendedPctRaw,
             instrumentId: instrumentId,
             price: price,
             unrealizedPct: "+12,30%",

@@ -67,6 +67,10 @@ export const liveHoldingSchema = z.object({
   cachedPrice: cachedPriceSchema.nullable(),
   dayPct: liveFigureSchema.nullable(),
   extended: extendedFigureSchema.nullable(),
+  /** Ordering twin of `dayPct` — decimal string, never rendered; null exactly when `dayPct` is null. */
+  dayPctRaw: decimalStringSchema.nullable(),
+  /** Ordering twin of `extended.text` — decimal string, never rendered; null exactly when `extended` is null. */
+  extendedPctRaw: decimalStringSchema.nullable(),
   unrealizedPLN: displayStringSchema.nullable(),
   unrealizedPct: displayStringSchema,
   direction: directionSchema,
