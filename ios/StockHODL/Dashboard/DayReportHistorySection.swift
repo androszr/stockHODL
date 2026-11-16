@@ -175,22 +175,12 @@ private struct DayReportHistoryRow: View {
 /// Holds the list's place while page one is in flight — three pulsing
 /// placeholder rows, the `OptionsSectionSkeleton` idiom.
 private struct DayReportHistorySkeleton: View {
-    @State private var pulse = false
-
     var body: some View {
         VStack(spacing: 8) {
             ForEach(0..<3, id: \.self) { _ in
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(Color(Tokens.surface1))
-                    .frame(height: 44)
-                    .opacity(pulse ? 0.5 : 1)
+                SkeletonBlock(height: 44)
             }
         }
         .padding(.top, 8)
-        .onAppear {
-            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
-                pulse = true
-            }
-        }
     }
 }

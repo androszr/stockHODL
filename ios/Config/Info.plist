@@ -52,6 +52,21 @@
 	<key>KeychainService</key>
 	<string>$(KEYCHAIN_SERVICE)</string>
 
+	<!-- The launch screen: the bull mark on the app's background. A launch
+	     screen runs no code, so both names point into the app's own
+	     Assets.xcassets. LaunchBackground.colorset is GENERATED from the surface-0 token
+	     by `pnpm tokens:gen`; LaunchMark is the 96 pt bull mark. Keep this dict
+	     identical in Info.plist and Info-Debug.plist. -->
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+		<key>UIImageName</key>
+		<string>LaunchMark</string>
+		<key>UIImageRespectsSafeAreaInsets</key>
+		<false/>
+	</dict>
+
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 

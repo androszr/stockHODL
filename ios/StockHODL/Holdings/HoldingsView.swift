@@ -68,7 +68,7 @@ struct HoldingsView: View {
     @ViewBuilder
     private var content: some View {
         if store.isLoading {
-            ProgressView().tint(Color(Tokens.textMuted))
+            HoldingsSkeleton()
         } else if let message = store.errorMessage, store.bootstrap == nil {
             LoadFailureView(message: message, isOffline: !store.stale.isConnected) {
                 Task { await store.refresh() }

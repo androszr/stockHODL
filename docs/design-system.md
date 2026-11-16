@@ -4,7 +4,7 @@ The iPhone app uses Quiet Precision: one leading financial figure or task per sc
 
 ## Source of truth
 
-`src/styles/tokens.css` is the only color-literal source. Dark and light semantic roles (`surface-0`, `surface-1`, `surface-2`, `text-*`, `accent`, `accent-contrast`, `gain`, `loss`) are converted by `pnpm tokens:gen` into `ios/StockHODLShared/Generated/Tokens.swift`. Never edit generated Swift or add a color literal to a view. The app and widgets both consume the generated palette. The dark accent has a dark `accent-contrast` label; the light accent has a light label.
+`src/styles/tokens.css` is the only color-literal source. Dark and light semantic roles (`surface-0`, `surface-1`, `surface-2`, `text-*`, `accent`, `accent-contrast`, `gain`, `loss`) are converted by `pnpm tokens:gen` into `ios/StockHODLShared/Generated/Tokens.swift`. Never edit generated Swift or add a color literal to a view. The one other generated colour is the launch background: `pnpm tokens:gen` also writes `ios/StockHODL/Assets.xcassets/LaunchBackground.colorset/Contents.json` from `surface-0` (a launch screen runs no code, so it can only name an asset-catalog colour); never edit it by hand. The app and widgets both consume the generated palette. The dark accent has a dark `accent-contrast` label; the light accent has a light label.
 
 `ios/StockHODL/Design/QuietDesign.swift` owns named spacing (4/8/12/16/20/24/32 pt), radii (10/16 pt), and scalable type roles. Use system text styles so Dynamic Type grows naturally. `QuietFinancialValue` renders an already formatted amount with tabular digits; it never parses or changes the amount or unit. Use a whole server string, including currency. `QuietLabeledFigure` keeps Today and Total P/L explicit. `QuietGroup` supplies an opaque grouped surface without a repeated border. `QuietSectionHeading` gives sections a consistent title and VoiceOver header trait. `QuietHitRegion` provides a 44 pt minimum target.
 
@@ -27,7 +27,7 @@ QuietGroup {
 - Amount and currency wrap together. Rows reflow at accessibility sizes; no fixed height or one-line limit applies to a monetary value. Controls have at least 44 × 44 pt hit regions.
 - Keep cached timestamps, stale notices, partial and excluded-symbol notes, estimates, market session labels, and missing-value dashes. A fetch timestamp is not a trade timestamp. PLN holdings and USD options have separate summaries.
 - Charts keep server data, modes, ranges, trade marks, and session semantics. The Holdings overview starts collapsed so a position is visible on opening the tab; its visible disclosure opens a 160 pt plot. Detailed plots retain 220 pt. Range and metric/style controls occupy separate rows.
-- VoiceOver reads identity, figure, change, then action. Do not put fast-changing market values in a forced live region. `StaleBar` suppresses its entrance motion when Reduce Motion is on.
+- VoiceOver reads identity, figure, change, then action. Do not put fast-changing market values in a forced live region. `StaleBar` suppresses its entrance motion when Reduce Motion is on. Loading placeholders are `SkeletonBlock` (`Design/Skeleton.swift`); the pulse stops and the block rests at a fixed dimmed opacity when Reduce Motion is on.
 - Native form sections retain persistent labels, currencies, inline validation and Cancel/Save. Apply these roles to surrounding copy and controls while keeping the system's input behavior.
 
 ## Widget extension

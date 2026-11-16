@@ -49,8 +49,9 @@ struct RootView: View {
             case .checking:
                 // No spinner. The stored-token check is one request and a
                 // flash of "loading" that resolves in 200ms reads as a
-                // glitch, not as progress.
-                Color(Tokens.surface0).ignoresSafeArea()
+                // glitch, not as progress. The hold view is the launch
+                // screen continued: same mark, same background.
+                LaunchHoldView()
 
             case .signedOut, .signingIn:
                 SignInView(store: store)

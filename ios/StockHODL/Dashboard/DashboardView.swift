@@ -82,7 +82,7 @@ struct DashboardView: View {
     @ViewBuilder
     private var content: some View {
         if store.isLoading {
-            ProgressView().tint(Color(Tokens.textMuted))
+            DashboardSkeleton(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
         } else if let message = store.errorMessage, store.bootstrap == nil {
             // The strip survives a holdings failure. It has its own store, its
             // own payload and its own disk cache, so a dead holdings fetch
@@ -336,8 +336,6 @@ struct DashboardView: View {
 /// exist, just enough to read as "a grid is coming" rather than as a stray
 /// decoration.
 private struct OptionsSectionSkeleton: View {
-    @State private var pulse = false
-
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
@@ -345,7 +343,7 @@ private struct OptionsSectionSkeleton: View {
                     .font(.system(.subheadline, weight: .semibold))
                     .foregroundStyle(Color(Tokens.textPrimary))
                 Spacer(minLength: 8)
-                block(width: 64, height: 14)
+                SkeletonBlock(width: 64, height: 14)
             }
 
             LazyVGrid(
@@ -353,23 +351,11 @@ private struct OptionsSectionSkeleton: View {
                 spacing: 8
             ) {
                 ForEach(0..<4, id: \.self) { _ in
-                    block(height: 76)
+                    SkeletonBlock(height: 76)
                 }
             }
             .padding(.top, 8)
         }
         .padding(.top, 12)
-        .onAppear {
-            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
-                pulse = true
-            }
-        }
-    }
-
-    private func block(width: CGFloat? = nil, height: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: 8, style: .continuous)
-            .fill(Color(Tokens.surface1))
-            .frame(width: width, height: height)
-            .opacity(pulse ? 0.5 : 1)
     }
 }
