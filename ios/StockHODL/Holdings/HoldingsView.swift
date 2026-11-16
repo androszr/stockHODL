@@ -360,7 +360,8 @@ extension HoldingsView {
             HoldingSortKeys(
                 symbol: store.staticHolding(for: holding)?.symbol ?? "",
                 valueRaw: holding.valuePLNRaw,
-                profitRaw: holding.unrealizedPLNRaw
+                profitRaw: holding.unrealizedPLNRaw,
+                todayRaw: holding.todayMoveRaw
             )
         }
     }

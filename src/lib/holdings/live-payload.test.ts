@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { PriceTick } from '@/lib/market-data/provider';
-import { dec, fmtMoney, fmtPct, pctChange } from '@/lib/money';
+import { dec, fmtMoney, fmtPct, pctChange, toNumeric } from '@/lib/money';
 
 import {
   applyPriceTick,
@@ -260,6 +260,51 @@ describe('composeLivePayload — raw sort keys travel beside the formatted figur
     expect(h.valuePLNRaw).toBeNull();
     expect(h.unrealizedPLN).toBeNull();
     expect(h.unrealizedPLNRaw).toBeNull();
+  });
+
+  it('day and extended twins are dec()-equal to the Decimals the formatted figures show', () => {
+    const payload = composeLivePayload(
+      inputs(),
+      new Map([
+        ['AAPL', quote({ extendedKind: 'late', extendedChangePct: '-0.0255', extendedEndedAtMs: 1 })],
+      ]),
+    );
+    const h = payload.holdings[0];
+    expect(h.dayPct).not.toBeNull();
+    expect(h.dayPctRaw).toBe(toNumeric(dec(quote().dayChangePct!)));
+    expect(h.extended).not.toBeNull();
+    expect(dec(h.extendedPctRaw!).equals(dec('-0.0255'))).toBe(true);
+  });
+
+  it('regular session with no extended reading: extendedPctRaw null, dayPctRaw present', () => {
+    const h = composeLivePayload(inputs(), new Map([['AAPL', quote()]])).holdings[0];
+    expect(h.extended).toBeNull();
+    expect(h.extendedPctRaw).toBeNull();
+    expect(h.dayPctRaw).not.toBeNull();
+  });
+
+  it('wrong-currency and no-quote rows: both pct twins null with the formatted figures', () => {
+    const wrong = composeLivePayload(inputs(), new Map([['AAPL', quote({ currency: 'PLN' })]]))
+      .holdings[0];
+    expect(wrong.dayPct).toBeNull();
+    expect(wrong.extended).toBeNull();
+    expect(wrong.dayPctRaw).toBeNull();
+    expect(wrong.extendedPctRaw).toBeNull();
+
+    const none = composeLivePayload(inputs(), new Map()).holdings[0];
+    expect(none.dayPct).toBeNull();
+    expect(none.dayPctRaw).toBeNull();
+    expect(none.extendedPctRaw).toBeNull();
+  });
+
+  it('a streamed tick moves dayPctRaw with dayPct.text', () => {
+    const base = new Map([['AAPL', quote()]]);
+    const before = composeLivePayload(inputs(), base).holdings[0];
+    const after = composeLivePayload(inputs(), applyPriceTick(base, TICK, 'open')).holdings[0];
+    expect(after.dayPctRaw).not.toBe(before.dayPctRaw);
+    // 105 -> 112 is +6.6666...%
+    expect(dec(after.dayPctRaw!).equals(dec(toNumeric(pctChange(dec('105'), dec('112'))!)))).toBe(true);
+    expect(after.dayPct?.text).toBe(fmtPct(dec(after.dayPctRaw!)));
   });
 });
 

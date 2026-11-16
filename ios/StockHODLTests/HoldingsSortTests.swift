@@ -3,25 +3,26 @@ import Testing
 
 @testable import StockHODL
 
-/// Ported case for case from the TypeScript suite retired on 2026-09-23; this
-/// file is now the spec.
-///
-/// The two clients sort the same portfolio and the user compares them, so
-/// these are not "some sort tests" — they are the web suite, restated. Any
-/// case that exists there and not here is a way the two lists can disagree.
+/// The spec for `HoldingsSort` (the TypeScript original was retired on
+/// 2026-09-23). Every ordering rule is pinned here.
 private struct Row {
     let symbol: String
     let valueRaw: String?
     let profitRaw: String?
+    var todayRaw: String? = nil
 }
 
-private func row(_ symbol: String, _ valueRaw: String?, _ profitRaw: String?) -> Row {
-    Row(symbol: symbol, valueRaw: valueRaw, profitRaw: profitRaw)
+private func row(
+    _ symbol: String, _ valueRaw: String?, _ profitRaw: String?, today: String? = nil
+) -> Row {
+    Row(symbol: symbol, valueRaw: valueRaw, profitRaw: profitRaw, todayRaw: today)
 }
 
 private func symbols(_ rows: [Row], _ sort: HoldingsSort) -> [String] {
     sortHoldings(rows, by: sort) {
-        HoldingSortKeys(symbol: $0.symbol, valueRaw: $0.valueRaw, profitRaw: $0.profitRaw)
+        HoldingSortKeys(
+            symbol: $0.symbol, valueRaw: $0.valueRaw, profitRaw: $0.profitRaw,
+            todayRaw: $0.todayRaw)
     }
     .map(\.symbol)
 }
@@ -169,16 +170,17 @@ struct HoldingsSortTotalityTests {
 
 @Suite("Holdings sort — the menu and its memory")
 struct HoldingsSortPreferenceTests {
-    /// The six keys and their order are the web's `SORT_OPTIONS` verbatim.
-    @Test("the six orderings mirror the web, in order")
-    func mirrorsWeb() {
+    /// The raw values are the stored contract; their order is the menu order.
+    @Test("the eight orderings, in menu order")
+    func eightOrderings() {
         #expect(HoldingsSort.allCases.map(\.rawValue) == [
             "name-asc", "name-desc", "value-desc", "value-asc", "profit-desc", "profit-asc",
+            "today-desc", "today-asc",
         ])
         #expect(HoldingsSort.fallback == .valueDesc)
     }
 
-    @Test("a stored value is honoured only while it is still one of the six")
+    @Test("a stored value is honoured only while it is still a known key")
     func parsesStored() {
         #expect(HoldingsSort.parse(stored: "profit-asc") == .profitAsc)
         #expect(HoldingsSort.parse(stored: "value-sideways") == nil)
@@ -200,6 +202,14 @@ struct HoldingsSortPreferenceTests {
         #expect(HoldingsSort.remembered(for: .dashboard, in: defaults) == .profitDesc)
     }
 
+    @Test("a remembered Today choice round-trips")
+    func todayRoundTrips() {
+        let defaults = UserDefaults(suiteName: "sort-tests-\(UUID().uuidString)")!
+        HoldingsSort.todayDesc.remember(for: .holdings, in: defaults)
+        #expect(HoldingsSort.remembered(for: .holdings, in: defaults) == .todayDesc)
+        #expect(HoldingsSort.parse(stored: "today-asc") == .todayAsc)
+    }
+
     /// A key dropped between two builds must fall back, not crash and not
     /// silently order by something else.
     @Test("an unknown stored key falls back rather than sticking")
@@ -207,5 +217,78 @@ struct HoldingsSortPreferenceTests {
         let defaults = UserDefaults(suiteName: "sort-tests-\(UUID().uuidString)")!
         defaults.set("value-sideways", forKey: HoldingsSort.Screen.holdings.rawValue)
         #expect(HoldingsSort.remembered(for: .holdings, in: defaults) == .valueDesc)
+    }
+}
+
+@Suite("Holdings sort — today's move")
+struct HoldingsSortTodayTests {
+    private let moves = [
+        row("SMALL", nil, nil, today: "0.30000000"),
+        row("BIG", nil, nil, today: "5.20000000"),
+        row("DOWN", nil, nil, today: "-2.10000000"),
+    ]
+
+    @Test("today-desc puts the biggest gain first")
+    func desc() {
+        #expect(symbols(moves, .todayDesc) == ["BIG", "SMALL", "DOWN"])
+    }
+
+    @Test("today-asc puts the biggest loss first")
+    func asc() {
+        #expect(symbols(moves, .todayAsc) == ["DOWN", "SMALL", "BIG"])
+    }
+
+    @Test("a row with no day move sinks in BOTH directions, below a loss")
+    func nilSinks() {
+        let rows = moves + [row("NONE", "1", "1", today: nil)]
+        #expect(symbols(rows, .todayDesc) == ["BIG", "SMALL", "DOWN", "NONE"])
+        #expect(symbols(rows, .todayAsc) == ["DOWN", "SMALL", "BIG", "NONE"])
+    }
+
+    @Test("an unparseable move joins the nil bucket")
+    func unparseable() {
+        let rows = [row("JUNK", nil, nil, today: "n/a"), row("DOWN", nil, nil, today: "-2")]
+        #expect(symbols(rows, .todayDesc) == ["DOWN", "JUNK"])
+        #expect(symbols(rows, .todayAsc) == ["DOWN", "JUNK"])
+    }
+
+    @Test("equal moves tie-break by symbol")
+    func ties() {
+        let rows = [row("BBB", nil, nil, today: "1.5"), row("AAA", nil, nil, today: "1.5")]
+        #expect(symbols(rows, .todayDesc) == ["AAA", "BBB"])
+        #expect(symbols(rows, .todayAsc) == ["AAA", "BBB"])
+    }
+
+    @Test("a 9 vs 10 digit trap orders numerically")
+    func digitTrap() {
+        let rows = [row("AAA", nil, nil, today: "9"), row("BBB", nil, nil, today: "10")]
+        #expect(symbols(rows, .todayDesc) == ["BBB", "AAA"])
+    }
+}
+
+@Suite("Holdings sort — which figure is today's")
+struct HoldingsSortTodayFigureTests {
+    private let day = LiveFigure(direction: .gain, text: "+1,00%")
+    private let ext = ExtendedFigure(
+        direction: .loss, endedAtMs: nil, kind: .early, live: true, text: "-3,00%")
+
+    @Test("no extended reading: the day move")
+    func dayWhenNoExtended() {
+        let h = LiveFixture.holding(
+            instrumentId: "a", dayPct: day, dayPctRaw: "1.00000000", extendedPctRaw: nil)
+        #expect(h.todayMoveRaw == "1.00000000")
+    }
+
+    @Test("extended shown: the extended move, even beside a day move")
+    func extendedWins() {
+        let h = LiveFixture.holding(
+            instrumentId: "a", dayPct: day, extended: ext,
+            dayPctRaw: "1.00000000", extendedPctRaw: "-3.00000000")
+        #expect(h.todayMoveRaw == "-3.00000000")
+    }
+
+    @Test("neither: nil")
+    func neither() {
+        #expect(LiveFixture.holding(instrumentId: "a").todayMoveRaw == nil)
     }
 }

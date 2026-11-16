@@ -275,6 +275,8 @@ describe('livePayloadSchema mirrors the real composer', () => {
         'cachedPrice',
         'dayPct',
         'extended',
+        'dayPctRaw',
+        'extendedPctRaw',
         'unrealizedPLN',
         'unrealizedPct',
         'direction',

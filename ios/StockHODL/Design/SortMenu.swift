@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What an ordering has to offer to be a menu row.
 ///
-/// The protocol exists because there are TWO orderings — `HoldingsSort` (six)
+/// The protocol exists because there are TWO orderings — `HoldingsSort` (eight)
 /// and `OptionsSort` (eight, expiry first) — which the web keeps as separate
 /// comparators for good reasons but renders through ONE picker
 /// (`src/components/ui/sort-menu.tsx`). Same arrangement here: two

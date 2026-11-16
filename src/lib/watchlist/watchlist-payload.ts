@@ -47,7 +47,7 @@ export interface WatchlistInputs {
 }
 
 /** One tile's live half: figures only — identity ships with the page. */
-export interface LiveWatchItem extends QuoteFigures {
+export interface LiveWatchItem extends Omit<QuoteFigures, 'dayPctRaw' | 'extendedPctRaw'> {
   instrumentId: string;
   /** Which section this item files under — the server's verdict, rendered
    *  as-is on the phone. */
@@ -81,10 +81,13 @@ export function composeWatchlistPayload(
     const usable = quote && quote.currency === item.currency ? quote : undefined;
     const lines = inputs.targetsByInstrument.get(item.instrumentId) ?? [];
     const target = targetStatusFor(lines, usable?.price ?? null, item.currency);
+    // The holdings-only ordering twins are not part of the watchlist wire shape.
+    const full = quoteFigures(quote, item.currency);
+    const figures = { price: full.price, dayPct: full.dayPct, extended: full.extended };
     return {
       item: {
         instrumentId: item.instrumentId,
-        ...quoteFigures(quote, item.currency),
+        ...figures,
         targetGroup: targetGroupFor(target),
         target,
       },

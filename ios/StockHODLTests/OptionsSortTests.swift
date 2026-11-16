@@ -184,9 +184,9 @@ struct OptionsSortTotalityTests {
         #expect(sortOptionCards(rows, by: .valueDesc).map(\.key) == ["O:AAPL1#a", "O:AAPL1#b"])
     }
 
-    /// The eight keys and their order are the web's `OPTION_SORT_OPTIONS`
-    /// verbatim — expiry first, then the six Holdings entries in their exact
-    /// existing wording, so one vocabulary spans both screens.
+    /// The eight keys and their order are specified by this suite — expiry
+    /// first, then the six Holdings entries in their exact existing wording,
+    /// so one vocabulary spans both screens.
     @Test("the eight orderings mirror the web, in order")
     func mirrorsWeb() {
         #expect(OptionsSort.allCases.map(\.rawValue) == [

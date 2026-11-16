@@ -302,8 +302,10 @@ struct LivePayload: Codable, Sendable {
 struct LiveHolding: Codable, Sendable {
     let cachedPrice: CachedPrice?
     let dayPct: LiveFigure?
+    let dayPctRaw: String?
     let direction: Direction
     let extended: ExtendedFigure?
+    let extendedPctRaw: String?
     let instrumentId: String
     let price: String?
     let unrealizedPct: String
@@ -315,8 +317,10 @@ struct LiveHolding: Codable, Sendable {
     enum CodingKeys: String, CodingKey {
         case cachedPrice = "cachedPrice"
         case dayPct = "dayPct"
+        case dayPctRaw = "dayPctRaw"
         case direction = "direction"
         case extended = "extended"
+        case extendedPctRaw = "extendedPctRaw"
         case instrumentId = "instrumentId"
         case price = "price"
         case unrealizedPct = "unrealizedPct"
