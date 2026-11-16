@@ -24,6 +24,7 @@ struct LaunchScreenTests {
     }
 
     @Test("the launch mark is in the app bundle at the hold view's width")
+    @MainActor
     func markWidth() {
         let image = UIImage(named: "LaunchMark")
         #expect(image != nil)
