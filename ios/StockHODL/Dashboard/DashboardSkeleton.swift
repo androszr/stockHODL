@@ -36,19 +36,19 @@ struct SkeletonSummaryGroup: View {
         // No `QuietGroup`: its surface is the blocks' own colour, which would
         // hide them.
         VStack(alignment: .leading, spacing: QuietDesign.Space.medium) {
-                SkeletonBlock(width: 140, height: 14)
-                SkeletonBlock(width: 200, height: 34)
-                HStack {
-                    SkeletonBlock(width: 60, height: 14)
-                    Spacer(minLength: QuietDesign.Space.small)
-                    SkeletonBlock(width: 110, height: 14)
-                }
-                HStack {
-                    SkeletonBlock(width: 60, height: 14)
-                    Spacer(minLength: QuietDesign.Space.small)
-                    SkeletonBlock(width: 110, height: 14)
-                }
+            SkeletonBlock(width: 140, height: 14)
+            SkeletonBlock(width: 200, height: 34)
+            HStack {
+                SkeletonBlock(width: 60, height: 14)
+                Spacer(minLength: QuietDesign.Space.small)
+                SkeletonBlock(width: 110, height: 14)
             }
+            HStack {
+                SkeletonBlock(width: 60, height: 14)
+                Spacer(minLength: QuietDesign.Space.small)
+                SkeletonBlock(width: 110, height: 14)
+            }
+        }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(QuietDesign.Space.group)
     }

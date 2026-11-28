@@ -5,8 +5,9 @@ import SwiftUI
 @testable import StockHODL
 
 /// Reads the MERGED Info.plist of the built bundle (`Bundle.main` is
-/// `StockHODL.app` under `TEST_HOST`, as in `PrivacyStringsTests`). The Release
-/// plist is covered by the plutil checks in the plan, not here.
+/// `StockHODL.app` under `TEST_HOST`, as in `PrivacyStringsTests`). That is the
+/// Debug plist; `src/lib/design/launch-plist-twins.test.ts` holds the Release
+/// twin to the same dict.
 @Suite("Launch screen")
 struct LaunchScreenTests {
     private var launchScreen: [String: Any]? {
