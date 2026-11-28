@@ -70,6 +70,7 @@ struct MacSidebarSectionTests {
     func deepLinkedDayReport() {
         let path: [Route] = [.dayReport(day: "2026-09-25", kind: .close)]
         #expect(MacSidebarSection.section(for: .holdings, path: path) == .dayReports)
+        #expect(MacSidebarSection.section(for: .dashboard, path: path) == .dayReports)
     }
 
     @Test("News pushed from the Watchlist stays on the Watchlist")

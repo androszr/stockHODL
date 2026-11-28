@@ -30,7 +30,18 @@ struct SummaryWidgetView: View {
         #endif
     }
 
+    /// Holdings tile opens the Holdings tab, Options tile the Options tab.
+    private var deepLink: URL {
+        WidgetDeepLink.url(side == .holdings ? .holdings : .options)
+    }
+
     var body: some View {
+        bodyContent
+            .widgetURL(deepLink)
+    }
+
+    @ViewBuilder
+    private var bodyContent: some View {
         if isAccessory {
             // Accessory families paint no background of their own, and a
             // widget that declares one anyway is refused a Lock Screen /

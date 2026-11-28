@@ -15,6 +15,8 @@ struct SettingsView: View {
     /// Optional for the same reason `store` on `ProfileView` is: absent means
     /// the row is not drawn, which is what a preview without a network wants.
     var notifications: NotificationsStore?
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         List {
@@ -97,6 +99,13 @@ struct SettingsView: View {
             await store.load()
             await notifications?.load()
         }
+        // Coming back from the system Settings page: re-read the OS
+        // permission so the caption and the lock clear on their own.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await notifications?.refreshAuthorizationStatus() }
+            }
+        }
     }
 
     /// The pause switch for the server's two daily reports — the pre-open
@@ -165,9 +174,16 @@ struct SettingsView: View {
             // A paused report has nothing to announce: the switch keeps its
             // stored value, and is not offered while it could do nothing.
             .disabled(locked || !notifications.dayReportsEnabled)
+            // Not `.disabled(locked)`: this is the way out of the locked state.
+            if notifications.isDeniedByOS {
+                Button("Open Settings") {
+                    if let url = NotificationSettingsLink.url { openURL(url) }
+                }
+                .foregroundStyle(Color(Tokens.accent))
+            }
         } footer: {
             if notifications.isDeniedByOS {
-                Text("Notifications are turned off for StockHODL in iOS Settings. Enable them there first.")
+                Text("Notifications are turned off for StockHODL in iOS Settings.")
             } else {
                 Text("Price alerts: a push when a stock you hold or watch moves 5% or more within 12 hours. Report notifications: a push about an hour before the US open and one after the close, each opening that day's Day report — only while Daily reports are on.")
             }
