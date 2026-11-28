@@ -61,8 +61,9 @@ struct RootView: View {
         }
         .task { await store.restore() }
         // A cold or backgrounded launch via the private URL scheme
-        // (`stockhodl://ticker/AAPL` or `stockhodl://dashboard`) — the same
-        // targets a notification tap reaches through `AppDelegate` +
+        // (`stockhodl://ticker/AAPL`, `stockhodl://day-report/…`, or a widget
+        // tap: `stockhodl://holdings`, `…://options`, `…://dashboard`) — the
+        // same targets a notification tap reaches through `AppDelegate` +
         // `PushCoordinator`. Handled here so it works even before
         // `SignedInView` exists yet.
         .onOpenURL { url in
@@ -249,24 +250,27 @@ struct SignedInView: View {
             Task { await notifications?.tokenReceived(token) }
         }
         // A tapped notification (or a cold launch via the URL scheme,
-        // forwarded here from `RootView`). Switching tabs is deliberate: a
-        // price alert is about a stock, and Holdings is where every stock
-        // page lives; the daily summary is about the whole portfolio, and the
-        // Dashboard is where that lives — regardless of which tab the user
-        // was last on.
-        .onChange(of: PushCoordinator.shared.pendingDestination) { _, destination in
+        // forwarded here from `RootView`, or a widget tap). Switching tabs is
+        // deliberate, regardless of which tab the user was last on. The
+        // tab-and-path decision lives in `DeepLinkLanding`: a price alert
+        // lands on the stock under Holdings; a Day report lands on the
+        // Dashboard, where the report history lives, so Back is that list.
+        // `initial: true`: a cold-launch URL open sets the destination while
+        // auth is still checking, before this view exists — a plain onChange
+        // never sees a value that was already there.
+        .onChange(of: PushCoordinator.shared.pendingDestination, initial: true) { _, destination in
             guard let destination else { return }
-            switch destination {
-            case let .ticker(symbol):
-                tab = .holdings
-                paths[.holdings] = [.instrument(symbol)]
-            case .dashboard:
-                tab = .dashboard
-                paths[.dashboard] = []
-            case let .dayReport(day, kind):
-                tab = .holdings
-                paths[.holdings] = [.dayReport(day: day, kind: kind)]
-            }
+            // A sheet would hide the tab switch behind it, so the tap would
+            // look like it did nothing.
+            isShowingProfile = false
+            isAddingWatchlist = false
+            isEditingWatchlist = false
+            isAddingTransaction = false
+            isAddingOption = false
+            isSearching = false
+            let landing = DeepLinkLanding.landing(for: destination)
+            tab = landing.tab
+            paths[landing.tab] = landing.path
             PushCoordinator.shared.pendingDestination = nil
         }
         // Environment rather than a constructor argument: a tile three screens

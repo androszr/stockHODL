@@ -124,4 +124,43 @@ struct PushDeepLinkTests {
     func dashboardIsNotASymbol() {
         #expect(PushDeepLink.symbol(fromURLString: "stockhodl://dashboard") == nil)
     }
+
+    @Test("a holdings link is the Holdings tab destination")
+    func holdingsLink() {
+        #expect(PushDeepLink.destination(from: URL(string: "stockhodl://holdings")!) == .holdings)
+    }
+
+    @Test("an options link is the Options tab destination")
+    func optionsLink() {
+        #expect(PushDeepLink.destination(from: URL(string: "stockhodl://options")!) == .options)
+    }
+
+    @Test("a tab link carrying a path is refused")
+    func tabLinksWithPath() {
+        #expect(PushDeepLink.destination(from: URL(string: "stockhodl://holdings/extra")!) == nil)
+        #expect(PushDeepLink.destination(from: URL(string: "stockhodl://options/AAPL")!) == nil)
+    }
+
+    @Test("a tab link never answers the ticker-only parse")
+    func tabLinkIsNotASymbol() {
+        #expect(PushDeepLink.symbol(fromURLString: "stockhodl://holdings") == nil)
+        #expect(PushDeepLink.symbol(fromURLString: "stockhodl://options") == nil)
+    }
+
+    @Test("the parser's scheme is the widget's scheme")
+    func schemeIsShared() {
+        #expect(PushDeepLink.urlScheme == WidgetDeepLink.scheme)
+    }
+
+    @Test("every widget URL reads back as its matching tab")
+    func widgetRoundTrip() {
+        for target in WidgetDeepLink.Target.allCases {
+            let expected: PushDeepLink.Destination = switch target {
+            case .holdings: .holdings
+            case .options: .options
+            case .dashboard: .dashboard
+            }
+            #expect(PushDeepLink.destination(from: WidgetDeepLink.url(target)) == expected)
+        }
+    }
 }

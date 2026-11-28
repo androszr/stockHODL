@@ -72,9 +72,11 @@ enum MacSidebarSection: String, CaseIterable, Hashable, Sendable {
     /// deep link, a tap inside a screen, or a sidebar click. A Holdings stack
     /// whose FIRST route is one of the four secondary destinations names that
     /// section, whatever its argument (a push to one day's report is still
-    /// Day reports); anything else is the tab's own section. Only Holdings
-    /// counts: the Watchlist's News row pushes onto the Watchlist stack, and
-    /// highlighting "News" there would move the window off the Watchlist.
+    /// Day reports); a Dashboard stack whose first route is a Day report
+    /// (opened from the history list or a report notification) is Day reports
+    /// too. Anything else is the tab's own section. No other tab counts: the
+    /// Watchlist's News row pushes onto the Watchlist stack, and highlighting
+    /// "News" there would move the window off the Watchlist.
     static func section(for tab: AppTab, path: [Route]) -> MacSidebarSection {
         if tab == .holdings, let first = path.first {
             switch first {
@@ -84,6 +86,9 @@ enum MacSidebarSection: String, CaseIterable, Hashable, Sendable {
             case .dayReport: return .dayReports
             default: break
             }
+        }
+        if tab == .dashboard, case .dayReport? = path.first {
+            return .dayReports
         }
         switch tab {
         case .dashboard: return .dashboard

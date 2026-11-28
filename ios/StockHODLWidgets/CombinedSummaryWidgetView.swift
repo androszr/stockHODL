@@ -43,6 +43,7 @@ struct CombinedSummaryWidgetView: View {
     var body: some View {
         content
             .containerBackground(Color(Tokens.surface0), for: .widget)
+            .widgetURL(WidgetDeepLink.url(.dashboard))
     }
 
     private var content: some View {

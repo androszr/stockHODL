@@ -15,13 +15,16 @@ enum PushDeepLink {
     /// `stockhodl` — must match the `CFBundleURLTypes` entry in both
     /// `Config/Info.plist` and `Config/Info-Debug.plist`, and the `urlScheme`
     /// this client's server side writes in `src/lib/push/apns.ts`.
-    static var urlScheme: String { "stockhodl" }
+    static var urlScheme: String { WidgetDeepLink.scheme }
 
-    /// Where a tapped notification lands. Three destinations: a stock's own
-    /// page, the legacy Dashboard summary target, and an exact Day report.
+    /// Where a tapped notification or widget lands. Five destinations: a
+    /// stock's own page, the Dashboard, the Holdings and Options tab roots
+    /// (widget taps), and an exact Day report.
     enum Destination: Equatable, Sendable {
         case ticker(String)
         case dashboard
+        case holdings
+        case options
         case dayReport(day: String, kind: DayReportKind)
     }
 
@@ -40,6 +43,12 @@ enum PushDeepLink {
             // link this app ever writes, so it is not one it opens.
             guard url.pathComponents.filter({ $0 != "/" }).isEmpty else { return nil }
             return .dashboard
+        case "holdings":
+            guard url.pathComponents.filter({ $0 != "/" }).isEmpty else { return nil }
+            return .holdings
+        case "options":
+            guard url.pathComponents.filter({ $0 != "/" }).isEmpty else { return nil }
+            return .options
         case "day-report":
             guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
                 return nil

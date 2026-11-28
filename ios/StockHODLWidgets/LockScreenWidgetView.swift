@@ -32,6 +32,7 @@ struct LockScreenWidgetView: View {
             // placement and says so only in a runtime log. `.clear` is the
             // declaration; it draws nothing.
             .containerBackground(.clear, for: .widget)
+            .widgetURL(WidgetDeepLink.url(.dashboard))
     }
 
     @ViewBuilder
