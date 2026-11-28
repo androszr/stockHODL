@@ -68,6 +68,10 @@ final class PortfolioChartStore {
         }
     }
 
+    /// Whether the Holdings chart section is unfolded. Display state only,
+    /// never persisted; it lives here so the Dashboard's tap can unfold it.
+    var isExpanded = false
+
     /// The selected scope, or nil for every portfolio. Set by the screen that
     /// owns the chips; a change reloads, because a different scope is a
     /// different series rather than a different view of one.
@@ -151,6 +155,14 @@ final class PortfolioChartStore {
         case .value: "No history for this range yet."
         case .percentReturn: "Not enough owned days in this range to draw a return."
         }
+    }
+
+    /// The Dashboard's day line was tapped: unfold and show today. Setting 1D
+    /// remembers it app-wide through `ChartRange.remember` — deliberate (the
+    /// user asked for a today chart); do not add a second range key.
+    func reveal() {
+        isExpanded = true
+        range = .oneDay
     }
 
     func purge() {

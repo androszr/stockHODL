@@ -25,6 +25,11 @@ struct Sparkline: View {
     let direction: Direction
 
     var height: CGFloat = 24
+    /// Offline or stale: the stroke goes grey, the disclosure's own colour,
+    /// so a cached shape never reads as a live move.
+    var muted: Bool = false
+    /// Shade pre-market and after-hours stretches the way `ValueChart` does.
+    var shadesSessions: Bool = false
 
     private static let strokeWidth: CGFloat = 1.5
 
@@ -34,7 +39,15 @@ struct Sparkline: View {
         // overnight gap as a long diagonal — a closed market rendered as data).
         let plotted = PlotPoints.map(points, granularity: .intraday)
 
+        let spans = shadesSessions ? PlotPoints.spans(plotted) : []
+
         GeometryReader { geometry in
+            ForEach(
+                Array(Sparkline.bandRects(spans, plottedCount: plotted.count, in: geometry.size).enumerated()),
+                id: \.offset
+            ) { _, rect in
+                Path(rect).fill(Color(Tokens.surface2).opacity(0.7))
+            }
             Path { path in
                 let coordinates = Sparkline.coordinates(plotted, in: geometry.size)
                 guard let first = coordinates.first else { return }
@@ -42,7 +55,7 @@ struct Sparkline: View {
                 for point in coordinates.dropFirst() { path.addLine(to: point) }
             }
             .stroke(
-                Color(direction.sparklineToken),
+                Color(muted ? Tokens.textMuted : direction.sparklineToken),
                 style: StrokeStyle(lineWidth: Sparkline.strokeWidth, lineCap: .round, lineJoin: .round)
             )
         }
@@ -51,6 +64,18 @@ struct Sparkline: View {
         // index, the fund, the level and the move. A second element here
         // would be a swipe stop that says nothing the sentence has not said.
         .accessibilityHidden(true)
+    }
+
+    /// Session bands as full-height rects. Span edges are index units, turned
+    /// into x the same way `coordinates` turns an index into x.
+    static func bandRects(_ spans: [PhaseSpan], plottedCount: Int, in size: CGSize) -> [CGRect] {
+        guard plottedCount >= 2, size.width > 0, size.height > 0 else { return [] }
+        let lastIndex = CGFloat(plottedCount - 1)
+        return spans.map { span in
+            let from = size.width * CGFloat(span.from) / lastIndex
+            let to = size.width * CGFloat(span.to) / lastIndex
+            return CGRect(x: from, y: 0, width: max(to - from, 0), height: size.height)
+        }
     }
 
     /// Plotted geometry → points inside the frame.

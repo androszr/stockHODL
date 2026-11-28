@@ -143,6 +143,7 @@ struct SignedInView: View {
     /// `LiveStore` re-renders on every streamed tick, and a chart that
     /// reloaded with it would refetch a five-year walk once a second.
     @State private var portfolioChart: PortfolioChartStore?
+    @State private var dayChart: DashboardDayChartStore?
     /// The transaction journal. Hoisted beside the chart it now feeds: the
     /// Holdings chart's trade markers and the Transactions screen must read
     /// ONE list, or a row deleted on that screen would leave a marker behind
@@ -283,6 +284,7 @@ struct SignedInView: View {
             if watchlist == nil { watchlist = WatchlistStore.live(auth: auth) }
             if portfolios == nil { portfolios = PortfoliosStore.live(auth: auth) }
             if portfolioChart == nil { portfolioChart = PortfolioChartStore.live(auth: auth) }
+            if dayChart == nil { dayChart = DashboardDayChartStore.live(auth: auth) }
             if journal == nil { journal = TransactionsStore.live(auth: auth) }
             if options == nil { options = OptionsStore.live(auth: auth) }
             if marketStrip == nil { marketStrip = MarketStripStore.live(auth: auth) }
@@ -505,7 +507,10 @@ struct SignedInView: View {
                     dayReportHistory: dayReportHistory,
                     // The extended-hours box's tap — the same tab switch the
                     // push handler above performs.
-                    onOpenHoldings: { tab = .holdings }
+                    onOpenHoldings: { tab = .holdings },
+                    dayChart: dayChart,
+                    // The day line's tap: Holdings with its chart unfolded on 1D.
+                    onOpenHoldingsChart: { portfolioChart?.reveal(); paths[.holdings] = []; tab = .holdings }
                 )
             } else {
                 Color(Tokens.surface0)
@@ -706,6 +711,7 @@ struct SignedInView: View {
                     passkeys?.purge()
                     settings?.purge()
                     portfolioChart?.purge()
+                    dayChart?.purge()
                     journal?.purge()
                     dividends?.purge()
                     analytics?.purge()

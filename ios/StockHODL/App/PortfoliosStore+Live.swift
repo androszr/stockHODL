@@ -22,3 +22,15 @@ extension PortfolioChartStore {
         )
     }
 }
+
+/// Production wiring for the Dashboard's day line.
+extension DashboardDayChartStore {
+    @MainActor
+    static func live(auth: AuthStore, config: AppConfig = .current) -> DashboardDayChartStore {
+        DashboardDayChartStore(
+            client: PortfolioSeriesClient(api: APIClient(config: config)),
+            tokenProvider: { auth.sessionToken },
+            isConnected: { Reachability.shared.isConnected }
+        )
+    }
+}
