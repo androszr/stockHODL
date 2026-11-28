@@ -612,11 +612,25 @@ change must work on every iPhone size the app already supports.
     three tokens sit outside sRGB and inside Display P3, so pre-flattening
     would visibly dull them against the browser on the same phone.
 
-  `pnpm ios:gen` runs both. No workflow currently regenerates the Swift
-  contracts (the `contracts` job in `ci.yml` no longer exists), so the
-  anti-drift check is run locally: `pnpm ios:gen && git diff --exit-code
-  ios/StockHODLShared/Generated/`. The CI grep for `Double(` covers the client: non-negotiable #1 ported, with `Charts/PlotPoints.swift` the
-  one allowlisted exception when Swift Charts arrives in C3.
+  `pnpm ios:gen` runs both. `ci.yml` today has a single `quality` job and no
+  codegen step, so drift is not caught there: the launch colorset is checked by
+  `src/lib/design/launch-colorset.test.ts` under `pnpm test`, and
+  `Tokens.swift` / `Contracts.swift` drift is checked by regenerating and
+  running `git diff --exit-code` by hand. The client is grepped for `Double(`:
+  non-negotiable #1 ported, with `Charts/PlotPoints.swift` the one allowlisted
+  exception.
+
+  **The launch screen (2026-11-16, plans/2026-11-16-ios-launch-and-loading-states.md).**
+  `UILaunchScreen` in both app Info plists (the build setting
+  `INFOPLIST_KEY_UILaunchScreen_Generation` is gone) names the
+  `LaunchBackground` colorset and the 96 pt `LaunchMark` imageset, both in the
+  app's own `Assets.xcassets` (not the shared catalog the widget compiles). A
+  launch screen runs no code, so its colorset is the one pre-converted colour
+  outside `Tokens.swift`: `pnpm tokens:gen` writes it from `--surface-0`
+  (Display P3) through `src/lib/design/oklch.ts`, a port of `OKLCH.swift`.
+  `LaunchHoldView` is its twin, drawn during the session check so the two read
+  as one frame. First loads without a cache show `DashboardSkeleton` /
+  `HoldingsSkeleton`, built on `SkeletonBlock`, which respects Reduce Motion.
 
   **Three targets, two source folders.** `ios/StockHODL/` is the app;
   `ios/StockHODLWidgets/` is the WidgetKit extension; `ios/StockHODLShared/` is

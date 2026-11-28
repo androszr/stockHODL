@@ -18,7 +18,7 @@
     "db:studio": "drizzle-kit studio",
     "gen:icons": "node scripts/gen-icons.mjs",
     "contracts:gen": "node --import tsx scripts/gen-swift-contracts.mjs",
-    "tokens:gen": "node scripts/gen-swift-tokens.mjs",
+    "tokens:gen": "node --import tsx scripts/gen-swift-tokens.mjs",
     "ios:gen": "pnpm contracts:gen && pnpm tokens:gen",
     "probe:massive": "NODE_OPTIONS='--conditions=react-server' tsx scripts/massive-probe.ts",
     "recover": "NODE_OPTIONS='--conditions=react-server' tsx scripts/recover.ts"

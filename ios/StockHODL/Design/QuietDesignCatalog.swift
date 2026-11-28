@@ -43,6 +43,12 @@ struct QuietDesignCatalog: View {
                     unrealizedPct: "+12,34%",
                     direction: .gain
                 )
+                QuietSectionHeading(title: "Loading placeholders")
+                HStack(spacing: QuietDesign.Space.small) {
+                    SkeletonBlock(height: 76, cornerRadius: QuietDesign.Radius.tile)
+                    SkeletonBlock(height: 76, cornerRadius: QuietDesign.Radius.tile)
+                    SkeletonBlock(height: 76, cornerRadius: QuietDesign.Radius.tile)
+                }
                 EmptyState(title: "Nothing here yet", explanation: "A readable empty state keeps its action reachable.", showsStill: false)
             }
             .padding(QuietDesign.Space.page)

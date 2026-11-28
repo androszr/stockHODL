@@ -15,17 +15,29 @@
  * instead of being handed a pre-flattened sRGB value that would visibly
  * desaturate the gain green.
  *
- * Run: `pnpm tokens:gen`
+ * One exception to "no color science in the generator": the launch screen runs
+ * no code, so `UILaunchScreen` can only name a `.colorset` in an asset catalog,
+ * and that holds RGB. The generator therefore also writes
+ * `ios/StockHODL/Assets.xcassets/LaunchBackground.colorset/Contents.json` from
+ * `--surface-0` (Display P3, matching `Color+Tokens.swift`). It is still
+ * generated, never authored — do not edit it by hand;
+ * `src/lib/design/launch-colorset.test.ts` fails if it drifts from the CSS.
+ *
+ * Run: `pnpm tokens:gen` (under `node --import tsx`, to read the TS converter)
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { oklchToDisplayP3 } from '../src/lib/design/oklch.ts';
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = join(ROOT, 'src/styles/tokens.css');
 const OUT_DIR = join(ROOT, 'ios/StockHODLShared/Generated');
 const OUT_FILE = join(OUT_DIR, 'Tokens.swift');
+const LAUNCH_DIR = join(ROOT, 'ios/StockHODL/Assets.xcassets/LaunchBackground.colorset');
+const LAUNCH_FILE = join(LAUNCH_DIR, 'Contents.json');
 
 /**
  * Only Layer 1 is a source of values. Layer 2 (`@theme inline`) maps them onto
@@ -74,6 +86,24 @@ function swiftName(cssName) {
 
 function literal([l, c, h]) {
   return `OKLCH(l: ${l}, c: ${c}, h: ${h})`;
+}
+
+function colorEntry(triple, dark) {
+  const { red, green, blue } = oklchToDisplayP3(triple);
+  const entry = {
+    ...(dark ? { appearances: [{ appearance: 'luminosity', value: 'dark' }] } : {}),
+    color: {
+      'color-space': 'display-p3',
+      components: {
+        alpha: '1.000',
+        blue: blue.toFixed(4),
+        green: green.toFixed(4),
+        red: red.toFixed(4),
+      },
+    },
+    idiom: 'universal',
+  };
+  return entry;
 }
 
 function main() {
@@ -162,6 +192,17 @@ function main() {
   writeFileSync(OUT_FILE, lines.join('\n'));
 
   console.log(`Wrote ${dark.size} tokens to ${OUT_FILE.replace(`${ROOT}/`, '')}`);
+
+  const launch = {
+    colors: [
+      colorEntry(light.get('surface-0'), false),
+      colorEntry(dark.get('surface-0'), true),
+    ],
+    info: { author: 'xcode', version: 1 },
+  };
+  mkdirSync(LAUNCH_DIR, { recursive: true });
+  writeFileSync(LAUNCH_FILE, `${JSON.stringify(launch, null, 2).replace(/": /g, '" : ')}\n`);
+  console.log(`Wrote the launch background to ${LAUNCH_FILE.replace(`${ROOT}/`, '')}`);
 }
 
 main();
