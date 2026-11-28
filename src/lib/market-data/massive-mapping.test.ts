@@ -9,6 +9,8 @@ import {
   dividendsParams,
   dividendsResponseSchema,
   mapDividendResults,
+  mapSplitResults,
+  splitsResponseSchema,
   headlineSessionPrice,
   mapAggsResults,
   mapBrandingIconUrl,
@@ -1491,5 +1493,32 @@ describe('mapTickerProfile', () => {
   it('refuses a negative or fractional employee count', () => {
     expect(parse({ results: { total_employees: -1 } }).totalEmployees).toBeNull();
     expect(parse({ results: { total_employees: 12.7 } }).totalEmployees).toBeNull();
+  });
+});
+
+describe('mapSplitResults', () => {
+  it('maps the live SNDK answer and drops rows it cannot trust', () => {
+    const body = splitsResponseSchema.parse({
+      results: [
+        { execution_date: '2026-11-20', id: 'E9', split_from: 1, split_to: 8, ticker: 'SNDK' },
+        { execution_date: '2004-02-19', id: 'Pc', split_from: 1, split_to: 2, ticker: 'SNDK' },
+        { execution_date: '2026-01-01', split_from: 1, split_to: 2 }, // no id
+        { id: 'nodate', split_from: 1, split_to: 2 },
+        { execution_date: '2026-01-01', id: 'zero', split_from: 0, split_to: 2 },
+        { execution_date: '2026-01-01', id: 'same', split_from: 3, split_to: 3 },
+        { execution_date: 'garbage', id: 'baddate', split_from: 1, split_to: 2 },
+      ],
+      status: 'OK',
+    });
+    expect(mapSplitResults(body.results ?? [])).toEqual([
+      { vendorId: 'E9', executionDate: '2026-11-20', splitFrom: '1', splitTo: '8' },
+      { vendorId: 'Pc', executionDate: '2004-02-19', splitFrom: '1', splitTo: '2' },
+    ]);
+  });
+
+  it('keeps a fractional reverse ratio exact', () => {
+    expect(
+      mapSplitResults([{ id: 'r', execution_date: '2025-05-01', split_from: 10, split_to: 1 }]),
+    ).toEqual([{ vendorId: 'r', executionDate: '2025-05-01', splitFrom: '10', splitTo: '1' }]);
   });
 });

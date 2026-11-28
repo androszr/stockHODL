@@ -19,6 +19,7 @@ import {
   type PersistableQuote,
 } from '@/lib/market-data/quote-cache';
 import { fmtMoney, fmtQuantity } from '@/lib/money';
+import { splitAdjusted } from '@/lib/splits/store';
 import {
   computePositions,
   displayablePositions,
@@ -324,10 +325,17 @@ export async function loadHoldingsInputs(userId: string): Promise<LoadedHoldings
 
   // `side` is checked (never cast wholesale) — the DB only ever receives
   // 'buy' | 'sell' through the validated action, but the column type is text.
-  const rows: HoldingsSourceRow[] = rawRows.map((r) => ({
-    ...r,
-    side: r.side === 'sell' ? 'sell' : 'buy',
-  }));
+  //
+  // Split-adjusted (2026-11-28): every row is re-expressed in post-split
+  // shares so it prices against today's quote — see `src/lib/splits/adjust.ts`.
+  // Everything downstream of this loader (Holdings, widgets, analytics, the
+  // day report, the live stream) reads these rows.
+  const rows: HoldingsSourceRow[] = await splitAdjusted(
+    rawRows.map((r) => ({
+      ...r,
+      side: r.side === 'sell' ? ('sell' as const) : ('buy' as const),
+    })),
+  );
 
   // Live quotes, best-effort — see `fetchQuotesBestEffort`. The refs opt this
   // walk into the durable quote cache: good quotes persist, and a transient

@@ -8,6 +8,8 @@ import { massiveProvider } from '@/lib/market-data/massive';
 import type { DividendEvent } from '@/lib/market-data/provider';
 import { dec } from '@/lib/money';
 import { quantityHeldBefore, type EngineTransaction } from '@/lib/position-engine';
+import { applySplits, type SplitsByInstrument } from '@/lib/splits/adjust';
+import { loadSplits } from '@/lib/splits/store';
 
 import { upsertFetchedPayments, type FetchedPaymentInput } from './store';
 import { isFxSupported } from './summary';
@@ -51,6 +53,13 @@ export interface DividendSyncDeps {
   upsert(rows: FetchedPaymentInput[]): Promise<void>;
   /** "Today" as a Warsaw-calendar 'YYYY-MM-DD' — a date, not money. */
   todayISO(): string;
+  /**
+   * Executed stock splits per instrument (2026-11-28). Optional: absent means
+   * no splits. Eligibility counts shares in the terms of the ex-date — a
+   * split only multiplies the count once it has executed before that date,
+   * matching the vendor's per-share amounts, which are stated as declared.
+   */
+  loadSplits?(instrumentIds: string[]): Promise<SplitsByInstrument>;
 }
 
 /**
@@ -114,6 +123,9 @@ export async function syncDividendsWith(
 
   const fxCache = new Map<string, string | null>();
   let total = 0;
+  const splits: SplitsByInstrument = deps.loadSplits
+    ? await deps.loadSplits([...byInstrument.keys()])
+    : new Map();
 
   // Sequential, deliberately — one user, no vendor fan-out.
   for (const [instrumentId, instrumentTxs] of byInstrument) {
@@ -141,7 +153,10 @@ export async function syncDividendsWith(
         if (effectiveDate > today) continue;
 
         for (const [portfolioId, portfolioTxs] of byPortfolio) {
-          const qty = quantityHeldBefore(portfolioTxs, event.exDate);
+          const qty = quantityHeldBefore(
+            applySplits(portfolioTxs, splits, event.exDate),
+            event.exDate,
+          );
           // Bought after the qualifying day, or opened mid-period: correctly
           // not paid — no row at all, never a zero row.
           if (!qty.greaterThan(0)) continue;
@@ -239,6 +254,7 @@ export async function syncDividends(userId: string): Promise<void> {
         getFxRate: getFxRateToPln,
         upsert: upsertFetchedPayments,
         todayISO: todayWarsawISO,
+        loadSplits,
       },
       userId,
     );

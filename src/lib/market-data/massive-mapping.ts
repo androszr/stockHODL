@@ -14,6 +14,7 @@ import type {
   BarSpec,
   Candle,
   DividendEvent,
+  SplitInfo,
   PriceTick,
   Quote,
   QuoteOutcome,
@@ -1307,6 +1308,60 @@ export function mapDividendResults(items: readonly DividendResult[]): DividendEv
     });
   }
   return events;
+}
+
+/* ------------------------------------------------------------------ *
+ * Splits (2026-11-28) — `/v3/reference/splits`. Verified live: results carry
+ * `id`, `execution_date`, `split_from`, `split_to` and `ticker` (SNDK returns
+ * its 2026-11-20 1→8 and the previous SanDisk's 2004 1→2 under the reused
+ * ticker). The ratio is NOT money; it still crosses number→string through
+ * `decString` so it never multiplies a quantity as a float.
+ * ------------------------------------------------------------------ */
+
+export const splitResultSchema = z.looseObject({
+  id: z.string().optional(),
+  execution_date: vendorDateSchema,
+  split_from: z.number().optional(),
+  split_to: z.number().optional(),
+  ticker: z.string().optional(),
+});
+
+export type SplitResult = z.infer<typeof splitResultSchema>;
+
+export const splitsResponseSchema = z.looseObject({
+  results: z.array(splitResultSchema).optional(),
+  next_url: z.string().optional(),
+});
+
+export function splitsParams(symbol: string): URLSearchParams {
+  return new URLSearchParams({
+    ticker: symbol,
+    limit: '1000',
+    order: 'asc',
+    sort: 'execution_date',
+  });
+}
+
+/**
+ * Split results → `SplitInfo[]`. A row missing its id, date or either side
+ * of the ratio — or with a non-positive or identity ratio — is DROPPED: a
+ * guessed split would rescale a real position.
+ */
+export function mapSplitResults(items: readonly SplitResult[]): SplitInfo[] {
+  const splits: SplitInfo[] = [];
+  for (const item of items) {
+    if (!item.id || !item.execution_date) continue;
+    if (item.split_from === undefined || item.split_to === undefined) continue;
+    if (!(item.split_from > 0) || !(item.split_to > 0)) continue;
+    if (item.split_from === item.split_to) continue;
+    splits.push({
+      vendorId: item.id,
+      executionDate: item.execution_date,
+      splitFrom: decString(item.split_from),
+      splitTo: decString(item.split_to),
+    });
+  }
+  return splits;
 }
 
 /* ------------------------------------------------------------------ *

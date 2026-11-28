@@ -30,6 +30,7 @@ import { massiveProvider } from '@/lib/market-data/massive';
 import type { Candle } from '@/lib/market-data/provider';
 import { dec, pctChange, ZERO } from '@/lib/money';
 import { computePositions, type EngineTransaction } from '@/lib/position-engine';
+import { splitAdjusted } from '@/lib/splits/store';
 
 import { equityOverlayPoint, patchDailyCloses } from './forming-overlay';
 import {
@@ -542,7 +543,11 @@ async function loadUserTransactions(
     );
 
   // `side` is checked, never cast wholesale — the column type is text.
-  return rows.map((r) => ({ ...r, side: r.side === 'sell' ? ('sell' as const) : ('buy' as const) }));
+  // Split-adjusted (2026-11-28): the cached daily closes are split-adjusted,
+  // so the share counts they multiply must be too.
+  return splitAdjusted(
+    rows.map((r) => ({ ...r, side: r.side === 'sell' ? ('sell' as const) : ('buy' as const) })),
+  );
 }
 
 /** Exported for the pooled-loader tests; production callers stay in-module. */

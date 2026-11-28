@@ -26,6 +26,7 @@ import { syncInstrumentProfiles } from '@/lib/instruments/profile';
 import { resolveInstrumentForBrowsing } from '@/lib/instruments/resolve';
 import { nyDateISOAt } from '@/lib/market-data/market-clock';
 import { dec, fmtMoney } from '@/lib/money';
+import { splitAdjusted } from '@/lib/splits/store';
 import { listTransactions, type TransactionRow } from '@/lib/transactions/mutations';
 
 /**
@@ -142,10 +143,13 @@ export async function loadInstrumentDetail(
 
   // Engine-shaped rows, `side` checked per row (never cast wholesale — the
   // column type is text).
-  const engineRows: PortfolioGroupRow[] = rawRows.map((r) => ({
-    ...r,
-    side: r.side === 'sell' ? 'sell' : 'buy',
-  }));
+  // Split-adjusted like every other ledger read (`src/lib/splits/adjust.ts`).
+  const engineRows: PortfolioGroupRow[] = await splitAdjusted(
+    rawRows.map((r) => ({
+      ...r,
+      side: r.side === 'sell' ? ('sell' as const) : ('buy' as const),
+    })),
+  );
 
   // ONE data walk serves both the composed figures and the raw quote/FX maps
   // the per-portfolio groups price with, so the group figures cannot disagree

@@ -162,6 +162,17 @@ round-trip into the proxy.
   `string`. That string goes straight into `decimal.js` via `dec()` in
   `src/lib/money.ts`. `parseFloat` / `Number()` on a price, quantity, fee or FX
   rate is a bug — the preflight greps for it.
+- **Stock splits (2026-11-28, after SNDK's 1→8 left a ~90% phantom loss).**
+  `stock_splits` holds the vendor's executed splits; `/api/cron/refresh-history`
+  fills it for every held instrument before the history backfill, and a split
+  seen for the first time purges that instrument's cached bars in the same
+  transaction so they re-fetch split-adjusted. Transactions are never
+  rewritten — the ledger loaders (`loadHoldingsInputs`, the instrument detail,
+  `loadUserTransactions`) pass rows through `splitAdjusted()`
+  (`src/lib/splits/`), which re-expresses a trade made before a split in
+  post-split shares (qty × ratio, price ÷ ratio, same cash). Dividend
+  eligibility counts shares in the ex-date's own terms. A new ledger reader
+  that prices against quotes or bars must go through `splitAdjusted()` too.
 
 ### Auth
 

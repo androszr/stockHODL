@@ -779,6 +779,38 @@ export const dividendPayments = pgTable(
   ],
 );
 
+/**
+ * Stock splits (2026-11-28, after SNDK's 1→8 split showed a ~90% phantom
+ * loss): the vendor's split events per instrument, stored only once their
+ * `execution_date` has arrived — a future split must never reshape today's
+ * holdings. Transactions stay exactly as the user entered them; every reader
+ * that prices a position against today's (split-adjusted) quotes and bars
+ * re-expresses the ledger in post-split shares through
+ * `src/lib/splits/adjust.ts`. `split_from`/`split_to` are the vendor's ratio
+ * (1→8 means one old share became eight) — numeric strings, never JS numbers.
+ * Additive table; readers degrade to "no splits" while it does not exist.
+ */
+export const stockSplits = pgTable(
+  'stock_splits',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    instrumentId: uuid('instrument_id')
+      .notNull()
+      .references(() => instruments.id, { onDelete: 'cascade' }),
+    /** The vendor's own split-event id — the dedupe key. */
+    vendorEventId: text('vendor_event_id').notNull(),
+    /** First session that trades in post-split shares. */
+    executionDate: date('execution_date').notNull(),
+    splitFrom: numeric('split_from', { precision: 20, scale: 8 }).notNull(),
+    splitTo: numeric('split_to', { precision: 20, scale: 8 }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique('uq_split_instrument_vendor').on(t.instrumentId, t.vendorEventId),
+    index('ix_split_instrument_date').on(t.instrumentId, t.executionDate),
+  ],
+);
+
 export const schema = {
   user,
   session,
@@ -808,4 +840,5 @@ export const schema = {
   newsArticles,
   newsArticleTickers,
   dividendPayments,
+  stockSplits,
 };

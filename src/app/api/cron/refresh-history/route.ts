@@ -14,7 +14,9 @@ import {
   optionCloseFloors,
   syncOptionDailyCloses,
 } from '@/lib/options/close-sync';
+import { getSplits } from '@/lib/market-data/massive';
 import { recordOptionMarks } from '@/lib/options/mark-sync';
+import { syncSplits } from '@/lib/splits/store';
 import { optionBackfillFrom } from '@/lib/options/ny-dates';
 import { watchedAnchorDate } from '@/lib/watchlist/anchor';
 
@@ -100,6 +102,21 @@ export async function GET(request: Request) {
       console.warn(
         `[cron/refresh-history] budget: dropped ${plan.droppedHeld.length} held, ${plan.droppedWatched.length} watched: ${symbols}`,
       );
+    }
+
+    // Splits FIRST (2026-11-28): a newly learned split purges the
+    // instrument's pre-split cached bars, and the backfill loop right below
+    // then re-fetches them split-adjusted in the same run. Every HELD
+    // instrument is asked (not just the budgeted slice) — a missed split
+    // misstates the position itself, not only a chart. Best-effort per
+    // symbol inside `syncSplits`; the guard here keeps a failure from ever
+    // sinking the history run.
+    let splitsStored = 0;
+    try {
+      splitsStored = await syncSplits(held, getSplits);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'split sync failed';
+      console.error(`[cron/refresh-history] split sync failed: ${message}`);
     }
 
     let synced = 0;
@@ -253,6 +270,7 @@ export async function GET(request: Request) {
         optionBackfilledRows,
         optionMarks,
         dividends,
+        splitsStored,
         dropped: { held: plan.droppedHeld.length, watched: plan.droppedWatched.length },
       },
       { headers: NO_STORE },

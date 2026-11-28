@@ -43,6 +43,9 @@ import {
   rolledPrevClose,
   snapshotParams,
   snapshotResponseSchema,
+  splitsParams,
+  splitsResponseSchema,
+  mapSplitResults,
   substituteDayPair,
   mapTickerProfile,
   tickerOverviewSchema,
@@ -68,6 +71,7 @@ import type {
   Quote,
   QuoteOutcome,
   QuoteProvider,
+  SplitInfo,
   SymbolSearchResult,
   TickerProfileOutcome,
 } from './provider';
@@ -1491,6 +1495,24 @@ async function getDividends(symbol: string, sinceExDateISO: string): Promise<Div
     },
   );
   return mapDividendResults(items);
+}
+
+/**
+ * Every split the vendor knows for `symbol`, oldest first. Throws on a vendor
+ * failure — the split sync decides how that degrades (it skips the symbol and
+ * retries on the next run).
+ */
+export async function getSplits(symbol: string): Promise<SplitInfo[]> {
+  const items = await fetchPagedResults(
+    'splits',
+    '/v3/reference/splits',
+    splitsParams(symbol),
+    (body) => {
+      const parsed = splitsResponseSchema.safeParse(body);
+      return parsed.success ? parsed.data : null;
+    },
+  );
+  return mapSplitResults(items);
 }
 
 export const massiveProvider: QuoteProvider = {

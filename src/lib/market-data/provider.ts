@@ -225,6 +225,15 @@ export interface PriceStreamHandle {
  * year) is a COUNT, not money — plain number by contract, the `dayVolume`
  * precedent.
  */
+/** One vendor split event (2026-11-28). The ratio is decimal strings. */
+export interface SplitInfo {
+  vendorId: string;
+  /** 'YYYY-MM-DD' — first session trading in post-split shares. */
+  executionDate: string;
+  splitFrom: string;
+  splitTo: string;
+}
+
 export interface DividendEvent {
   /** The vendor's own event id — the dedupe key for stored payments. */
   vendorId: string;
