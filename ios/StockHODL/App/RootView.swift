@@ -426,6 +426,7 @@ struct SignedInView: View {
         watchlist?.scenePhaseChanged(toActive: active)
         options?.scenePhaseChanged(toActive: active)
         marketStrip?.scenePhaseChanged(toActive: active)
+        dayChart?.scenePhaseChanged(toActive: active)
     }
 
     /// The radio, forwarded to every store that fetches. Each one ignores it
@@ -437,6 +438,7 @@ struct SignedInView: View {
         watchlist?.connectivityChanged(to: connected)
         options?.connectivityChanged(to: connected)
         marketStrip?.connectivityChanged(to: connected)
+        dayChart?.connectivityChanged(to: connected)
     }
 
     /// One navigation stack PER TAB, which is what makes a tab remember where

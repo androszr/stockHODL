@@ -31,6 +31,12 @@ final class DashboardDayChartStore {
     private var lastSuccess: Date?
     /// Bumped by `purge()`; a fetch that began before it is dropped on landing.
     private var generation = 0
+    /// Set by `run()`. The scene and radio forwards ignore a store the
+    /// Dashboard has never started, the same gate the live stores use.
+    private var hasStarted = false
+    /// False while the app is backgrounded: the loop keeps its cadence but
+    /// asks nothing, because a backgrounded app polls nothing.
+    private var isActive = true
 
     init(
         client: PortfolioSeriesClient,
@@ -58,10 +64,30 @@ final class DashboardDayChartStore {
 
     /// Loads, then reloads every `refreshInterval` until cancelled.
     func run() async {
+        hasStarted = true
         while !Task.isCancelled {
-            await load()
+            if isActive { await load() }
             try? await Task.sleep(for: .seconds(Self.refreshInterval))
         }
+    }
+
+    /// Foreground and background, forwarded by the shell beside the live
+    /// stores. Coming back asks once (deduped inside the refresh interval) so
+    /// the line does not wait out the loop's sleep behind a fresh total.
+    func scenePhaseChanged(toActive active: Bool) {
+        isActive = active
+        guard hasStarted, active else { return }
+        Task { await load() }
+    }
+
+    /// The radio, forwarded by the shell. Reconnecting re-asks at once, so a
+    /// line greyed while offline does not stay grey under a total that has
+    /// already refreshed.
+    func connectivityChanged(to connected: Bool) {
+        guard hasStarted, connected != stale.isConnected else { return }
+        stale.connectivityChanged(to: connected)
+        guard connected else { return }
+        Task { await load(force: true) }
     }
 
     func load(force: Bool = false) async {
@@ -122,6 +148,8 @@ final class DashboardDayChartStore {
         state = .loading
         stale = StaleState()
         lastSuccess = nil
+        hasStarted = false
+        isActive = true
         cache.clear()
     }
 }

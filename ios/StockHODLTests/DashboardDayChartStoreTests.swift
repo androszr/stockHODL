@@ -42,7 +42,8 @@ private func makeStore(
     _ server: FakeDaySeriesServer,
     cache: FakePayloadCache<SeriesPayload> = FakePayloadCache<SeriesPayload>(),
     token: String? = "t",
-    clock: Clock = Clock()
+    clock: Clock = Clock(),
+    isConnected: @escaping @MainActor () -> Bool = { true }
 ) -> DashboardDayChartStore {
     DashboardDayChartStore(
         client: PortfolioSeriesClient(
@@ -53,10 +54,16 @@ private func makeStore(
         ),
         cache: cache,
         tokenProvider: { token },
+        isConnected: isConnected,
         now: { clock.now }
     )
 }
 
+/// The radio, held by the test.
+@MainActor
+private final class Radio {
+    var connected = true
+}
 
 private func payload(_ points: [ChartPoint]) -> SeriesPayload {
     SeriesPayload(anchorDate: "2021-09-21", estimatedFrom: nil, excludedSymbols: [], partialDays: 0, points: points)
@@ -242,5 +249,61 @@ struct DashboardDayChartStoreTests {
         #expect(store.series == nil)
         #expect(store.points.isEmpty)
         #expect(cache.writes == 0)
+    }
+
+    @Test("scene and radio forwards ask nothing before the Dashboard starts the line")
+    func forwardsIgnoredBeforeRun() async {
+        let server = FakeDaySeriesServer()
+        let store = makeStore(server)
+        store.connectivityChanged(to: false)
+        store.connectivityChanged(to: true)
+        store.scenePhaseChanged(toActive: false)
+        store.scenePhaseChanged(toActive: true)
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(server.requestCount == 0)
+    }
+
+    @Test("reconnecting re-asks at once, so the line is not left grey under a fresh total")
+    func reconnectReasks() async {
+        let server = FakeDaySeriesServer()
+        let radio = Radio()
+        let store = makeStore(server, isConnected: { radio.connected })
+        let loop = Task { await store.run() }
+        defer { loop.cancel() }
+        await until { server.requestCount == 1 && store.freshness == .fresh }
+
+        radio.connected = false
+        store.connectivityChanged(to: false)
+        server.fails = true
+        await store.load(force: true)
+        if case .disconnected = store.freshness {} else { Issue.record("expected disconnected, got \(store.freshness)") }
+
+        server.fails = false
+        radio.connected = true
+        store.connectivityChanged(to: true)
+        await until { server.requestCount == 3 && store.freshness == .fresh }
+        #expect(server.requestCount == 3)
+        #expect(store.freshness == .fresh)
+    }
+
+    @Test("returning to the foreground asks once the refresh interval has passed")
+    func foregroundReasks() async {
+        let server = FakeDaySeriesServer()
+        let clock = Clock()
+        let store = makeStore(server, clock: clock)
+        let loop = Task { await store.run() }
+        defer { loop.cancel() }
+        await until { server.requestCount == 1 }
+
+        store.scenePhaseChanged(toActive: false)
+        store.scenePhaseChanged(toActive: true)
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(server.requestCount == 1)
+
+        store.scenePhaseChanged(toActive: false)
+        clock.advance(DashboardDayChartStore.refreshInterval + 1)
+        store.scenePhaseChanged(toActive: true)
+        await until { server.requestCount == 2 }
+        #expect(server.requestCount == 2)
     }
 }
