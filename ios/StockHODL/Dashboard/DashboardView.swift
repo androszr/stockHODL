@@ -46,6 +46,10 @@ struct DashboardView: View {
     /// The shell owns the tab selection, so this view only asks. Nil keeps
     /// the box a plain, untappable readout (fakes, previews).
     var onOpenHoldings: (() -> Void)? = nil
+    /// The compact day line under the total; nil in fakes and previews.
+    var dayChart: DashboardDayChartStore? = nil
+    /// The day line's tap — Holdings with its chart unfolded on today.
+    var onOpenHoldingsChart: (() -> Void)? = nil
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The Dashboard's OWN remembered ordering — separate from the Holdings
@@ -75,7 +79,8 @@ struct DashboardView: View {
                 await marketStrip?.start()
             }()
             async let history: Void? = dayReportHistory?.load()
-            _ = await (strips, history)
+            async let dayLine: Void? = dayChart?.run()
+            _ = await (strips, history, dayLine)
         }
     }
 
@@ -138,6 +143,9 @@ struct DashboardView: View {
                 } else {
                     if let summary = store.live?.summary {
                         SummaryHeader(summary: summary, title: "All portfolios · holdings")
+                        if let dayChart {
+                            DashboardDayChart(store: dayChart, direction: summary.dayChange?.direction ?? .neutral, onTap: onOpenHoldingsChart)
+                        }
                         // Only while a pre-market or after-hours session is
                         // live: the server sends the aggregate then and null
                         // otherwise, so the box vanishes at 09:30 and 20:00
@@ -190,7 +198,8 @@ struct DashboardView: View {
             async let holdings: Void = store.refresh()
             async let strip: Void? = marketStrip?.refresh()
             async let history: Void? = dayReportHistory?.refresh()
-            _ = await (holdings, strip, history)
+            async let dayLine: Void? = dayChart?.load(force: true)
+            _ = await (holdings, strip, history, dayLine)
         }
     }
 

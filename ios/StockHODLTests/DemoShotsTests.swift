@@ -104,10 +104,12 @@ final class DemoShotsTests: XCTestCase {
         try show(world.shell(tab: .dashboard, mode: .brand) { world.dashboard }, named: "dashboard-grid.png", scroll: 560)
         try show(world.shell(tab: .dashboard, mode: .brand) { world.dashboard }, named: "dashboard-options.png", scroll: 1100)
         try show(world.shell(tab: .holdings, mode: .brand, add: .transaction) { world.holdings }, named: "holdings.png")
+        world.chart.isExpanded = true
         try show(ScrollView {
-            PortfolioChartSection(store: world.chart, initiallyExpanded: true)
+            PortfolioChartSection(store: world.chart)
                 .padding(QuietDesign.Space.page)
         }.background(Color(Tokens.surface0)), named: "holdings-chart-expanded.png")
+        world.chart.isExpanded = false
         try show(world.shell(tab: .holdings, mode: .pushed("AAPL")) { world.instrument }, named: "instrument.png")
         try show(world.shell(tab: .options, mode: .brand, add: .option) { world.options }, named: "options.png")
         try show(world.shell(tab: .holdings, mode: .pushed("Day report")) { world.dayReport }, named: "day-report.png")
