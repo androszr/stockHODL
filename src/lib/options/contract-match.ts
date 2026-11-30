@@ -65,3 +65,40 @@ export function rankAlternatives(
 
   return ranked.slice(0, Math.max(0, limit)).map((r) => r.contract);
 }
+
+/** The identity fields of a lot about to be stored. */
+export interface SubmittedContract {
+  ticker: string;
+  contractType: 'call' | 'put';
+  strikePrice: string;
+  expirationDate: string;
+  sharesPerContract: string;
+}
+
+/**
+ * THE STORE GATE (2026-11-28): a lot is stored only under a contract the
+ * vendor lists. `contracts` is the vendor's list for the submitted
+ * (underlying, expiry, type) cell, so finding the ticker in it proves the
+ * underlying, expiry and type at once; strike and shares-per-contract are
+ * then compared as Decimal against that row. Before this gate the add route
+ * checked only the ticker's SHAPE, and an NVDA lot was stored as
+ * `O:B1VDA261224C00200000` — a contract nobody lists, so it never had a
+ * quote, a greek or a recorded close. Null means accepted; a string is the
+ * refusal, in words for the person.
+ */
+export function verifyListedContract(
+  submitted: SubmittedContract,
+  contracts: readonly OptionContractRef[],
+): string | null {
+  const listed = contracts.find((c) => c.ticker === submitted.ticker);
+  if (!listed) {
+    return `${submitted.ticker} is not a listed contract for that expiry and type — pick it from the strike list again.`;
+  }
+  if (listed.contractType !== submitted.contractType) return 'The contract type does not match the listed contract.';
+  if (listed.expirationDate !== submitted.expirationDate) return 'The expiry does not match the listed contract.';
+  if (!dec(listed.strikePrice).equals(dec(submitted.strikePrice))) return 'The strike does not match the listed contract.';
+  if (!dec(listed.sharesPerContract).equals(dec(submitted.sharesPerContract))) {
+    return 'Shares per contract do not match the listed contract.';
+  }
+  return null;
+}

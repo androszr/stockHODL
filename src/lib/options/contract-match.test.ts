@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { OptionContractRef } from '@/lib/market-data/options-types';
 
-import { matchExact, rankAlternatives } from './contract-match';
+import { matchExact, rankAlternatives, verifyListedContract } from './contract-match';
 
 /**
  * Unit tests for the pure contract matcher. The golden fixture is the Saxo
@@ -95,5 +95,36 @@ describe('rankAlternatives — nearest real contracts, deterministic', () => {
     ];
     const ranked = rankAlternatives(contracts, '240.00', '2027-01-15');
     expect(ranked[0].ticker).toBe('O:SNOW270115C00241000');
+  });
+});
+
+describe('verifyListedContract — a lot is stored only under a listed contract', () => {
+  const submitted = {
+    ticker: 'O:SNOW270115C00240000',
+    contractType: 'call' as const,
+    strikePrice: '240.00',
+    expirationDate: '2027-01-15',
+    sharesPerContract: '100',
+  };
+
+  it('accepts a contract the vendor lists, strike compared as Decimal', () => {
+    expect(verifyListedContract(submitted, ladder())).toBeNull();
+  });
+
+  it('refuses a well-formed ticker nobody lists (the B1VDA case)', () => {
+    const refusal = verifyListedContract({ ...submitted, ticker: 'O:B1NOW270115C00240000' }, ladder());
+    expect(refusal).toMatch(/not a listed contract/);
+  });
+
+  it('refuses a listed ticker sent with the wrong strike', () => {
+    expect(verifyListedContract({ ...submitted, strikePrice: '250' }, ladder())).toMatch(/strike/);
+  });
+
+  it('refuses a listed ticker sent with the wrong shares per contract', () => {
+    expect(verifyListedContract({ ...submitted, sharesPerContract: '10' }, ladder())).toMatch(/Shares per contract/);
+  });
+
+  it('refuses everything when the vendor lists nothing for the cell', () => {
+    expect(verifyListedContract(submitted, [])).toMatch(/not a listed contract/);
   });
 });
