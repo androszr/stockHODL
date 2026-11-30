@@ -49,7 +49,11 @@ jobs:
     # relies on Swift 6.2's default MainActor isolation, so on 6.0 every
     # UIKit touch and every `@Observable` store becomes a concurrency error. The runner image is a real dependency of the source,
     # not a detail of the CI setup.
-    runs-on: macos-26
+    # `xcode-27`, not `macos-26`: macos-26's newest is Xcode 26.6 (iOS 26.5
+    # SDK), and App Store Connect warns (ITMS-90725) that from April 2027 an
+    # upload must be built with the iOS 27 SDK or later. GitHub's Xcode 27
+    # image is generally available under this label (runner-images #15397).
+    runs-on: xcode-27
     timeout-minutes: 45
 
     steps:
@@ -94,6 +98,15 @@ jobs:
           minor=$(echo "$swift_version" | cut -d. -f2)
           if [ "$major" -lt 6 ] || { [ "$major" -eq 6 ] && [ "${minor:-0}" -lt 2 ]; }; then
             echo "::error::Need Swift 6.2+ (default MainActor isolation); this image's newest is $swift_version"
+            exit 1
+          fi
+          # App Store Connect takes only iOS 27 SDK builds from April 2027
+          # (ITMS-90725). Refuse an older SDK here rather than upload a build
+          # that is warned about now and refused later.
+          sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "iOS SDK $sdk"
+          if [ "${sdk%%.*}" -lt 27 ]; then
+            echo "::error::Need the iOS 27 SDK or later (Xcode 27+); this image's newest gives iOS SDK $sdk"
             exit 1
           fi
 
