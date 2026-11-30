@@ -17,6 +17,17 @@ enum HoldingsNavDestination: CaseIterable {
     // the positions they have.
     case news
 
+    /// The tiles the Holdings row actually draws. The iPhone retired the Day
+    /// report screen in favour of the Performance tab; the Mac keeps it, and
+    /// its sidebar reads `.dayReport.route`, so the case itself stays.
+    static var shown: [HoldingsNavDestination] {
+        #if os(macOS)
+            allCases
+        #else
+            allCases.filter { $0 != .dayReport }
+        #endif
+    }
+
     /// The full destination word — the visible label AND what VoiceOver reads.
     var title: String {
         switch self {

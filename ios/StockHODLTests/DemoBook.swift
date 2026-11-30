@@ -681,6 +681,148 @@ enum DemoBook {
         )
     }
 
+    // MARK: - Performance
+
+    /// One synthetic November 2026: closed days Mon 2 - Fri 20, today Mon 23
+    /// (open), a Thanksgiving holiday, one day missing a closing price and
+    /// one priced partly from an option model estimate. Contributors are
+    /// rounded to the grosz and every day figure is their sum, as on the wire.
+    static var performanceMonth: PerformanceMonthResponse {
+        enum Source { case close, mark, missing }
+        struct Row {
+            let option: Bool
+            let label: String
+            let detail: String
+            let pln: String?
+            let usd: String?
+            let source: Source
+        }
+        func stock(_ label: String, _ name: String, _ pln: String?) -> Row {
+            Row(option: false, label: label, detail: name, pln: pln, usd: nil, source: pln == nil ? .missing : .close)
+        }
+        func option(_ label: String, _ detail: String, _ pln: String, _ usd: String, estimated: Bool = false) -> Row {
+            Row(option: true, label: label, detail: detail, pln: pln, usd: usd, source: estimated ? .mark : .close)
+        }
+        func amount(_ text: String) -> Decimal { Decimal(string: text)! }
+        func rounded(_ value: Decimal) -> Decimal {
+            var input = value
+            var output = Decimal()
+            NSDecimalRound(&output, &input, 0, .plain)
+            return output
+        }
+        func figure(_ pln: Decimal, usd: Decimal? = nil, estimated: Bool = false, partial: Bool = false) -> PerformanceFigure {
+            let sign = pln > 0 ? "+" : ""
+            let whole = rounded(pln)
+            let compact = whole == 0 ? (pln == 0 ? "0" : (pln > 0 ? "+0" : "-0")) : (whole > 0 ? "+" : "") + fmtDecimal(whole, minFractionDigits: 0, maxFractionDigits: 0)
+            return PerformanceFigure(
+                compact: compact,
+                direction: directionOf(pln),
+                estimated: estimated,
+                partial: partial,
+                raw: toNumeric(pln, scale: 2),
+                text: sign + fmtMoney(pln, currency: "PLN"),
+                usdRaw: usd.map { toNumeric($0, scale: 2) },
+                usdText: usd.map { (($0 > 0) ? "+" : "") + fmtMoney($0, currency: "USD") }
+            )
+        }
+        func contributor(_ row: Row, key: String) -> PerformanceContributor {
+            let pln = row.pln.map(amount)
+            let usd = row.usd.map(amount)
+            return PerformanceContributor(
+                detail: row.detail,
+                figure: pln.map { figure($0, usd: usd, estimated: row.source == .mark) },
+                key: key,
+                kind: row.option ? .option : .stock,
+                label: row.label,
+                priced: { switch row.source { case .close: .close; case .mark: .mark; case .missing: .missing } }()
+            )
+        }
+        func sum(_ rows: [Row], _ pick: (Row) -> String?) -> Decimal? {
+            let values = rows.compactMap(pick).map(amount)
+            return values.isEmpty ? nil : values.reduce(0, +)
+        }
+
+        let sessions: [(String, Int, [Row])] = [
+            ("2026-11-02", 1, [stock("AAPL", "Apple", "180.40"), stock("MSFT", "Microsoft", "95.10"), option("AAPL 230C Dec26", "2 contracts", "120.00", "32.86")]),
+            ("2026-11-03", 2, [stock("NVDA", "NVIDIA", "-240.55"), stock("AAPL", "Apple", "60.20"), option("AAPL 230C Dec26", "2 contracts", "-45.00", "-12.32")]),
+            ("2026-11-04", 3, [stock("MSFT", "Microsoft", "310.00"), stock("COST", "Costco", "88.75")]),
+            ("2026-11-05", 4, [stock("NVDA", "NVIDIA", "-120.10"), stock("JPM", "JPMorgan", "-30.40")]),
+            ("2026-11-06", 5, [stock("AAPL", "Apple", "142.15"), stock("XOM", "Exxon Mobil", "55.00"), option("AAPL 230C Dec26", "2 contracts", "210.00", "57.50")]),
+            ("2026-11-09", 1, [stock("MSFT", "Microsoft", "-80.00"), stock("KO", "Coca-Cola", "12.45")]),
+            ("2026-11-10", 2, [stock("NVDA", "NVIDIA", "410.35"), stock("AAPL", "Apple", "-35.90"), option("AAPL 230C Dec26", "2 contracts", "-96.00", "-26.29")]),
+            ("2026-11-11", 3, [stock("AAPL", "Apple", "75.00"), stock("NVDA", "NVIDIA", nil)]),
+            ("2026-11-12", 4, [stock("MSFT", "Microsoft", "-210.30"), option("AAPL 230C Dec26", "2 contracts", "150.00", "41.07", estimated: true)]),
+            ("2026-11-13", 5, [stock("COST", "Costco", "-64.80"), stock("JPM", "JPMorgan", "28.10")]),
+            ("2026-11-16", 1, [stock("AAPL", "Apple", "118.60"), stock("MSFT", "Microsoft", "201.45")]),
+            ("2026-11-17", 2, [stock("NVDA", "NVIDIA", "-305.20"), stock("KO", "Coca-Cola", "-9.80")]),
+            ("2026-11-18", 3, [stock("AAPL", "Apple", "-48.70"), stock("XOM", "Exxon Mobil", "71.30")]),
+            ("2026-11-19", 4, [stock("MSFT", "Microsoft", "164.00"), stock("COST", "Costco", "35.25")]),
+            ("2026-11-20", 5, [stock("AAPL", "Apple", "90.00"), stock("NVDA", "NVIDIA", "133.30"), option("AAPL 230C Dec26", "2 contracts", "-60.00", "-16.43")]),
+        ]
+        var days: [PerformanceDay] = []
+        var stockTotals: [Decimal] = []
+        var optionTotals: [Decimal] = []
+        var optionUsdTotals: [Decimal] = []
+        var optionEstimated = false
+        for (day, weekday, rows) in sessions {
+            let stockRows = rows.filter { !$0.option }
+            let optionRows = rows.filter { $0.option }
+            let stocks = sum(stockRows) { $0.pln }
+            let options = sum(optionRows) { $0.pln }
+            let estimated = optionRows.contains { $0.source == .mark }
+            let incomplete = rows.contains { $0.source == .missing }
+            let both: Decimal? = (stocks == nil && options == nil) ? nil : (stocks ?? 0) + (options ?? 0)
+            if let stocks { stockTotals.append(stocks) }
+            if let options {
+                optionTotals.append(options)
+                optionUsdTotals.append(sum(optionRows) { $0.usd } ?? 0)
+            }
+            optionEstimated = optionEstimated || estimated
+            let number = Int(day.suffix(2)) ?? 0
+            days.append(PerformanceDay(
+                both: both.map { figure($0, estimated: estimated, partial: incomplete) },
+                contributors: rows.enumerated().map { contributor($1, key: "\(day)-\($0)") },
+                day: day,
+                label: "\(["Mon", "Tue", "Wed", "Thu", "Fri"][weekday - 1]) \(number) Nov",
+                missing: rows.filter { $0.source == .missing }.map(\.label),
+                options: options.map { figure($0, usd: sum(optionRows) { $0.usd }, estimated: estimated) },
+                status: .session,
+                stocks: stocks.map { figure($0, partial: incomplete) },
+                weekday: weekday
+            ))
+        }
+        func plain(_ day: String, _ weekday: Int, _ status: PerformanceDayStatus) -> PerformanceDay {
+            let number = Int(day.suffix(2)) ?? 0
+            return PerformanceDay(
+                both: nil, contributors: [], day: day,
+                label: "\(["Mon", "Tue", "Wed", "Thu", "Fri"][weekday - 1]) \(number) Nov",
+                missing: [], options: nil, status: status, stocks: nil, weekday: weekday
+            )
+        }
+        days.append(plain("2026-11-23", 1, .performanceDayStatusOpen))
+        days.append(plain("2026-11-24", 2, .future))
+        days.append(plain("2026-11-25", 3, .future))
+        days.append(plain("2026-11-26", 4, .holiday))
+        days.append(plain("2026-11-27", 5, .future))
+        days.append(plain("2026-11-30", 1, .future))
+
+        let stockTotal = stockTotals.reduce(0, +)
+        let optionTotal = optionTotals.reduce(0, +)
+        return PerformanceMonthResponse(
+            days: days,
+            earliestMonth: "2026-09",
+            label: "November 2026",
+            latestMonth: "2026-11",
+            month: "2026-11",
+            totals: PerformanceTotals(
+                both: figure(stockTotal + optionTotal, estimated: optionEstimated, partial: true),
+                options: figure(optionTotal, usd: optionUsdTotals.reduce(0, +), estimated: optionEstimated),
+                stocks: figure(stockTotal, partial: true)
+            ),
+            tradingDays: 20
+        )
+    }
+
     // MARK: - Widgets
 
     static func widgetPayload() -> WidgetSummaryResponse {

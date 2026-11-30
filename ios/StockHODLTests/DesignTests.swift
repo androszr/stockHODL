@@ -232,12 +232,11 @@ struct BullMarkTests {
 
 @Suite("App tabs")
 struct AppTabTests {
-    /// The bar mirrors the web `NAV` — same four slots, same order. If this
-    /// fails, one of the two apps moved and the other did not.
-    @Test("the four slots are the web bar's four slots, in order")
-    func mirrorsWebNav() {
-        #expect(AppTab.allCases == [.dashboard, .holdings, .options, .watchlist])
-        #expect(AppTab.allCases.map(\.title) == ["Dashboard", "Holdings", "Options", "Watchlist"])
+    /// The bar's five slots, in order; Performance is the fifth.
+    @Test("the five slots, in order")
+    func slotsInOrder() {
+        #expect(AppTab.allCases == [.dashboard, .holdings, .options, .watchlist, .performance])
+        #expect(AppTab.allCases.map(\.title) == ["Dashboard", "Holdings", "Options", "Watchlist", "Performance"])
     }
 
     @Test("every slot names a real SF Symbol")
@@ -247,13 +246,14 @@ struct AppTabTests {
         }
     }
 
-    @Test("the four glyphs are the trading-terminal set")
+    @Test("the five glyphs are the trading-terminal set")
     func tradingTerminalIcons() {
         #expect(AppTab.allCases.map(\.systemImage) == [
             "chart.line.uptrend.xyaxis",
             "briefcase",
             "plusminus",
             "binoculars",
+            "calendar",
         ])
     }
 }

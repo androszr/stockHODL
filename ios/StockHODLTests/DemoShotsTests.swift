@@ -112,15 +112,14 @@ final class DemoShotsTests: XCTestCase {
         world.chart.isExpanded = false
         try show(world.shell(tab: .holdings, mode: .pushed("AAPL")) { world.instrument }, named: "instrument.png")
         try show(world.shell(tab: .options, mode: .brand, add: .option) { world.options }, named: "options.png")
-        try show(world.shell(tab: .holdings, mode: .pushed("Day report")) { world.dayReport }, named: "day-report.png")
-        // Far enough that the written account and the movers are on screen.
-        try show(world.shell(tab: .holdings, mode: .pushed("Day report")) { world.dayReport }, named: "day-report-story.png", scroll: 760)
+        try show(world.shell(tab: .performance, mode: .brand) { world.performanceTab }, named: "performance.png")
         try show(world.shell(tab: .watchlist, mode: .brand, add: .watchlist) { world.watchlist }, named: "watchlist.png")
         try show(world.shell(tab: .dashboard, mode: .brand) { world.dashboard }, named: "dashboard-light.png", scheme: .light)
         try show(world.shell(tab: .holdings, mode: .brand, add: .transaction) { world.holdings }, named: "holdings-light.png", scheme: .light)
         try show(world.shell(tab: .holdings, mode: .pushed("AAPL")) { world.instrument }, named: "instrument-light.png", scheme: .light)
         try show(world.shell(tab: .options, mode: .brand, add: .option) { world.options }, named: "options-light.png", scheme: .light)
         try show(world.shell(tab: .watchlist, mode: .brand, add: .watchlist) { world.watchlist }, named: "watchlist-light.png", scheme: .light)
+        try show(world.shell(tab: .performance, mode: .brand) { world.performanceTab }, named: "performance-light.png", scheme: .light)
         try show(VStack(spacing: 0) {
             StaleBar(freshness: .stale(since: Date().addingTimeInterval(-7200)))
             QuietDesignCatalog()
@@ -436,8 +435,7 @@ private final class DemoWorld {
     let marketStrip: MarketStripStore
     let chart: PortfolioChartStore
     let instrumentStore: InstrumentStore
-    let dayReportStore: DayReportStore
-    let history: DayReportHistoryStore
+    let performance: PerformanceStore
     let watchlistStore: WatchlistStore
     let recents: RecentSymbolsStore
 
@@ -476,17 +474,14 @@ private final class DemoWorld {
             tokenProvider: token,
             defaults: defaults
         )
-        let reports = FakePayloadCacheFamily<DayReportResponse>()
-        dayReportStore = DayReportStore(
-            client: DayReportClient(api: api),
-            makeCache: { key, _ in reports.cache(for: key) },
-            tokenProvider: token
-        )
-        let historyCaches = FakePayloadCacheFamily<DayReportHistoryResponse>()
-        history = DayReportHistoryStore(
-            client: DayReportClient(api: api),
-            makeCache: { key, _ in historyCaches.cache(for: key) },
-            tokenProvider: token
+        let performanceCaches = FakePayloadCacheFamily<PerformanceMonthResponse>()
+        performance = PerformanceStore(
+            client: PerformanceClient(api: api),
+            makeCache: performanceCaches.make(),
+            tokenProvider: token,
+            defaults: defaults,
+            // Monday 23 November 2026: the month the fixture draws.
+            now: { Date(timeIntervalSince1970: 1_795_435_200) }
         )
         watchlistStore = WatchlistStore(
             client: WatchlistClient(api: api),
@@ -502,14 +497,14 @@ private final class DemoWorld {
         await marketStrip.start()
         chart.loadIfNeeded()
         await instrumentStore.load()
-        await dayReportStore.load(day: "2026-09-22", kind: .close)
-        await history.load()
+        await performance.load()
         await watchlistStore.start()
         await until { chart.state == .ready && instrumentStore.seriesState == .ready }
         XCTAssertNotNil(live.bootstrap, server.unexpected.joined(separator: ", "))
         XCTAssertEqual(live.tiles.count, 8)
         XCTAssertFalse(marketStrip.tiles.isEmpty)
-        XCTAssertNotNil(dayReportStore.view)
+        XCTAssertNotNil(performance.current)
+        XCTAssertNotNil(performance.selectedDetail)
         XCTAssertEqual(optionsStore.visibleItems.count, 2)
         XCTAssertEqual(watchlistStore.items.count, 2)
     }
@@ -519,7 +514,7 @@ private final class DemoWorld {
     }
 
     var dashboard: some View {
-        DashboardView(store: live, options: optionsStore, marketStrip: marketStrip, dayReportHistory: history)
+        DashboardView(store: live, options: optionsStore, marketStrip: marketStrip, dayReportHistory: nil)
     }
 
     var holdings: some View {
@@ -538,8 +533,8 @@ private final class DemoWorld {
         }
     }
 
-    var dayReport: some View {
-        DayReportView(store: dayReportStore, day: "2026-09-22", kind: .close)
+    var performanceTab: some View {
+        PerformanceView(store: performance)
     }
 
     var watchlist: some View {
@@ -691,8 +686,7 @@ private final class DemoServer: @unchecked Sendable {
         case "/api/mobile/v1/series/portfolio": return try encoder.encode(DemoBook.sessionLine)
         case "/api/mobile/v1/instrument/AAPL": return try encoder.encode(DemoBook.apple)
         case "/api/mobile/v1/series/price/AAPL": return try encoder.encode(DemoBook.appleLine)
-        case "/api/mobile/v1/day-report": return try encoder.encode(DemoBook.dayReport)
-        case "/api/mobile/v1/day-report/history": return try encoder.encode(DemoBook.dayReportHistory)
+        case "/api/mobile/v1/performance/month": return try encoder.encode(DemoBook.performanceMonth)
         case "/api/mobile/v1/watchlist": return try encoder.encode(WatchlistResponse(items: DemoBook.watchedItems))
         case "/api/mobile/v1/watchlist/quotes": return try encoder.encode(DemoBook.watchlistPayload)
         default: return nil

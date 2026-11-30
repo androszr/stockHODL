@@ -1972,6 +1972,134 @@ struct PasskeysResponse: Codable, Sendable {
     }
 }
 
+// MARK: - PerformanceContributor
+struct PerformanceContributor: Codable, Sendable {
+    let detail: String
+    let figure: PerformanceFigure?
+    let key: String
+    let kind: PerformanceContributorKind
+    let label: String
+    let priced: PerformancePriceSource
+
+    enum CodingKeys: String, CodingKey {
+        case detail = "detail"
+        case figure = "figure"
+        case key = "key"
+        case kind = "kind"
+        case label = "label"
+        case priced = "priced"
+    }
+}
+
+// MARK: - PerformanceFigure
+struct PerformanceFigure: Codable, Sendable {
+    let compact: String
+    let direction: Direction
+    let estimated: Bool
+    let partial: Bool
+    let raw: String
+    let text: String
+    let usdRaw: String?
+    let usdText: String?
+
+    enum CodingKeys: String, CodingKey {
+        case compact = "compact"
+        case direction = "direction"
+        case estimated = "estimated"
+        case partial = "partial"
+        case raw = "raw"
+        case text = "text"
+        case usdRaw = "usdRaw"
+        case usdText = "usdText"
+    }
+}
+
+enum PerformanceContributorKind: String, Codable, Sendable {
+    case option = "option"
+    case stock = "stock"
+}
+
+enum PerformancePriceSource: String, Codable, Sendable {
+    case close = "close"
+    case mark = "mark"
+    case missing = "missing"
+}
+
+// MARK: - PerformanceDay
+struct PerformanceDay: Codable, Sendable {
+    let both: PerformanceFigure?
+    let contributors: [PerformanceContributor]
+    let day: String
+    let label: String
+    let missing: [String]
+    let options: PerformanceFigure?
+    let status: PerformanceDayStatus
+    let stocks: PerformanceFigure?
+    let weekday: Int
+
+    enum CodingKeys: String, CodingKey {
+        case both = "both"
+        case contributors = "contributors"
+        case day = "day"
+        case label = "label"
+        case missing = "missing"
+        case options = "options"
+        case status = "status"
+        case stocks = "stocks"
+        case weekday = "weekday"
+    }
+}
+
+enum PerformanceDayStatus: String, Codable, Sendable {
+    case future = "future"
+    case holiday = "holiday"
+    case performanceDayStatusOpen = "open"
+    case session = "session"
+}
+
+// MARK: - PerformanceMonthQuery
+struct PerformanceMonthQuery: Codable, Sendable {
+    let month: String?
+
+    enum CodingKeys: String, CodingKey {
+        case month = "month"
+    }
+}
+
+// MARK: - PerformanceMonthResponse
+struct PerformanceMonthResponse: Codable, Sendable {
+    let days: [PerformanceDay]
+    let earliestMonth: String?
+    let label: String
+    let latestMonth: String
+    let month: String
+    let totals: PerformanceTotals
+    let tradingDays: Int
+
+    enum CodingKeys: String, CodingKey {
+        case days = "days"
+        case earliestMonth = "earliestMonth"
+        case label = "label"
+        case latestMonth = "latestMonth"
+        case month = "month"
+        case totals = "totals"
+        case tradingDays = "tradingDays"
+    }
+}
+
+// MARK: - PerformanceTotals
+struct PerformanceTotals: Codable, Sendable {
+    let both: PerformanceFigure?
+    let options: PerformanceFigure?
+    let stocks: PerformanceFigure?
+
+    enum CodingKeys: String, CodingKey {
+        case both = "both"
+        case options = "options"
+        case stocks = "stocks"
+    }
+}
+
 // MARK: - PortfolioCreated
 struct PortfolioCreated: Codable, Sendable {
     let id: String

@@ -31,7 +31,7 @@ them hardcodes one.
 
 ## Reviewers
 
-One row per domain reviewer. `/ship` Phase 6.8 greps the changed-file list
+One row per domain reviewer. `/buildidea` Phase 6.8 greps the changed-file list
 against each regex and spawns every reviewer that matches; `/review --deep`
 hands the diff to the first one. The regex is a floor — a reviewer is also
 spawned on judgment when the diff touches its domain through other files.
@@ -109,7 +109,7 @@ the domain reviewers and the audit skill exist:
 
 ## Interview branches
 
-`/ship` asks at most three questions from `.claude/skills/ship/templates/questions.md`.
+`/buildidea` asks at most three questions from `.claude/skills/buildidea/templates/questions.md`.
 Branches that the architecture above already settles should be answered from
 this file rather than asked.
 <!-- END DARK ARMY PACK -->
@@ -978,10 +978,13 @@ change must work on every iPhone size the app already supports.
   archive with forty concurrency errors — `macos-15` ships Xcode 16.4 and this
   app needs Swift 6.2's default MainActor isolation, without which every
   UIKit call in `AppChrome.swift` and every store is "main actor-isolated ...
-  from a nonisolated context". So the job runs on `macos-26`, selects the
-  newest installed Xcode explicitly, and refuses anything below Swift 6.2 in
-  its first step — a toolchain that cannot build this should say so in one
-  line, not as a wall of type-checker output.
+  from a nonisolated context". So the job runs on GitHub's `xcode-27` image,
+  selects the newest installed Xcode explicitly, and refuses anything below
+  Swift 6.2 or below the iOS 27 SDK in its first step — a toolchain that
+  cannot build this should say so in one line, not as a wall of type-checker
+  output. The SDK floor is App Store Connect's (ITMS-90725: from April 2027
+  an upload must be built with the iOS 27 SDK); `macos-26` tops out at
+  Xcode 26.6 and the iOS 26.5 SDK, which is what build 43 was warned about.
 
   The consequence this had: sandbox and production device tokens are
   different universes, and a token from one is `BadDeviceToken` at the other's
@@ -1184,6 +1187,25 @@ change must work on every iPhone size the app already supports.
   reaches, from the Dashboard tab's own stack; the row body is inert. The
   right-hand figure is the CLOSE half's only, "—" without a close; the
   morning figure (the previous session's move) is not shown.
+
+  **The iPhone retired that list for the Performance tab (2026-11-29,
+  plans/2026-11-29-performance-tab-calendar.md).** On the iPhone the Dashboard
+  no longer shows "Day reports" and the Holdings tile row no longer offers
+  "Day report" (`HoldingsNavDestination.shown`); the fifth tab, Performance
+  (`AppTab.performance`), is a monthly Monday-to-Friday calendar of closed
+  trading days with a stocks / options / both toggle, and a tapped day lists
+  its contributors. `GET /api/mobile/v1/performance/month?month=YYYY-MM`
+  (`src/lib/performance/`) computes the month on the fly from the immutable
+  inputs (split-adjusted ledger, daily closes, NBP rates, option marks and
+  closes) — NOT from `day_reports`, which holds one book-wide number per
+  written report and nothing per holding. A day's amount is end value minus
+  start value minus that day's cash flows, so a buy or sell is never a gain
+  or a loss; every contributor is rounded to the grosz before summing, so the
+  rows add up to the day exactly. A missing close is named and never zeroed;
+  option marks are model estimates and flagged. The Mac keeps the Dashboard
+  list and the report screen unchanged; the push URL grammar
+  (`stockhodl://day-report/<day>?kind=`) is unchanged and lands on the
+  Performance tab, on that day, on the iPhone.
 
     **Browsing any ticker (2026-08-22).** The instrument screen used to answer
   only for a symbol you owned or watched (the web page has a third source —

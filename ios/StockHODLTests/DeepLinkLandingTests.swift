@@ -26,13 +26,16 @@ struct DeepLinkLandingTests {
         #expect(DeepLinkLanding.landing(for: .options) == DeepLinkLanding(tab: .options, path: []))
     }
 
-    @Test("a Day report lands on the Dashboard with its exact day and half")
+    @Test("a Day report lands on the Performance tab with its exact day and half")
     func dayReport() {
         let landing = DeepLinkLanding.landing(for: .dayReport(day: "2026-09-19", kind: .morning))
         #expect(landing == DeepLinkLanding(
-            tab: .dashboard,
-            path: [.dayReport(day: "2026-09-19", kind: .morning)]
+            tab: .performance,
+            path: [],
+            performanceDay: "2026-09-19",
+            performanceKind: .morning
         ))
+        #expect(landing.path.isEmpty)
         #expect(landing.tab != .holdings)
     }
 

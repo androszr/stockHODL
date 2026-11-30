@@ -78,9 +78,14 @@ struct DashboardView: View {
                 await options?.start()
                 await marketStrip?.start()
             }()
-            async let history: Void? = dayReportHistory?.load()
             async let dayLine: Void? = dayChart?.run()
-            _ = await (strips, history, dayLine)
+            // The iPhone retired the history list for the Performance tab.
+            #if os(macOS)
+                async let history: Void? = dayReportHistory?.load()
+                _ = await (strips, history, dayLine)
+            #else
+                _ = await (strips, dayLine)
+            #endif
         }
     }
 
@@ -182,7 +187,9 @@ struct DashboardView: View {
                 }
 
                 optionsSection
-                dayReportHistorySection
+                #if os(macOS)
+                    dayReportHistorySection
+                #endif
             }
             .padding(.horizontal, QuietDesign.Space.page)
             .padding(.bottom, 24)
@@ -197,9 +204,13 @@ struct DashboardView: View {
         .refreshable {
             async let holdings: Void = store.refresh()
             async let strip: Void? = marketStrip?.refresh()
-            async let history: Void? = dayReportHistory?.refresh()
             async let dayLine: Void? = dayChart?.load(force: true)
-            _ = await (holdings, strip, history, dayLine)
+            #if os(macOS)
+                async let history: Void? = dayReportHistory?.refresh()
+                _ = await (holdings, strip, history, dayLine)
+            #else
+                _ = await (holdings, strip, dayLine)
+            #endif
         }
     }
 
@@ -318,6 +329,7 @@ struct DashboardView: View {
     /// draws its skeleton, empty line, failure block or list.
     @ViewBuilder
     private var dayReportHistorySection: some View {
+        // Mac only: the iPhone's history lives on the Performance tab.
         if let dayReportHistory {
             DayReportHistorySection(store: dayReportHistory)
         }

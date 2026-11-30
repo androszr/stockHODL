@@ -5,12 +5,17 @@ import Foundation
 /// One table for every kind of link, so the shell reads it instead of deciding
 /// inline and the decision is testable on its own. A stock link lands on
 /// Holdings, where every stock page lives. A Day report lands on the
-/// Dashboard, because the report history lives there
-/// (`DayReportHistorySection`) — Back from the report is the list of reports,
-/// not Holdings. A bare tab link (a widget tap) shows that tab's root.
+/// Performance tab on the iPhone, on that day (the morning half selects the
+/// previous trading day it describes); on the Mac, which keeps the report
+/// screen, it lands on the Dashboard with the report pushed. A bare tab link
+/// (a widget tap) shows that tab's root.
 struct DeepLinkLanding: Equatable, Sendable {
     let tab: AppTab
     let path: [Route]
+    /// Set only by a Day report link on the iPhone: the day to select on the
+    /// Performance tab, and which half of the day the notification was.
+    var performanceDay: String? = nil
+    var performanceKind: DayReportKind? = nil
 
     static func landing(for destination: PushDeepLink.Destination) -> DeepLinkLanding {
         switch destination {
@@ -23,7 +28,11 @@ struct DeepLinkLanding: Equatable, Sendable {
         case .options:
             DeepLinkLanding(tab: .options, path: [])
         case let .dayReport(day, kind):
-            DeepLinkLanding(tab: .dashboard, path: [.dayReport(day: day, kind: kind)])
+            #if os(iOS)
+                DeepLinkLanding(tab: .performance, path: [], performanceDay: day, performanceKind: kind)
+            #else
+                DeepLinkLanding(tab: .dashboard, path: [.dayReport(day: day, kind: kind)])
+            #endif
         }
     }
 }

@@ -305,11 +305,11 @@ def compose_images(layers: Path, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     _save(_pair(_phone(layers, "dashboard.png"), _phone(layers, "holdings.png")), out / "hero.png")
     _save(_pair(_phone(layers, "instrument.png"), _phone(layers, "options.png")), out / "stock.png")
-    story = layers / "day-report-story.png"
-    if story.is_file():
-        summary = _pair(_phone(layers, "day-report.png"), _phone(layers, "day-report-story.png"))
+    light = layers / "performance-light.png"
+    if light.is_file():
+        summary = _pair(_phone(layers, "performance.png"), _phone(layers, "performance-light.png"))
     else:
-        phone = _phone(layers, "day-report.png")
+        phone = _phone(layers, "performance.png")
         margin = _pt(MARGIN_PT)
         summary = _background(phone.width + 2 * margin, phone.height + 2 * margin)
         _shadowed(summary, phone, margin, margin)
@@ -318,7 +318,7 @@ def compose_images(layers: Path, out: Path) -> None:
     if widget_layer.is_file():
         widgets = _rounded(_at_scale(widget_layer), 22)
         _save(_framed_card(widgets), out / "widgets.png")
-    for stale in ("dashboard.png", "holdings.png", "instrument.png", "options.png", "day-report.png"):
+    for stale in ("dashboard.png", "holdings.png", "instrument.png", "options.png", "performance.png"):
         leftover = out / stale
         if leftover.is_file():
             leftover.unlink()
@@ -418,7 +418,7 @@ def cmd_render(args) -> None:
             raise ShotError(f"xcodebuild failed (log {log}):\n{tail}")
         missing = [name for name in (
             "dashboard.png", "holdings.png", "instrument.png",
-            "options.png", "day-report.png", "day-report-story.png", "widgets.png",
+            "options.png", "performance.png", "performance-light.png", "widgets.png",
         ) if not (layers / name).is_file()]
         if missing:
             raise ShotError("render did not write " + ", ".join(missing))

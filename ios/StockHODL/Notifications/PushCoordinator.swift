@@ -23,7 +23,7 @@ final class PushCoordinator {
     /// `NotificationsStore`, but the token itself is normally stable).
     var deviceToken: String?
     /// Where to navigate, set when the user taps a notification or a widget —
-    /// a stock's page for a price alert, a Day report for the daily summary,
+    /// a stock's page for a price alert, the Performance tab's day on iPhone (the Day report on Mac) for the daily summary,
     /// a tab root for a widget.
     /// `SignedInView` clears it after navigating — this is a one-shot signal,
     /// not persistent state.

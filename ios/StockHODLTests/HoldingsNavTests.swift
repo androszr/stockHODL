@@ -10,6 +10,12 @@ struct HoldingsNavTests {
         #expect(HoldingsNavDestination.allCases == [.transactions, .dividends, .analytics, .dayReport, .news])
     }
 
+    @Test("the iPhone tile row leaves out Day report; the case itself stays for the Mac")
+    func shownExcludesDayReportOnPhone() {
+        #expect(HoldingsNavDestination.shown == [.transactions, .dividends, .analytics, .news])
+        #expect(HoldingsNavDestination.allCases.contains(.dayReport))
+    }
+
     @Test("titles are full words — what VoiceOver speaks is never an abbreviation")
     func fullWordTitles() {
         for destination in HoldingsNavDestination.allCases {

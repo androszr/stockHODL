@@ -207,7 +207,7 @@ struct HoldingsView: View {
                         columns: [GridItem(.adaptive(minimum: 70), spacing: 8)],
                         spacing: 8
                     ) {
-                        ForEach(HoldingsNavDestination.allCases, id: \.self) { destination in
+                        ForEach(HoldingsNavDestination.shown, id: \.self) { destination in
                             NavigationLink(value: destination.route) {
                                 NavTile(
                                     title: destination.title,

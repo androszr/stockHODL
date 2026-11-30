@@ -50,6 +50,34 @@ struct QuietDesignCatalog: View {
                     SkeletonBlock(height: 76, cornerRadius: QuietDesign.Radius.tile)
                 }
                 EmptyState(title: "Nothing here yet", explanation: "A readable empty state keeps its action reachable.", showsStill: false)
+                QuietSectionHeading(title: "Performance calendar")
+                PerformanceGrid(
+                    weeks: [[
+                        nil,
+                        PerformanceCell.sample(day: "2026-11-03", number: 3, text: "+1 235", fill: .gain),
+                        PerformanceCell.sample(day: "2026-11-04", number: 4, text: "−420", fill: .loss),
+                        PerformanceCell.sample(day: "2026-11-05", number: 5, text: "≈+80", fill: .gain),
+                        PerformanceCell.sample(day: "2026-11-06", number: 6, text: "—", fill: .none),
+                    ]],
+                    selectedDay: "2026-11-04",
+                    onSelect: { _ in }
+                )
+                PerformanceDaySection(detail: PerformanceDayDetail(
+                    title: "Wed 4 Nov",
+                    figureText: "−420,00 zł",
+                    direction: .loss,
+                    captions: ["Priced partly from an option model estimate."],
+                    rows: [
+                        PerformanceContributorRow(
+                            id: "a", label: "ACME", detail: "Acme Corp", amountText: "−500,00 zł",
+                            usdText: nil, direction: .loss, note: nil
+                        ),
+                        PerformanceContributorRow(
+                            id: "b", label: "ACME 120C Dec26", detail: "1 contract", amountText: "+80,00 zł",
+                            usdText: "+20,00 USD", direction: .gain, note: "model mark"
+                        ),
+                    ]
+                ))
             }
             .padding(QuietDesign.Space.page)
         }

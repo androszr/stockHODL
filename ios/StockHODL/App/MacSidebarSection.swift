@@ -95,6 +95,9 @@ enum MacSidebarSection: String, CaseIterable, Hashable, Sendable {
         case .holdings: return .holdings
         case .options: return .options
         case .watchlist: return .watchlist
+        // The Mac sidebar offers no Performance row yet (follow-up card), so
+        // a window that somehow lands there highlights the Dashboard.
+        case .performance: return .dashboard
         }
     }
 }

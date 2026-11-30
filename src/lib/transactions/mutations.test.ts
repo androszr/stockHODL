@@ -27,6 +27,7 @@ vi.mock('drizzle-orm', () => ({
 }));
 vi.mock('@/lib/analytics/view', () => ({ invalidateAnalyticsMemo: vi.fn() }));
 vi.mock('@/lib/day-report/view', () => ({ invalidateDayReportMemo: vi.fn() }));
+vi.mock('@/lib/performance/month', () => ({ invalidatePerformanceMemo: vi.fn() }));
 vi.mock('@/lib/history/portfolio-series', () => ({
   invalidatePortfolioSeriesMemo: vi.fn(),
 }));

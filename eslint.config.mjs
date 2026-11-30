@@ -15,6 +15,9 @@ const eslintConfig = defineConfig([
     // Vendored tooling we do not author — gitignored, but ESLint still walks it.
     ".gitnexus/**",
     ".agents/**",
+    // Dark Army's per-card git worktrees — other branches' whole checkouts
+    // (with their own .next/ output), gitignored but still walked by `eslint .`.
+    ".worktrees/**",
     // Cloudflare's security-audit validators, vendored byte-for-byte and
     // pinned by SHA-256 in `upstream-pin.json` — CommonJS we may not edit.
     ".claude/skills/security-audit/upstream/**",

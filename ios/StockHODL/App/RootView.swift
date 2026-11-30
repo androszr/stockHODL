@@ -185,6 +185,13 @@ struct SignedInView: View {
     /// survives a tab switch; page one is disk-cached for an offline launch.
     @State private var dayReportHistory: DayReportHistoryStore?
     @State private var news: NewsStore?
+    /// The Performance tab. Hoisted so the month, the toggle and the selected
+    /// day survive a tab switch, and so a notification tap can land on a day
+    /// before the tab has ever been opened.
+    @State private var performance: PerformanceStore?
+    /// A Day report link that arrived before `performance` was built (a cold
+    /// launch); applied right after the store exists.
+    @State private var pendingPerformanceLanding: (day: String, kind: DayReportKind)?
     /// Owned above the forms because BOTH of them import — a store per sheet
     /// would lose the in-flight read when a sheet re-rendered.
     @State private var imports: ImportStore?
@@ -273,6 +280,13 @@ struct SignedInView: View {
             let landing = DeepLinkLanding.landing(for: destination)
             tab = landing.tab
             paths[landing.tab] = landing.path
+            if let day = landing.performanceDay, let kind = landing.performanceKind {
+                if let performance {
+                    Task { await performance.land(day: day, kind: kind) }
+                } else {
+                    pendingPerformanceLanding = (day, kind)
+                }
+            }
             PushCoordinator.shared.pendingDestination = nil
         }
         // Environment rather than a constructor argument: a tile three screens
@@ -300,9 +314,16 @@ struct SignedInView: View {
             if dividends == nil { dividends = DividendsStore.live(auth: auth) }
             if analytics == nil { analytics = AnalyticsStore.live(auth: auth) }
             if dayReport == nil { dayReport = DayReportStore.live(auth: auth) }
-            if dayReportHistory == nil { dayReportHistory = DayReportHistoryStore.live(auth: auth) }
+            #if os(macOS)
+                if dayReportHistory == nil { dayReportHistory = DayReportHistoryStore.live(auth: auth) }
+            #endif
             if news == nil { news = NewsStore.live(auth: auth) }
             if imports == nil { imports = ImportStore.live(auth: auth) }
+            if performance == nil { performance = PerformanceStore.live(auth: auth) }
+            if let landing = pendingPerformanceLanding, let performance {
+                pendingPerformanceLanding = nil
+                Task { await performance.land(day: landing.day, kind: landing.kind) }
+            }
 
             // Holdings data is started HERE rather than by the Holdings tab:
             // the Dashboard reads the same store and would otherwise open on
@@ -547,6 +568,13 @@ struct SignedInView: View {
                 Color(Tokens.surface0)
             }
 
+        case .performance:
+            if let performance {
+                PerformanceView(store: performance)
+            } else {
+                Color(Tokens.surface0)
+            }
+
         case .watchlist:
             if let watchlist {
                 WatchlistView(
@@ -724,6 +752,7 @@ struct SignedInView: View {
                     analytics?.purge()
                     dayReport?.purge()
                     dayReportHistory?.purge()
+                    performance?.purge()
                     news?.purge()
                     routeStores.purge()
                     recents.purge()

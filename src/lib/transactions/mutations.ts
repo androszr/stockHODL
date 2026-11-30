@@ -4,6 +4,7 @@ import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 
 import { invalidateAnalyticsMemo } from '@/lib/analytics/view';
 import { invalidateDayReportMemo } from '@/lib/day-report/view';
+import { invalidatePerformanceMemo } from '@/lib/performance/month';
 import { db, instruments, portfolios, transactions } from '@/lib/db';
 import { invalidatePortfolioSeriesMemo } from '@/lib/history/portfolio-series';
 import { resolveOrCreateInstrument } from '@/lib/instruments/resolve';
@@ -55,6 +56,7 @@ function invalidateAfterTransactionChange(userId: string) {
   invalidatePortfolioSeriesMemo(userId);
   invalidateAnalyticsMemo(userId);
   invalidateDayReportMemo(userId);
+  invalidatePerformanceMemo(userId);
 }
 
 /**

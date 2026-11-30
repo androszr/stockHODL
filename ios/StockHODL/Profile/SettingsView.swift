@@ -136,9 +136,15 @@ struct SettingsView: View {
     }
 
     static func dayReportsFooter(enabled: Bool) -> String {
-        enabled
-            ? "A morning brief before the US open and a report after the close are written every trading day."
-            : "Paused: no morning brief or close report is written, and no notification is sent for them. Earlier reports stay on the Dashboard."
+        if enabled {
+            return "A morning brief before the US open and a report after the close are written every trading day."
+        }
+        let paused = "Paused: no morning brief or close report is written, and no notification is sent for them."
+        #if os(iOS)
+            return paused + " Earlier days stay on the Performance tab."
+        #else
+            return paused + " Earlier reports stay on the Dashboard."
+        #endif
     }
 
     /// The two notification switches, independent server-stored preferences

@@ -20,6 +20,7 @@
 
 export * from './common';
 export * from './day-report';
+export * from './performance';
 export * from './analytics';
 export * from './bootstrap';
 export * from './dividends';

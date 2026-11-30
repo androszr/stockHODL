@@ -7,5 +7,5 @@
 //
 
 enum ContractsVersion {
-    static let current = "f82259503147"
+    static let current = "7e53b7fcfdc1"
 }

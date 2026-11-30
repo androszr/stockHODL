@@ -4,6 +4,7 @@ import { and, eq } from 'drizzle-orm';
 
 import { db, optionPositions } from '@/lib/db';
 import { invalidateDayReportMemo } from '@/lib/day-report/view';
+import { invalidatePerformanceMemo } from '@/lib/performance/month';
 import type {
   OptionPositionAddInput,
   OptionPositionEditInput,
@@ -43,6 +44,7 @@ export async function insertOptionPosition(
     fees: input.fees,
   });
   invalidateDayReportMemo(userId);
+  invalidatePerformanceMemo(userId);
 }
 
 /**
@@ -68,6 +70,7 @@ export async function editOptionPosition(
     })
     .where(and(eq(optionPositions.userId, userId), eq(optionPositions.id, input.id)));
   invalidateDayReportMemo(userId);
+  invalidatePerformanceMemo(userId);
 }
 
 /** Scoped delete, idempotent for the same reason the edit is. */
@@ -76,4 +79,5 @@ export async function deleteOptionPosition(userId: string, id: string): Promise<
     .delete(optionPositions)
     .where(and(eq(optionPositions.userId, userId), eq(optionPositions.id, id)));
   invalidateDayReportMemo(userId);
+  invalidatePerformanceMemo(userId);
 }
