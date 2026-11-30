@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run the /ship preflight against one plan file.
+# Run the /buildidea preflight against one plan file.
 #
 # Extracts every fenced ```bash block from PREFLIGHT-CHECKLIST.md (the
 # structural checks every project shares) and from every PREFLIGHT-*.md beside
@@ -7,7 +7,7 @@
 # Every finding is one line starting "BLOCK:" or "WARN:". Exit 1 on any BLOCK,
 # 0 otherwise. No agent, no judgment — that is the point.
 #
-# Usage: bash .claude/skills/ship/preflight.sh <plan path> [checklist dir]
+# Usage: bash .claude/skills/buildidea/preflight.sh <plan path> [checklist dir]
 set -u
 
 PLAN="${1:-}"

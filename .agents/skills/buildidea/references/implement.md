@@ -8,10 +8,10 @@ handoff.
 ## Phase 6: implement
 
 *Implement mode only.* In plan mode the skill ended at Phase 5b, and the card
-is picked up by pressing Start on the board. If you are here from `/ship
+is picked up by pressing Start on the board. If you are here from `/buildidea
 implement <plan path>`, read that plan now — it is the whole brief, and the
 session that wrote it is gone. Take the Phase 0 baseline snapshot now if this
-session did not already (`SCRATCH="$SCRATCH" bash .claude/skills/ship/gate.sh snapshot`).
+session did not already (`SCRATCH="$SCRATCH" bash .claude/skills/buildidea/gate.sh snapshot`).
 
 Show the **Cipher** banner (`banners/implementer.txt`), then spawn
 `sf-implementer` with:
@@ -25,7 +25,7 @@ baseline_status: <abs to pre-ship-status.txt>
 baseline_head: <abs to pre-ship-head.txt>
 ledger: <abs to $SCRATCH/ship-attempts.json>
 dispatch: <n — 1 for the first spawn, counting every re-dispatch>
-SCRATCH: <abs — the helper `.claude/skills/ship/gate.sh` needs it>
+SCRATCH: <abs — the helper `.claude/skills/buildidea/gate.sh` needs it>
 Everything already in those patches is pre-existing work by the user. Do not
 touch it, do not revert it, do not report on it. Where the plan changes a file
 that is already dirty, add your hunks alongside — never rewrite the file whole.
@@ -44,7 +44,7 @@ iteration, a domain-review `BLOCK` repair — append one line to the
 same ledger **before** spawning, `<n>` being the dispatch ordinal you pass:
 
 ```bash
-SCRATCH="$SCRATCH" bash .claude/skills/ship/gate.sh dispatch <n> initial|verify|audit|domain
+SCRATCH="$SCRATCH" bash .claude/skills/buildidea/gate.sh dispatch <n> initial|verify|audit|domain
 ```
 
 That appends the row to `$SCRATCH/ship-attempts.json`. It carries the ordinal
@@ -52,7 +52,7 @@ in `dispatch`, the same field every implementer
 row carries, and `attempt` `null`, because a spawn is not a gate run. The file
 is JSON Lines — one object per line, appended, never rewritten — and it is the
 count: read it, never memory, before deciding whether another dispatch is
-allowed. The cap is **six implementer dispatches** per `/ship
+allowed. The cap is **six implementer dispatches** per `/buildidea
 implement` run, verify cycles, audit iterations and domain `BLOCK` repairs counted
 together. "Max 2 verify cycles" and "Max 3 iterations" stay as written; the six
 sit above them.
@@ -138,7 +138,7 @@ Not every delta earns the full review train. Read the lane once, after 6f
 passed, from the delta alone:
 
 ```bash
-SCRATCH="$SCRATCH" bash .claude/skills/ship/gate.sh lane '<regex>' '<regex>' …
+SCRATCH="$SCRATCH" bash .claude/skills/buildidea/gate.sh lane '<regex>' '<regex>' …
 ```
 
 — the regexes are the **Reviewers** table's, one argument each, pasted from
@@ -275,7 +275,7 @@ or do (mirror the plan's `## What this does` register), then report:
 In a batch, one commit per card, after that card's `## Work done`. Never
 push, merge or tag; the person merges the branch.
 
-Run `SCRATCH="$SCRATCH" bash .claude/skills/ship/close-out.sh` to free the
+Run `SCRATCH="$SCRATCH" bash .claude/skills/buildidea/close-out.sh` to free the
 baseline worktree; the terminal stays open.
 
 **End the handoff message with the standard completion report.** This is on
@@ -353,7 +353,7 @@ check, git-ignored, anything gathered beside the file — in exactly this shape:
 <one line at least>
 ```
 
-Run `python3 .claude/skills/ship/manual_check.py <the file>` until it prints
+Run `python3 .claude/skills/buildidea/manual_check.py <the file>` until it prints
 `ok`. The run's checks share one file unless they are genuinely separate. Then,
 in this order: `dark_army_needs_manual_check` with the same numbered steps and
 the `Why not automated:` line as `steps` and the file's absolute path as
@@ -407,7 +407,7 @@ one blob — the history is bisectable and the *why* is what a future reader nee
 
 ## Batch: several cards in one session
 
-Entered when the prompt's first line begins `/ship batch: implement` — Dark
+Entered when the prompt's first line begins `/buildidea batch: implement` — Dark
 Army's START n TOGETHER on several planned Backlog cards. The prompt lists
 `## Card k of n — <title>` blocks, each with a `Card id:` and a `Plan:`
 line. Dark Army binds this session to one card at a time: card 1 at the

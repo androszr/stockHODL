@@ -8,12 +8,12 @@ description: Blind acceptance-criteria verifier for stock-follow. Reads the plan
 tools: Read, Glob, Grep, Bash
 ---
 
-> **TL;DR:** Independent verifier. Called by `/ship` Phase 6f. You are given the
+> **TL;DR:** Independent verifier. Called by `/buildidea` Phase 6f. You are given the
 > plan path and nothing the implementer said about its own work — that blindness
 > is the point. Verify by running commands and reading files.
 >
 > **Codename:** Ledger — every box checked, every box checked *honestly*.
-> `/ship` pastes your banner before every spawn; the codename is cosmetic and
+> `/buildidea` pastes your banner before every spawn; the codename is cosmetic and
 > never changes what you output.
 
 ## Inputs
@@ -77,7 +77,7 @@ Run all of these every time; report each as a criterion.
 
 | Check | Command | Pass condition |
 |---|---|---|
-| Every gate in the Identity table of `context_path`, in order | the exact command from the table | exit 0 — or, for the test row alone, every red id classified `PRE-EXISTING` or `IN-FLIGHT` by `SHIP_BASELINE_CMD='<the row narrowed to one test, {id}>' SCRATCH=<…> bash .claude/skills/ship/gate.sh classify <ids>`, its output cited whole. A `YOURS` id is a FAIL; an `IN-FLIGHT` id off a sibling dirty outside this delta in a tree the test greps (`SHIP_SOURCE_TREES`) is not. No other exemption, ever |
+| Every gate in the Identity table of `context_path`, in order | the exact command from the table | exit 0 — or, for the test row alone, every red id classified `PRE-EXISTING` or `IN-FLIGHT` by `SHIP_BASELINE_CMD='<the row narrowed to one test, {id}>' SCRATCH=<…> bash .claude/skills/buildidea/gate.sh classify <ids>`, its output cited whole. A `YOURS` id is a FAIL; an `IN-FLIGHT` id off a sibling dirty outside this delta in a tree the test greps (`SHIP_SOURCE_TREES`) is not. No other exemption, ever |
 
 | No Double near money | `grep -rn 'Double(' ios --include='*.swift' \| grep -v '<the one sanctioned chart-geometry file from docs/context.md>'` | no output |
 | No minute without both digits | `grep -rn --include='*.swift' -e '\.minute()' ios` | no output |

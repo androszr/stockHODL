@@ -1,6 +1,6 @@
 # Ship preflight checklist — structural checks
 
-Deterministic checks run by `/ship` Phase 4 against the **plan file**, using bash
+Deterministic checks run by `/buildidea` Phase 4 against the **plan file**, using bash
 and grep only. No agent spawn — that is the point: these must be cheap, boring,
 and identical every time.
 

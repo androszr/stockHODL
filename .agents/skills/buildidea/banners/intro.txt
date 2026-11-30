@@ -16,5 +16,5 @@ SHIP  |  Phase 0  |  default model  |  STOCK-FOLLOW
   '----------------------------------------------------'
                         |||
                _________|_|_________
-  /ship - stock-follow pipeline
+  /buildidea - stock-follow pipeline
     plan -> preflight -> accept -> implement -> verify -> audit

@@ -67,7 +67,7 @@ stop on:
 
 ## How a change is made here
 
-Most changes in the history were made with coding agents, through a `/ship`
+Most changes in the history were made with coding agents, through a `/buildidea`
 skill: it interviews, writes a plan, and a card on a Kanban board (Dark Army)
 runs that plan to completion with a blind verifier and a bug scan behind it.
 You do not need any of that to contribute — a plain pull request with passing

@@ -1,7 +1,7 @@
 #!/bin/bash
 # close-out-contract: leaves-open
 # close-out-mode: plan
-# The end of a /ship run. It frees the run's baseline worktree and, run bare,
+# The end of a /buildidea run. It frees the run's baseline worktree and, run bare,
 # prints one line saying the terminal was left open: an implementation or
 # scout run never closes, clears or wraps up its terminal unasked, for Claude,
 # Codex or Grok alike. Two flags close, each with one close request and its
@@ -45,7 +45,7 @@ elif [ "$#" -gt 0 ]; then
   exit 0
 fi
 
-# A ship run's baseline worktree (`gate.sh baseline`, cut under the run's
+# A buildidea run's baseline worktree (`gate.sh baseline`, cut under the run's
 # scratch directory) is removed here: a worktree left behind survives the
 # scratch directory and clutters `git worktree list` for ever. Run whenever
 # SCRATCH is set, not only while the folder exists: a Claude session's
@@ -54,7 +54,7 @@ fi
 # hand-off, so the project's copy acts on its own run.
 if [ -z "${BOB_CLOSE_OUT_SHIM:-}" ] && [ -n "${SCRATCH:-}" ]; then
   gate="$(dirname "$0")/gate.sh"
-  [ -f "$gate" ] || gate=".claude/skills/ship/gate.sh"
+  [ -f "$gate" ] || gate=".claude/skills/buildidea/gate.sh"
   [ -f "$gate" ] && SCRATCH="$SCRATCH" bash "$gate" baseline --remove
 fi
 

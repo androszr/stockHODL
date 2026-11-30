@@ -1,6 +1,6 @@
 # Plans
 
-Implementation plans written by `/ship`. One file per change, named
+Implementation plans written by `/buildidea`. One file per change, named
 `<YYYY-MM-DD>-<slug>.md`, under `plans/` at the repository root.
 
 `plans/` is git-ignored local working notes: the plans stay on the author's

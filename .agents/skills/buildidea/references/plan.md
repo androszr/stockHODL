@@ -49,7 +49,7 @@ Answers:
 objective: <the Objective: block from the dispatched prompt, verbatim — omit
   the line when there was none>
 plan_path: <abs path>
-template_path: <abs path to .claude/skills/ship/templates/plan.md>
+template_path: <abs path to .claude/skills/buildidea/templates/plan.md>
 context_path: <abs path to docs/context.md>
 
 Write the plan per your brief. Read the context file FIRST, then verify every
@@ -63,7 +63,7 @@ Wait for `PLAN: <path>` + abstract.
 Run the preflight runner — **bash and grep only, no agent spawn**:
 
 ```bash
-bash .claude/skills/ship/preflight.sh "<plan path>"
+bash .claude/skills/buildidea/preflight.sh "<plan path>"
 ```
 
 It executes every check in `PREFLIGHT-CHECKLIST.md` (structural, shared by every
@@ -85,7 +85,7 @@ iterate rounds, stop translating and show the **raw matched lines**, name the
 check, and offer an explicit override — the plan proceeds with that check waived
 and the waiver recorded in the plan's `## Iteration log`. These checks are
 keyword-triggered against prose; a false BLOCK the user cannot see is a stall
-they cannot diagnose, and this loop is the only one in `/ship` without a natural
+they cannot diagnose, and this loop is the only one in `/buildidea` without a natural
 cap.
 
 Whenever a BLOCK or WARN is surfaced to the user (here or in Phase 5),
@@ -124,7 +124,7 @@ nothing and starts no implementation.
    with the plan attached.
 
    If it refuses because this session is not refining any card (a hand-run
-   `/ship`), fall through to step 3 and file one.
+   `/buildidea`), fall through to step 3 and file one.
 3. File it, if `dark_army_add_card` exists:
 
    ```
@@ -154,7 +154,7 @@ nothing and starts no implementation.
 
    **`plan` is what carries the plan, never `notes`.** With it the card lands
    in **Backlog** with the plan attached, in this one call, and Start opens
-   `/ship implement` from it. A plan path written only into `notes` leaves the
+   `/buildidea implement` from it. A plan path written only into `notes` leaves the
    card in Prep, where Start opens a *planning* run that no tool can ever
    finish — the card sticks there however much work the run does.
 
@@ -216,7 +216,7 @@ not.
 
 After the card is filed, write the summary above as your message and then,
 as the **very last act** of the run, run
-`bash .claude/skills/ship/close-out.sh --plan`. The plan is on the card, so
+`bash .claude/skills/buildidea/close-out.sh --plan`. The plan is on the card, so
 the tab has nothing left to read: it frees the baseline worktree and closes
 this planning terminal, for Claude, Codex and Grok alike, but only when Dark
 Army's board names this session as a card's planning run; otherwise it
@@ -229,7 +229,7 @@ left-open line, and that is the end of plan mode.
 
 ## Batch: several cards in one session
 
-Entered when the prompt's first line begins `/ship batch:` — Dark Army's
+Entered when the prompt's first line begins `/buildidea batch:` — Dark Army's
 Refine on several ticked Prep cards. The prompt lists `## Card k of n —
 <title>` blocks, each with a `Card id:` line, the card's summary,
 instructions and `Objective:` lines. Every card is its own refinement, but

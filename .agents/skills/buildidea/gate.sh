@@ -1,5 +1,5 @@
 #!/bin/bash
-# gate.sh — the ship run's gate helper: the attempt ledger, the delta, the
+# gate.sh — the buildidea run's gate helper: the attempt ledger, the delta, the
 # baseline replay, the failure classes and the lane, one command each instead
 # of a hand-typed shell recipe per gate. Generic: it knows no test runner and
 # no project layout; the Identity table's commands are passed to it.

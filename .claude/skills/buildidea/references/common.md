@@ -48,7 +48,7 @@ Use the callable tool schema, not Claude tool names or guessed wrappers:
   and increment the dispatch ordinal even when reusing the agent.
 - Every reviewer starts fresh. Never use the default full-history fork for
   a reviewer, and never replace a missing reviewer by acting as it yourself.
-  The helper executes its assigned role only; it does not invoke `/ship`,
+  The helper executes its assigned role only; it does not invoke `/buildidea`,
   restart planning or delegate the entire workflow.
 - A resumed helper reads changed inputs and missing ranges only. Complete
   root instructions already supplied by the harness count as read. Keep
@@ -80,7 +80,7 @@ Use the callable tool schema, not Claude tool names or guessed wrappers:
    written (`$SCRATCH` is any scratch directory outside the repo):
 
    ```bash
-   SCRATCH="$SCRATCH" bash .claude/skills/ship/gate.sh snapshot
+   SCRATCH="$SCRATCH" bash .claude/skills/buildidea/gate.sh snapshot
    ```
 
    That writes `pre-ship.patch`, `pre-ship-staged.patch`, `pre-ship-status.txt`
