@@ -8,14 +8,23 @@ import Foundation
 /// asking for every 5 minutes (288/day) is a REQUEST, not a guarantee; the
 /// system may space actual reloads out further than this.
 ///
-/// Five minutes, clamped to the next New York session boundary
-/// (plans/2026-09-28-watchlist-grid-extended-hours.md): the widgets switch
-/// their Holdings label to "Pre"/"AH" at 04:00 and 16:00 and back at 09:30
-/// and 20:00, and a reload asked for just after each boundary is what makes
-/// the label change on time rather than up to five minutes late. Market
-/// status is still not read — the server's payload says which session it
-/// is; this only decides when to ask. `now` is passed in, never read, so
-/// this stays trivially testable.
+/// Three branches (plans/2026-11-16-ios-widget-refresh-market-hours.md):
+///
+/// - A session is running (pre-market, regular, after-hours): five minutes,
+///   clamped to the next New York session boundary
+///   (plans/2026-09-28-watchlist-grid-extended-hours.md). The widgets switch
+///   their Holdings label to "Pre"/"AH" at 04:00 and 16:00 and back at 09:30
+///   and 20:00, and a reload asked for just after each boundary is what makes
+///   the label change on time. That clamp is load-bearing and stays.
+/// - Every session is shut and the payload names `pollingResumesAtMs` in the
+///   future: wake just after it (the server's holiday calendar and its
+///   04:00 early-start instant keep pre-market on time), capped at an hour so
+///   a wrong instant costs at most an hour, floored at a minute.
+/// - Shut with no instant: the weekday boundary rule, same cap. Shut with an
+///   instant already arrived (vendor lag, an unmodelled holiday, a cached
+///   payload; judged against the later of the phone's and the server's clock): nobody knows, so the five-minute cadence.
+///
+/// `now` is passed in, never read, so this stays trivially testable.
 enum WidgetReloadPolicy {
     static let fixedInterval: TimeInterval = 5 * 60
     /// The floor: never ask for a reload sooner than this, even when a
@@ -23,11 +32,36 @@ enum WidgetReloadPolicy {
     /// budget on identical figures.
     static let minimumInterval: TimeInterval = 60
 
-    /// The next reload after a payload arrived. `market` is accepted, not
-    /// read — the interval does not branch on session state — so the call
-    /// site in `SummaryProvider` needs no change.
+    /// The longest the widget goes without looking while every session is
+    /// shut — a stale cached instant, an unmodelled holiday or a skewed
+    /// device clock can at worst cost one hour, not a weekend.
+    static let closedInterval: TimeInterval = 60 * 60
+
+    /// The next reload after a payload arrived.
     static func next(after market: LiveMarket, now: Date) -> Date {
-        _ = market
+        if PollPolicy.isActiveStatus(market.status) {
+            return activeNext(now: now)
+        }
+        let nowMs = Int(now.timeIntervalSince1970 * 1000)
+        let wake: Date
+        if let resumeMs = market.pollingResumesAtMs {
+            // Already arrived: the server says closed but activity has begun.
+            // The server stamps `serverNowMs` after computing the status, and
+            // inside the activity window it names its own clock as the
+            // instant, which can sit just after the phone's pre-fetch `now`;
+            // the later of the two clocks decides. A stale cached payload has
+            // an old `serverNowMs`, so the phone clock still governs it.
+            if resumeMs <= max(nowMs, market.serverNowMs) { return activeNext(now: now) }
+            wake = Date(timeIntervalSince1970: TimeInterval(resumeMs) / 1000)
+                + NYSessionBoundaries.grace
+        } else {
+            wake = NYSessionBoundaries.next(after: now)
+        }
+        return max(now.addingTimeInterval(minimumInterval),
+                   min(wake, now.addingTimeInterval(closedInterval)))
+    }
+
+    private static func activeNext(now: Date) -> Date {
         let cadence = now.addingTimeInterval(fixedInterval)
         let boundary = NYSessionBoundaries.next(after: now)
         return max(now.addingTimeInterval(minimumInterval), min(cadence, boundary))

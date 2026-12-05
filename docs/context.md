@@ -653,9 +653,14 @@ change must work on every iPhone size the app already supports.
   included — the percent halves exist as their own fields precisely so a
   renderer with no room for the amount never splits `"+123,45 zł (+0,84%)"` on
   a bracket. The reload cadence follows the session
-  (`WidgetReloadPolicy`): fifteen minutes while a session runs, otherwise the
-  `pollingResumesAtMs` the payload names, floored at five minutes and capped at
-  a day. A failed refresh repaints the App Group cache with its age; a 401 does
+  (`WidgetReloadPolicy`, plans/2026-11-16-ios-widget-refresh-market-hours.md):
+  five minutes while a session runs (pre-market, regular, after-hours),
+  clamped to the next 04:00 / 09:30 / 16:00 / 20:00 New York boundary so the
+  Pre/AH label flips on time; while every session is shut, the
+  `pollingResumesAtMs` the payload names (server holiday calendar included)
+  plus a 30 s grace, capped at an hour and floored at a minute; no instant
+  falls back to the weekday rule, a past instant keeps the five-minute
+  cadence. A failed refresh repaints the App Group cache with its age; a 401 does
   not, because cached money beside a dead session is the one lie a widget can
   tell. The session token lives in a shared keychain access group
   (`KEYCHAIN_ACCESS_GROUP` in `Base.xcconfig`, referenced by every entitlements
