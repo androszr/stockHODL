@@ -23,7 +23,7 @@ struct TileFrame<Content: View>: View {
         .padding(.vertical, QuietDesign.Space.medium)
         .background(
             Color(Tokens.surface1),
-            in: RoundedRectangle(cornerRadius: QuietDesign.Radius.tile)
+            in: RoundedRectangle(cornerRadius: Tokens.Radius.tile)
         )
     }
 }

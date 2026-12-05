@@ -52,7 +52,12 @@ struct HoldingCard: View {
 
     private var identity: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 8) {
+            // At accessibility sizes the badge stacks under the symbol rather
+            // than squeezing the ticker into truncation.
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                : AnyLayout(HStackLayout(spacing: 8))
+            layout {
                 Text(statics?.symbol ?? holding.instrumentId)
                     .font(.system(.subheadline, weight: .semibold))
                     .foregroundStyle(Color(Tokens.textPrimary))
@@ -84,18 +89,18 @@ struct HoldingCard: View {
     private var oversoldBadge: some View {
         HStack(spacing: 3) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 9))
+                .font(QuietDesign.TypeRole.badge)
             Text("Oversold")
-                .font(.system(size: 11, weight: .medium))
+                .font(QuietDesign.TypeRole.badge)
         }
         .foregroundStyle(Color(Tokens.loss))
         .padding(.horizontal, 6)
         .padding(.vertical, 2)
         .overlay(
-            RoundedRectangle(cornerRadius: 6)
+            RoundedRectangle(cornerRadius: Tokens.Radius.small)
                 .stroke(Color(Tokens.loss).opacity(0.4), lineWidth: 1)
         )
-        .fixedSize()
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Same rule as the web card: singular at exactly one. Fractional

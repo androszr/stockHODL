@@ -220,7 +220,7 @@ struct ValueChart: View {
     @ViewBuilder
     private func frame(_ plotted: [PlotPoint], _ placement: TradeMarkerPlacement) -> some View {
         if state == .loading {
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: Tokens.Radius.tile)
                 .fill(Color(Tokens.surface2))
                 .frame(height: plotHeight)
         } else if state == .ready, plotted.count >= 2 {
@@ -242,7 +242,7 @@ struct ValueChart: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(ValueChart.markerAccessibility(placement))
         } else {
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: Tokens.Radius.tile)
                 .strokeBorder(Color(Tokens.borderSubtle), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 .frame(height: plotHeight)
                 .overlay(
@@ -687,9 +687,9 @@ struct ValueChart: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
         .background(Color(Tokens.surface1))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.small))
         .overlay(
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: Tokens.Radius.small)
                 .stroke(Color(Tokens.borderSubtle), lineWidth: 1)
         )
     }

@@ -79,9 +79,9 @@ struct TradeMarkCallout: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
         .background(Color(Tokens.surface1))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.small))
         .overlay(
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: Tokens.Radius.small)
                 .stroke(Color(Tokens.borderSubtle), lineWidth: 1)
         )
         .accessibilityElement(children: .combine)

@@ -9,7 +9,8 @@
 // regenerates it and fails on `git diff --exit-code`.
 //
 // Values are OKLCH, exactly as the CSS states them. The conversion to a
-// renderable color lives in Design/OKLCH.swift.
+// renderable color lives in Design/OKLCH.swift. The `--radius-*` lengths
+// are emitted too, as `Tokens.Radius` (CGFloat).
 //
 
 import Foundation
@@ -172,4 +173,13 @@ enum Tokens {
         ("cat-unknown", catUnknown),
         ("benchmark", benchmark),
     ]
+
+    /// Corner radii from the `--radius-*` lengths. Not a `DesignToken`: a
+    /// length does not theme, and these stay out of `all` (colours only).
+    enum Radius {
+        static let small: CGFloat = 6
+        static let control: CGFloat = 10
+        static let tile: CGFloat = 12
+        static let group: CGFloat = 16
+    }
 }

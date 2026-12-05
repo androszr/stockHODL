@@ -16,10 +16,10 @@ struct MoverBars: View {
             ForEach(items) { item in
                 VStack(spacing: 4) {
                     HStack {
-                        Text(item.label).font(.caption).lineLimit(1)
+                        Text(item.label).font(QuietDesign.TypeRole.metadata).lineLimit(1)
                         Spacer()
                         Text(item.contribution)
-                            .font(.caption.monospacedDigit())
+                            .font(QuietDesign.TypeRole.metadata.monospacedDigit())
                             .foregroundStyle(Color(item.direction.token))
                     }
                     GeometryReader { geometry in

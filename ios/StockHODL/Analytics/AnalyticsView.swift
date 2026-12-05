@@ -73,7 +73,7 @@ struct AnalyticsView: View {
                 StaleBar(freshness: store.freshness)
 
                 Text("How your equity holdings have actually done, and where the money sits.")
-                    .font(.subheadline)
+                    .font(QuietDesign.TypeRole.supporting)
                     .foregroundStyle(Color(Tokens.textMuted))
 
                 ScopeChips(
@@ -95,7 +95,7 @@ struct AnalyticsView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Against the market")
-                        .font(.system(.headline, weight: .semibold))
+                        .font(QuietDesign.TypeRole.body.weight(.semibold))
                         .foregroundStyle(Color(Tokens.textPrimary))
                     ComparisonChart(
                         portfolio: view.benchmark.portfolio,
@@ -135,6 +135,8 @@ struct AnalyticsView: View {
 private struct MetricTiles: View {
     let view: AnalyticsResponse
 
+    @State private var showsAbout = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             LazyVGrid(
@@ -163,101 +165,65 @@ private struct MetricTiles: View {
     }
 
     private func tile(label: String, metric: AnalyticsMetric) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label)
-                .font(.caption)
-                .foregroundStyle(Color(Tokens.textMuted))
-                .fixedSize(horizontal: false, vertical: true)
-            Text(metric.value)
-                .font(.system(.title3, weight: .semibold))
-                .monospacedDigit()
-                .foregroundStyle(Color(metric.direction.token))
-            if let note = metric.note {
-                Text(note)
-                    .font(.caption2)
+        Panel(title: label) {
+            VStack(alignment: .leading, spacing: QuietDesign.Space.xSmall) {
+                Text(metric.value)
+                    .font(QuietDesign.TypeRole.figure)
+                    .monospacedDigit()
+                    .foregroundStyle(Color(metric.direction.token))
+                if let note = metric.note {
+                    Text(note)
+                        .font(QuietDesign.TypeRole.caption)
+                        .foregroundStyle(Color(Tokens.textMuted))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private var gainTile: some View {
+        Panel(title: "Unrealized gain") {
+            VStack(alignment: .leading, spacing: QuietDesign.Space.xSmall) {
+                Text(view.totalGain ?? "—")
+                    .font(QuietDesign.TypeRole.figure)
+                    .monospacedDigit()
+                    .foregroundStyle(
+                        Color((view.totalGain == nil ? Direction.neutral : view.totalGainDirection).token)
+                    )
+                Text(view.totalGain == nil ? "Nothing priced in this scope." : "Priced value \(view.totalValue ?? "—")")
+                    .font(QuietDesign.TypeRole.caption)
                     .foregroundStyle(Color(Tokens.textMuted))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(Color(Tokens.surface1), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color(Tokens.borderSubtle), lineWidth: 1)
-        )
     }
 
-    private var gainTile: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Unrealized gain")
-                .font(.caption)
-                .foregroundStyle(Color(Tokens.textMuted))
-            Text(view.totalGain ?? "—")
-                .font(.system(.title3, weight: .semibold))
-                .monospacedDigit()
-                .foregroundStyle(
-                    Color((view.totalGain == nil ? Direction.neutral : view.totalGainDirection).token)
-                )
-            Text(view.totalGain == nil ? "Nothing priced in this scope." : "Priced value \(view.totalValue ?? "—")")
-                .font(.caption2)
-                .foregroundStyle(Color(Tokens.textMuted))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(Color(Tokens.surface1), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color(Tokens.borderSubtle), lineWidth: 1)
-        )
-    }
-
-    @ViewBuilder
+    /// The notes behind the figures, folded away until asked for. Every
+    /// sentence is still there; `AnalyticsCaptions` composes them.
     private var captions: some View {
-        let unpriced = view.excludedSymbols.filter { $0.reason == .noLiveQuote }.map(\.symbol)
-        let unhistoried = view.excludedSymbols.filter { $0.reason == .noPriceHistory }.map(\.symbol)
-
-        VStack(alignment: .leading, spacing: 6) {
-            Text(inceptionLine)
-                + Text(" Both figures cover equity TRADES only — dividends and option positions are not included. Time-weighted returns treat money in and out as arriving at the start of the day.")
-
-            Text("Switching portfolio changes which trades are measured. The rates for each portfolio do not average to the All figures — only the amounts in the breakdown below add up.")
-
-            if !unpriced.isEmpty {
-                Text("Left out of every figure on this screen, because they could not be priced: \(unpriced.joined(separator: ", ")).")
+        DisclosureGroup(isExpanded: $showsAbout) {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(Array(AnalyticsCaptions.lines(for: view).enumerated()), id: \.offset) { _, line in
+                    Text(line)
+                }
             }
-            if !unhistoried.isEmpty {
-                Text("Left out of the two return figures only, because there is no price history to measure them against: \(unhistoried.joined(separator: ", ")). Their value today is still counted in the priced value and in the breakdown below.")
+            .font(QuietDesign.TypeRole.caption)
+            .foregroundStyle(Color(Tokens.textMuted))
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("About these figures")
+                    .font(QuietDesign.TypeRole.supporting)
+                    .foregroundStyle(Color(Tokens.textSecondary))
+                if let hint = AnalyticsCaptions.exclusionHint(for: view) {
+                    Text(hint)
+                        .font(QuietDesign.TypeRole.caption)
+                        .foregroundStyle(Color(Tokens.loss))
+                }
             }
-            if view.skippedDays > 0 {
-                Text(skippedLine)
-            }
-            if view.partialDays > 0 {
-                Text(partialLine)
-            }
+            .frame(minHeight: 44, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint("Shows how the figures are measured")
         }
-        .font(.caption2)
-        .foregroundStyle(Color(Tokens.textMuted))
-    }
-
-    private var inceptionLine: String {
-        if let iso = view.inceptionDateISO {
-            "Measured since your first trade on \(iso)."
-        } else {
-            "No trades recorded in this scope yet."
-        }
-    }
-
-    private var skippedLine: String {
-        view.skippedDays == 1
-            ? "On 1 day this portfolio held nothing, so that day is left out of the time-weighted return and the chain picks up again on the next day it held something."
-            : "On \(view.skippedDays) days this portfolio held nothing, so those days are left out of the time-weighted return and the chain picks up again on the next day it held something."
-    }
-
-    private var partialLine: String {
-        view.partialDays == 1
-            ? "1 day was summed from an incomplete set of prices."
-            : "\(view.partialDays) days were summed from an incomplete set of prices."
     }
 }

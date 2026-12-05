@@ -37,7 +37,7 @@ struct PriceTargetSheet: View {
                     )
                 } footer: {
                     Text("You'll get a push when \(store.symbol) reaches this price — from above or below, whichever side it sits on now.")
-                        .font(.caption)
+                        .font(QuietDesign.TypeRole.metadata)
                         .foregroundStyle(Color(Tokens.textMuted))
                 }
             }

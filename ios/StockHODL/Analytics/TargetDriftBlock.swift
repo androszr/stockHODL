@@ -32,7 +32,7 @@ struct TargetDriftBlock: View {
             VStack(alignment: .leading, spacing: 4) {
                 header(showsEdit: false)
                 Text("Pick a portfolio to see target drift.")
-                    .font(.caption)
+                    .font(QuietDesign.TypeRole.metadata)
                     .foregroundStyle(Color(Tokens.textMuted))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -45,7 +45,7 @@ struct TargetDriftBlock: View {
                 }
                 if let note = drift.sumNote {
                     Text(note)
-                        .font(.caption2)
+                        .font(QuietDesign.TypeRole.caption)
                         .foregroundStyle(Color(Tokens.textMuted))
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -58,12 +58,12 @@ struct TargetDriftBlock: View {
     private func header(showsEdit: Bool) -> some View {
         HStack(spacing: 8) {
             Text("Target drift")
-                .font(.caption)
+                .font(QuietDesign.TypeRole.metadata)
                 .foregroundStyle(Color(Tokens.textMuted))
             Spacer(minLength: 8)
             if showsEdit, let onEdit {
                 Button("Edit", action: onEdit)
-                    .font(.caption)
+                    .font(QuietDesign.TypeRole.metadata)
                     .foregroundStyle(Color(Tokens.textSecondary))
                     // 44 pt is the tap target, not the drawn height — the
                     // label stays a caption beside the section title.
@@ -85,18 +85,18 @@ struct TargetDriftBlock: View {
     private func row(_ row: AnalyticsTargetDriftRow) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(row.symbol)
-                .font(.subheadline)
+                .font(QuietDesign.TypeRole.supporting)
                 .foregroundStyle(Color(Tokens.textPrimary))
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 1) {
                 Text("\(row.target ?? "no target") → \(row.actual)")
-                    .font(.caption)
+                    .font(QuietDesign.TypeRole.metadata)
                     .monospacedDigit()
                     .foregroundStyle(Color(Tokens.textPrimary))
                     .fixedSize(horizontal: false, vertical: true)
                 if let secondary = secondaryLine(row) {
                     Text(secondary)
-                        .font(.caption2)
+                        .font(QuietDesign.TypeRole.caption)
                         .monospacedDigit()
                         .foregroundStyle(Color(Tokens.textMuted))
                         .fixedSize(horizontal: false, vertical: true)

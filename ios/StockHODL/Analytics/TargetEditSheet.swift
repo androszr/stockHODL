@@ -131,29 +131,29 @@ struct TargetEditSheet: View {
                 Text(totalLabel)
                     .monospacedDigit()
             }
-            .font(.caption)
+            .font(QuietDesign.TypeRole.metadata)
             .foregroundStyle(Color(Tokens.textPrimary))
 
             Text("Leave a field empty for no target — a blank is not a zero.")
-                .font(.caption2)
+                .font(QuietDesign.TypeRole.caption)
                 .foregroundStyle(Color(Tokens.textMuted))
                 .fixedSize(horizontal: false, vertical: true)
 
             if let issue {
                 Text(issue)
-                    .font(.caption)
+                    .font(QuietDesign.TypeRole.metadata)
                     .foregroundStyle(Color(Tokens.textPrimary))
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             if seededRows == nil, !isSeeding {
                 Text("Saving is off until the current targets load — a save replaces the whole list, and saving what never loaded would clear it.")
-                    .font(.caption2)
+                    .font(QuietDesign.TypeRole.caption)
                     .foregroundStyle(Color(Tokens.textMuted))
                     .fixedSize(horizontal: false, vertical: true)
 
                 Button("Try again") { Task { await seed() } }
-                    .font(.callout)
+                    .font(QuietDesign.TypeRole.body)
                     .foregroundStyle(Color(Tokens.accent))
                     .frame(minHeight: 44)
                     .buttonStyle(.borderless)

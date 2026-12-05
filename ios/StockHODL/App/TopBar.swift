@@ -167,7 +167,9 @@ struct TopBar: View {
             if let add {
                 Button(action: onAdd) {
                     Image(systemName: "plus")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(QuietDesign.TypeRole.body.weight(.semibold))
+                        // The glyph sits in a fixed 44pt slot in a 48pt bar.
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                         .foregroundStyle(Color(Tokens.accent))
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
@@ -177,7 +179,8 @@ struct TopBar: View {
 
             Button(action: onSearch) {
                 Image(systemName: "magnifyingglass")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(QuietDesign.TypeRole.body.weight(.semibold))
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     .foregroundStyle(Color(Tokens.textSecondary))
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
@@ -186,7 +189,8 @@ struct TopBar: View {
 
             Button(action: onProfile) {
                 Image(systemName: "person.crop.circle")
-                    .font(.system(size: 22))
+                    .font(QuietDesign.TypeRole.section)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     .foregroundStyle(Color(Tokens.textSecondary))
                     // 44pt is the tap-target floor, same as the web's size-11.
                     .frame(width: 44, height: 44)
@@ -226,7 +230,8 @@ struct TopBar: View {
             Button(action: onBack) {
                 HStack(spacing: 4) {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(QuietDesign.TypeRole.body.weight(.semibold))
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                         .foregroundStyle(Color(Tokens.accent))
                     Text(title)
                         .font(.system(.subheadline, weight: .semibold))

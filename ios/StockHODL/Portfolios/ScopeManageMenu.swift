@@ -67,7 +67,8 @@ struct ScopeManageMenu: View {
             }
         } label: {
             Image(systemName: "ellipsis")
-                .font(.system(size: 15, weight: .semibold))
+                .font(QuietDesign.TypeRole.emphasis)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .foregroundStyle(Color(Tokens.textSecondary))
                 // 44pt is the tap-target floor.
                 .frame(width: 44, height: 44)

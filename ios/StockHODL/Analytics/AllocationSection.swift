@@ -38,14 +38,14 @@ struct AllocationSection: View {
 
         VStack(alignment: .leading, spacing: 12) {
             Text("Where the money sits")
-                .font(.system(.headline, weight: .semibold))
+                .font(QuietDesign.TypeRole.body.weight(.semibold))
                 .foregroundStyle(Color(Tokens.textPrimary))
 
             dimensionTabs
 
             if slices.isEmpty {
                 Text("Nothing priced in this scope.")
-                    .font(.subheadline)
+                    .font(QuietDesign.TypeRole.supporting)
                     .foregroundStyle(Color(Tokens.textMuted))
             } else {
                 AllocationBar(slices: slices)
@@ -66,7 +66,7 @@ struct AllocationSection: View {
 
             if !unpriced.isEmpty {
                 Text("Left out of these percentages, because they could not be priced: \(unpriced.joined(separator: ", ")).")
-                    .font(.caption2)
+                    .font(QuietDesign.TypeRole.caption)
                     .foregroundStyle(Color(Tokens.textMuted))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -84,7 +84,7 @@ struct AllocationSection: View {
                         dimension = item
                     } label: {
                         Text(item.label)
-                            .font(.footnote)
+                            .font(QuietDesign.TypeRole.metadata)
                             .foregroundStyle(Color(selected ? Tokens.textPrimary : Tokens.textSecondary))
                             .padding(.horizontal, 14)
                             .frame(minHeight: 44)
@@ -115,26 +115,26 @@ struct AllocationSection: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 Text("Largest position")
-                    .font(.caption)
+                    .font(QuietDesign.TypeRole.metadata)
                     .foregroundStyle(Color(Tokens.textMuted))
                 Spacer(minLength: 8)
                 Text("\(concentration.topSymbol) \(concentration.topShare)")
-                    .font(.caption)
+                    .font(QuietDesign.TypeRole.metadata)
                     .monospacedDigit()
                     .foregroundStyle(Color(Tokens.textPrimary))
             }
             HStack(spacing: 8) {
                 Text("Concentration")
-                    .font(.caption)
+                    .font(QuietDesign.TypeRole.metadata)
                     .foregroundStyle(Color(Tokens.textMuted))
                 Spacer(minLength: 8)
                 Text("\(concentration.score) / 100")
-                    .font(.caption)
+                    .font(QuietDesign.TypeRole.metadata)
                     .monospacedDigit()
                     .foregroundStyle(Color(Tokens.textPrimary))
             }
             Text("100 means one holding; 5 equal holdings would score 20.")
-                .font(.caption2)
+                .font(QuietDesign.TypeRole.caption)
                 .foregroundStyle(Color(Tokens.textMuted))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -150,16 +150,16 @@ struct AllocationSection: View {
                         .frame(width: 8, height: 8)
                         .accessibilityHidden(true)
                     Text(slice.label)
-                        .font(.subheadline)
+                        .font(QuietDesign.TypeRole.supporting)
                         .foregroundStyle(Color(Tokens.textPrimary))
                     Spacer(minLength: 8)
                     VStack(alignment: .trailing, spacing: 1) {
                         Text(slice.value)
-                            .font(.subheadline)
+                            .font(QuietDesign.TypeRole.supporting)
                             .monospacedDigit()
                             .foregroundStyle(Color(Tokens.textPrimary))
                         Text(slice.pct)
-                            .font(.caption)
+                            .font(QuietDesign.TypeRole.metadata)
                             .monospacedDigit()
                             .foregroundStyle(Color(Tokens.textMuted))
                     }

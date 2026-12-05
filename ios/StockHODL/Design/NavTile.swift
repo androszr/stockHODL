@@ -35,7 +35,7 @@ struct NavTile: View {
         // chrome (glyph + word).
         .frame(maxWidth: .infinity, minHeight: 64)
         .background(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: Tokens.Radius.tile)
                 .fill(Color(Tokens.surface1))
         )
         .accessibilityLabel(title)

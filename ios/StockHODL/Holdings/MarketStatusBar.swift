@@ -25,9 +25,9 @@ struct MarketStatusBar: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 10)
                     .background(Color(Tokens.surface1))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.tile))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 12)
+                        RoundedRectangle(cornerRadius: Tokens.Radius.tile)
                             .stroke(Color(Tokens.borderSubtle), lineWidth: 1)
                     )
                     .padding(.top, 16)

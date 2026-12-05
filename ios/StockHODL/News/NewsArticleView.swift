@@ -50,7 +50,7 @@ struct NewsArticleView: View {
                     }
                     .frame(height: 180)
                     .frame(maxWidth: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.tile))
                 }
 
                 Text(article.title)

@@ -72,6 +72,13 @@
   --cat-8: oklch(0.7 0.12 225);
   --cat-unknown: oklch(0.6 0.012 260);
   --benchmark: oklch(0.75 0.03 260);
+
+  /* Radii — lengths do not theme, so they live here only, never in the light
+     block. `pnpm tokens:gen` emits them as `Tokens.Radius` for the phone. */
+  --radius-small: 6px;
+  --radius-control: 10px;
+  --radius-tile: 12px;
+  --radius-group: 16px;
 }
 
 :root[data-theme='light'] {

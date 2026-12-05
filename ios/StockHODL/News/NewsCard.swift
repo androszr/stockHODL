@@ -20,7 +20,7 @@ struct NewsCard: View {
                             Color.clear
                         }
                         .frame(width: 14, height: 14)
-                        .clipShape(RoundedRectangle(cornerRadius: 3))
+                        .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.small))
                     }
                     Text(item.subtitle)
                         .font(.caption2)
@@ -51,15 +51,15 @@ struct NewsCard: View {
                     Color(Tokens.surface2)
                 }
                 .frame(width: 72, height: 72)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.small))
             }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(Tokens.surface1))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.tile))
         .overlay(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: Tokens.Radius.tile)
                 .stroke(Color(Tokens.borderSubtle), lineWidth: 1)
         )
     }

@@ -152,7 +152,7 @@ struct WatchlistView: View {
                                     Task { await store.remove(item) }
                                 } label: {
                                     Image(systemName: "minus.circle.fill")
-                                        .font(.system(size: 22))
+                                        .font(QuietDesign.TypeRole.section)
                                         .foregroundStyle(Color(Tokens.loss))
                                         // A surface-0 disc behind the glyph:
                                         // the minus cutout is transparent, and

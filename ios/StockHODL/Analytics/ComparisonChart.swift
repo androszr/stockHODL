@@ -36,7 +36,7 @@ struct ComparisonChart: View {
             legend(hasBenchmark: !benchmarkPlot.isEmpty)
             if degradedReason != nil {
                 Text("No benchmark line: the S&P 500 history needed for this span is not available yet. Nothing is drawn in its place.")
-                    .font(.caption2)
+                    .font(QuietDesign.TypeRole.caption)
                     .foregroundStyle(Color(Tokens.textMuted))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -53,12 +53,12 @@ struct ComparisonChart: View {
             chart(portfolioPlot: portfolioPlot, benchmarkPlot: benchmarkPlot, combined: combined)
                 .frame(height: ComparisonChart.height)
         } else {
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: Tokens.Radius.tile)
                 .strokeBorder(Color(Tokens.borderSubtle), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 .frame(height: ComparisonChart.height)
                 .overlay(
                     Text("Not enough history to compare yet.")
-                        .font(.footnote)
+                        .font(QuietDesign.TypeRole.metadata)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(Color(Tokens.textMuted))
                         .padding(.horizontal, 24)
@@ -120,7 +120,7 @@ struct ComparisonChart: View {
                     if let x = value.as(Double.self),
                        let tick = ticks.first(where: { $0.x == x }) {
                         Text(tick.label)
-                            .font(.caption2)
+                            .font(QuietDesign.TypeRole.caption)
                             .foregroundStyle(Color(Tokens.textMuted))
                     }
                 }
@@ -136,7 +136,7 @@ struct ComparisonChart: View {
                         // value chart makes: Swift Charts picks nice ticks
                         // and there is no source decimal string for them.
                         Text(fmtDecimal(Decimal(y), minFractionDigits: 0, maxFractionDigits: 1))
-                            .font(.caption2)
+                            .font(QuietDesign.TypeRole.caption)
                             .foregroundStyle(Color(Tokens.textMuted))
                     }
                 }
@@ -193,21 +193,21 @@ struct ComparisonChart: View {
         let twin = benchmarkPlot.first { $0.t == point.t }
         return VStack(alignment: .leading, spacing: 2) {
             Text(ChartLabels.scrubbed(point.t, granularity: .daily))
-                .font(.caption2)
+                .font(QuietDesign.TypeRole.caption)
                 .foregroundStyle(Color(Tokens.textMuted))
             Text("\(ComparisonChart.portfolioLabel): \(fmtIndex(point.raw))")
-                .font(.caption)
+                .font(QuietDesign.TypeRole.metadata)
                 .foregroundStyle(Color(Tokens.textPrimary))
             if let twin {
                 Text("\(ComparisonChart.benchmarkLabel): \(fmtIndex(twin.raw))")
-                    .font(.caption)
+                    .font(QuietDesign.TypeRole.metadata)
                     .foregroundStyle(Color(Tokens.textMuted))
             }
         }
         .padding(8)
-        .background(Color(Tokens.surface1), in: RoundedRectangle(cornerRadius: 8))
+        .background(Color(Tokens.surface1), in: RoundedRectangle(cornerRadius: Tokens.Radius.small))
         .overlay(
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: Tokens.Radius.small)
                 .stroke(Color(Tokens.borderSubtle), lineWidth: 1)
         )
     }
@@ -218,7 +218,7 @@ struct ComparisonChart: View {
                 ? "Both lines start at 100 on your first comparable day. Solid: \(ComparisonChart.portfolioLabel). Dashed: \(ComparisonChart.benchmarkLabel)."
                 : "Both lines start at 100 on your first comparable day. Solid: \(ComparisonChart.portfolioLabel)."
         )
-        .font(.caption2)
+        .font(QuietDesign.TypeRole.caption)
         .foregroundStyle(Color(Tokens.textMuted))
         .fixedSize(horizontal: false, vertical: true)
     }

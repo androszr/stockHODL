@@ -13,12 +13,15 @@ enum QuietDesign {
         static let large: CGFloat = 32
     }
 
-    enum Radius {
-        static let control: CGFloat = 10
-        static let group: CGFloat = 16
-        static let tile: CGFloat = 12
-    }
-
+    /// Corner radii are generated from `src/styles/tokens.css` as
+    /// `Tokens.Radius` (small 6, control 10, tile 12, group 16); there is no
+    /// second copy here, and `scripts/check-design-literals.py` refuses a
+    /// numeric `cornerRadius:`.
+    ///
+    /// Type: every role is a system text style, so it scales with Dynamic
+    /// Type. A fixed point size (`.system(size:)`) is banned; the only named
+    /// exceptions are a glyph that must track a tile's geometry (`TickerLogo`)
+    /// and a chart glyph (`TradeMarkGlyph.size`).
     enum TypeRole {
         static let screen = Font.system(.title, weight: .bold)
         static let headline = Font.system(.largeTitle, weight: .semibold)
@@ -29,6 +32,17 @@ enum QuietDesign {
         /// Grid tiles only: the dense cells the Dashboard is scanned by.
         static let tileTitle = Font.system(.subheadline, weight: .semibold)
         static let tileFigure = Font.system(.caption, weight: .medium)
+        /// Small status words and glyphs beside a figure: the Oversold badge,
+        /// the BUY/SELL tag, the "via SPY" caption under a market tile.
+        static let badge = Font.system(.caption2, weight: .medium)
+        /// Fine print under a tile and the Analytics notes.
+        static let caption = Font.system(.caption2)
+        /// A card's title; `.textCase(.uppercase)` stays at the call site.
+        static let label = Font.system(.caption, weight: .semibold)
+        /// A row's title in Settings and similar lists.
+        static let emphasis = Font.system(.subheadline, weight: .medium)
+        /// A card's leading figure: Analytics tiles, the stock page's day figure.
+        static let figure = Font.system(.title3, weight: .semibold)
     }
 }
 
@@ -40,7 +54,7 @@ struct QuietGroup<Content: View>: View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(QuietDesign.Space.group)
-            .background(Color(Tokens.surface1), in: RoundedRectangle(cornerRadius: QuietDesign.Radius.group))
+            .background(Color(Tokens.surface1), in: RoundedRectangle(cornerRadius: Tokens.Radius.group))
     }
 }
 

@@ -45,7 +45,7 @@ struct SignInView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
-                        .background(Color(Tokens.accent), in: RoundedRectangle(cornerRadius: 12))
+                        .background(Color(Tokens.accent), in: RoundedRectangle(cornerRadius: Tokens.Radius.tile))
                         .foregroundStyle(Color(Tokens.accentContrast))
                     }
                     .disabled(store.state == .signingIn)
@@ -93,14 +93,14 @@ struct SignInView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .padding(12)
-                .background(Color(Tokens.surface1), in: RoundedRectangle(cornerRadius: 10))
+                .background(Color(Tokens.surface1), in: RoundedRectangle(cornerRadius: Tokens.Radius.control))
                 .foregroundStyle(Color(Tokens.textPrimary))
                 .disabled(store.state == .signingIn)
 
             SecureField("Password", text: $password)
                 .textContentType(.password)
                 .padding(12)
-                .background(Color(Tokens.surface1), in: RoundedRectangle(cornerRadius: 10))
+                .background(Color(Tokens.surface1), in: RoundedRectangle(cornerRadius: Tokens.Radius.control))
                 .foregroundStyle(Color(Tokens.textPrimary))
                 .disabled(store.state == .signingIn)
 
@@ -116,7 +116,7 @@ struct SignInView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
-                .background(Color(Tokens.surface2), in: RoundedRectangle(cornerRadius: 12))
+                .background(Color(Tokens.surface2), in: RoundedRectangle(cornerRadius: Tokens.Radius.tile))
                 .foregroundStyle(Color(Tokens.textPrimary))
             }
             .disabled(store.state == .signingIn || email.isEmpty || password.isEmpty)

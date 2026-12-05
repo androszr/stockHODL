@@ -52,11 +52,11 @@ struct ScaffoldView: View {
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 6), spacing: 6) {
                 ForEach(Tokens.all, id: \.name) { entry in
-                    RoundedRectangle(cornerRadius: 6)
+                    RoundedRectangle(cornerRadius: Tokens.Radius.small)
                         .fill(Color(entry.token))
                         .frame(height: 32)
                         .overlay(
-                            RoundedRectangle(cornerRadius: 6)
+                            RoundedRectangle(cornerRadius: Tokens.Radius.small)
                                 .stroke(Color(Tokens.borderSubtle), lineWidth: 1)
                         )
                 }

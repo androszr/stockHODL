@@ -107,3 +107,13 @@ jobs:
       # which runs in-process since iOS 16, is the second and third.
       - name: Refuse a missing privacy usage string
         run: python3 scripts/check-privacy-strings.py
+
+      # Convention #2's spirit, for layout: radii are generated tokens
+      # (`Tokens.Radius`) and text is a `QuietDesign.TypeRole` that grows with
+      # Dynamic Type, so a fixed point size, a numeric corner radius or a raw
+      # text style on a finished screen is refused. A hand addition: Dark
+      # Army's agent-pack resync rewrites this file and drops it, but
+      # scripts/tests/test_check_design_literals.py runs the guard against the
+      # real tree through the guards step above, so the check cannot vanish.
+      - name: Refuse a fixed font size or a literal corner radius
+        run: python3 scripts/check-design-literals.py

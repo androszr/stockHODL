@@ -76,7 +76,7 @@ struct PriceTargetsSection: View {
                     + (status.near
                         ? Text(" — within 5%").foregroundColor(Color(Tokens.accent))
                         : Text("")))
-                    .font(.caption)
+                    .font(QuietDesign.TypeRole.metadata)
                     .monospacedDigit()
                     .foregroundStyle(Color(Tokens.textSecondary))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -84,7 +84,7 @@ struct PriceTargetsSection: View {
 
             if targets.isEmpty {
                 Text("Get a push when this stock reaches a price you set.")
-                    .font(.caption)
+                    .font(QuietDesign.TypeRole.metadata)
                     .foregroundStyle(Color(Tokens.textMuted))
             }
 
@@ -95,7 +95,7 @@ struct PriceTargetsSection: View {
             if canSetTarget {
                 Button(action: onSetTarget) {
                     Label("Set target", systemImage: "plus")
-                        .font(.subheadline)
+                        .font(QuietDesign.TypeRole.supporting)
                         .foregroundStyle(Color(Tokens.accent))
                         // The 44pt floor without a full-width slab of accent.
                         .frame(minHeight: 44)
@@ -112,19 +112,19 @@ struct PriceTargetsSection: View {
             // Decorative for VoiceOver — the direction word is in the row's
             // spoken label below, so the glyph never carries it alone.
             Image(systemName: model.glyph)
-                .font(.system(size: 13, weight: .semibold))
+                .font(QuietDesign.TypeRole.label)
                 .foregroundStyle(Color(Tokens.accent))
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(model.priceText)
-                    .font(.caption)
+                    .font(QuietDesign.TypeRole.metadata)
                     .monospacedDigit()
                     .foregroundStyle(Color(Tokens.textPrimary))
                 // The state is a sentence, not a color: a hit row stays on
                 // the page, muted, until the user deletes it.
                 Text(model.stateText)
-                    .font(.caption2)
+                    .font(QuietDesign.TypeRole.caption)
                     .monospacedDigit()
                     .foregroundStyle(Color(model.isHit ? Tokens.textMuted : Tokens.textSecondary))
             }

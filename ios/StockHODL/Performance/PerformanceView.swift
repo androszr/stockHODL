@@ -50,9 +50,9 @@ struct PerformanceView: View {
 
     private var loading: some View {
         VStack(spacing: QuietDesign.Space.medium) {
-            SkeletonBlock(height: 36, cornerRadius: QuietDesign.Radius.control)
-            SkeletonBlock(height: 28, cornerRadius: QuietDesign.Radius.control)
-            SkeletonBlock(height: 280, cornerRadius: QuietDesign.Radius.group)
+            SkeletonBlock(height: 36, cornerRadius: Tokens.Radius.control)
+            SkeletonBlock(height: 28, cornerRadius: Tokens.Radius.control)
+            SkeletonBlock(height: 280, cornerRadius: Tokens.Radius.group)
         }
         .padding(.horizontal, QuietDesign.Space.page)
         .padding(.top, QuietDesign.Space.group)
@@ -203,10 +203,10 @@ struct PerformanceGridCell: View {
             .foregroundStyle(foreground)
             .padding(6)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(background, in: RoundedRectangle(cornerRadius: QuietDesign.Radius.control))
+            .background(background, in: RoundedRectangle(cornerRadius: Tokens.Radius.control))
             .overlay {
                 if isSelected {
-                    RoundedRectangle(cornerRadius: QuietDesign.Radius.control)
+                    RoundedRectangle(cornerRadius: Tokens.Radius.control)
                         .strokeBorder(Color(Tokens.accent), lineWidth: 2)
                 }
             }

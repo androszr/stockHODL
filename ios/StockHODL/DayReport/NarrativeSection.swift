@@ -5,7 +5,7 @@ struct NarrativeSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Written report").font(.headline)
+            Text("Written report").font(QuietDesign.TypeRole.body.weight(.semibold))
             if let sentence = Self.stateSentence(narrative.status) {
                 Text(sentence).foregroundStyle(Color(Tokens.textMuted))
             } else {
@@ -15,26 +15,26 @@ struct NarrativeSection: View {
                 ForEach(narrative.sources, id: \.url) { source in
                     if let url = Self.sourceURL(source.url) {
                         Link(source.title, destination: url)
-                            .font(.footnote)
+                            .font(QuietDesign.TypeRole.metadata)
                             .foregroundStyle(Color(Tokens.accent))
                     }
                 }
             }
             if narrative.staleFigures {
                 Text("Written from earlier figures — the numbers above have changed since")
-                    .font(.caption)
+                    .font(QuietDesign.TypeRole.metadata)
                     .foregroundStyle(Color(Tokens.textMuted))
             }
         }
         .padding(16)
-        .background(Color(Tokens.surface1), in: RoundedRectangle(cornerRadius: 14))
+        .background(Color(Tokens.surface1), in: RoundedRectangle(cornerRadius: Tokens.Radius.group))
     }
 
     @ViewBuilder private func block(_ title: String, _ text: String?) -> some View {
         if let text, !text.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.subheadline.weight(.semibold))
-                Text(text).font(.subheadline).foregroundStyle(Color(Tokens.textSecondary))
+                Text(title).font(QuietDesign.TypeRole.supporting.weight(.semibold))
+                Text(text).font(QuietDesign.TypeRole.supporting).foregroundStyle(Color(Tokens.textSecondary))
             }
         }
     }
