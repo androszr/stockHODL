@@ -111,11 +111,11 @@ struct DayReportView: View {
 
     private func notice(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline)
+            .font(QuietDesign.TypeRole.supporting)
             .foregroundStyle(Color(Tokens.textSecondary))
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .background(Color(Tokens.surface1), in: RoundedRectangle(cornerRadius: 14))
+            .background(Color(Tokens.surface1), in: RoundedRectangle(cornerRadius: Tokens.Radius.group))
     }
 
     private func morningCard(_ view: DayReportResponse) -> some View {
@@ -123,7 +123,7 @@ struct DayReportView: View {
             Text("Yesterday's close").font(QuietDesign.TypeRole.supporting).foregroundStyle(Color(Tokens.textMuted))
             if let recap = view.recap {
                 QuietFinancialValue(text: recap.dayChange.text, prominent: true, direction: recap.dayChange.direction)
-                if let pct = recap.dayChangePct { Text(pct).font(.subheadline.monospacedDigit()) }
+                if let pct = recap.dayChangePct { Text(pct).font(QuietDesign.TypeRole.supporting.monospacedDigit()) }
             } else {
                 Text("No closing recap available").foregroundStyle(Color(Tokens.textMuted))
             }
@@ -138,23 +138,23 @@ struct DayReportView: View {
             }
             if let change = view.figures.dayChange {
                 QuietFinancialValue(text: Self.headline(change.text, partial: view.figures.partial), prominent: true, direction: change.direction)
-                if let pct = view.figures.dayChangePct { Text(pct).font(.subheadline.monospacedDigit()) }
+                if let pct = view.figures.dayChangePct { Text(pct).font(QuietDesign.TypeRole.supporting.monospacedDigit()) }
             }
             if let holdings = view.figures.holdings?.dayChange {
                 Text("Holdings \(holdings.text) \(view.figures.holdings?.dayChangePct ?? "")")
-                    .font(.subheadline.monospacedDigit())
+                    .font(QuietDesign.TypeRole.supporting.monospacedDigit())
             }
             if let options = view.figures.options?.dayChange {
                 Text("Options \(options.text) \(view.figures.options?.dayChangePct ?? "") \(view.figures.optionsDayChangeUSD ?? "")")
-                    .font(.subheadline.monospacedDigit())
+                    .font(QuietDesign.TypeRole.supporting.monospacedDigit())
             }
             if let note = view.figures.optionsNote {
-                Text(note).font(.caption).foregroundStyle(Color(Tokens.textMuted))
+                Text(note).font(QuietDesign.TypeRole.metadata).foregroundStyle(Color(Tokens.textMuted))
             }
             let omissions = view.figures.partialSymbols + view.figures.excludedSymbols
             if !omissions.isEmpty {
                 Text("Without: \(omissions.joined(separator: ", "))")
-                    .font(.caption).foregroundStyle(Color(Tokens.textMuted))
+                    .font(QuietDesign.TypeRole.metadata).foregroundStyle(Color(Tokens.textMuted))
             }
         }
         .cardStyle()
@@ -174,7 +174,7 @@ struct DayReportView: View {
 
     private func moverSection(_ view: DayReportResponse) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Biggest movers").font(.headline)
+            Text("Biggest movers").font(QuietDesign.TypeRole.body.weight(.semibold))
             if view.figures.options != nil {
                 Picker("Mover kind", selection: $moverTab) {
                     Text("Holdings").tag(0)
@@ -218,9 +218,9 @@ struct DayReportView: View {
 
     private func contextCell(_ title: String, _ value: String, _ direction: Direction, _ caption: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.caption).foregroundStyle(Color(Tokens.textMuted))
-            Text(value).font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(Color(direction.token))
-            Text(caption).font(.caption2).foregroundStyle(Color(Tokens.textMuted))
+            Text(title).font(QuietDesign.TypeRole.metadata).foregroundStyle(Color(Tokens.textMuted))
+            Text(value).font(QuietDesign.TypeRole.supporting.weight(.semibold).monospacedDigit()).foregroundStyle(Color(direction.token))
+            Text(caption).font(QuietDesign.TypeRole.caption).foregroundStyle(Color(Tokens.textMuted))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle()
@@ -233,7 +233,7 @@ struct DayReportView: View {
     private func events(_ view: DayReportResponse) -> some View {
         let rows = Self.eventRows(view)
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Events").font(.headline)
+            Text("Events").font(QuietDesign.TypeRole.body.weight(.semibold))
             if rows.isEmpty {
                 Text(view.narrative.status == .pending ? "Collected while the report is written" : "No dated events this week")
                     .foregroundStyle(Color(Tokens.textMuted))
@@ -245,15 +245,15 @@ struct DayReportView: View {
                     // with the day of the month beside the weekday.
                     VStack(alignment: .leading, spacing: 1) {
                         Text(row.when)
-                            .font(.caption.monospacedDigit())
+                            .font(QuietDesign.TypeRole.metadata.monospacedDigit())
                         if let date = row.date {
                             Text(date)
-                                .font(.caption2.monospacedDigit())
+                                .font(QuietDesign.TypeRole.caption.monospacedDigit())
                         }
                     }
                     .foregroundStyle(Color(Tokens.textMuted))
                     .frame(width: 52, alignment: .leading)
-                    Text(row.text).font(.subheadline)
+                    Text(row.text).font(QuietDesign.TypeRole.supporting)
                 }
             }
         }
@@ -335,6 +335,6 @@ private extension View {
     func cardStyle() -> some View {
         self
             .padding(QuietDesign.Space.group)
-            .background(Color(Tokens.surface1), in: RoundedRectangle(cornerRadius: QuietDesign.Radius.group))
+            .background(Color(Tokens.surface1), in: RoundedRectangle(cornerRadius: Tokens.Radius.group))
     }
 }

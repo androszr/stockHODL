@@ -16,7 +16,7 @@ struct DashboardSkeleton: View {
                     spacing: QuietDesign.Space.small
                 ) {
                     ForEach(0..<8, id: \.self) { _ in
-                        SkeletonBlock(height: 96, cornerRadius: QuietDesign.Radius.tile)
+                        SkeletonBlock(height: 96, cornerRadius: Tokens.Radius.tile)
                     }
                 }
             }

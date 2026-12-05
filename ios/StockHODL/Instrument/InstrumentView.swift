@@ -125,7 +125,7 @@ struct InstrumentView: View {
             // Nothing to retry: the server said this instrument is not one of
             // yours, and asking again will say the same.
             Text("We don't have this instrument for you.")
-                .font(.subheadline)
+                .font(QuietDesign.TypeRole.supporting)
                 .foregroundStyle(Color(Tokens.textSecondary))
                 .padding(24)
         } else if store.detail == nil, let seed = store.seed {
@@ -244,11 +244,11 @@ struct InstrumentView: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(detail.displayName)
-                            .font(.system(.title3, weight: .semibold))
+                            .font(QuietDesign.TypeRole.figure)
                             .foregroundStyle(Color(Tokens.textPrimary))
 
                         Text("\(detail.symbol) · \(detail.exchange) · \(detail.currency.rawValue)")
-                            .font(.caption)
+                            .font(QuietDesign.TypeRole.metadata)
                             .foregroundStyle(Color(Tokens.textMuted))
                     }
 
@@ -267,7 +267,7 @@ struct InstrumentView: View {
                         // priced from it; else the honest dash. The web
                         // header's ladder verbatim.
                         Text(detail.price ?? detail.cachedPrice?.text ?? "—")
-                            .font(.system(.title2, weight: .semibold))
+                            .font(QuietDesign.TypeRole.figure)
                             .monospacedDigit()
                             .foregroundStyle(
                                 Color(detail.price == nil && detail.cachedPrice != nil
@@ -277,7 +277,7 @@ struct InstrumentView: View {
 
                         if detail.price != nil, let day = detail.dayPct {
                             Text(day.text)
-                                .font(.subheadline)
+                                .font(QuietDesign.TypeRole.supporting)
                                 .monospacedDigit()
                                 .foregroundStyle(Color(day.direction.token))
                         }
@@ -299,7 +299,7 @@ struct InstrumentView: View {
                     // A FETCH time, worded as one. It is never presented as a
                     // trade time, because nothing here knows when the trade was.
                     Text("cached · \(InstrumentView.cachedTime(cached.asOfMs))")
-                        .font(.caption2)
+                        .font(QuietDesign.TypeRole.caption)
                         .monospacedDigit()
                         .foregroundStyle(Color(Tokens.textMuted))
                 }
@@ -399,10 +399,10 @@ private struct DayStatsPanel: View {
     private func cell(_ label: String, _ value: String?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label)
-                .font(.caption2)
+                .font(QuietDesign.TypeRole.caption)
                 .foregroundStyle(Color(Tokens.textMuted))
             Text(value ?? "—")
-                .font(.caption)
+                .font(QuietDesign.TypeRole.metadata)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -434,7 +434,7 @@ private struct PositionPanel: View {
                 // Shown, not silently corrected: the fix is a missing
                 // transaction, and only the user knows which one.
                 Text("Sold more than was bought — a transaction is missing.")
-                    .font(.caption2)
+                    .font(QuietDesign.TypeRole.caption)
                     .foregroundStyle(Color(Tokens.loss))
             }
         }
@@ -472,7 +472,7 @@ private struct TransactionsPanel: View {
         Panel(title: "Transactions") {
             if rows.isEmpty {
                 Text("None yet.")
-                    .font(.caption)
+                    .font(QuietDesign.TypeRole.metadata)
                     .foregroundStyle(Color(Tokens.textMuted))
             } else {
                 ForEach(rows, id: \.id) { row in
@@ -501,15 +501,15 @@ struct TransactionLine: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(row.side == .buy ? "BUY" : "SELL")
-                        .font(.system(size: 9, weight: .semibold))
+                        .font(QuietDesign.TypeRole.badge)
                         .foregroundStyle(Color(row.side == .buy ? Tokens.gain : Tokens.loss))
                     Text(row.tradeDate)
-                        .font(.caption)
+                        .font(QuietDesign.TypeRole.metadata)
                         .monospacedDigit()
                         .foregroundStyle(Color(Tokens.textSecondary))
                 }
                 Text(row.portfolioName)
-                    .font(.caption2)
+                    .font(QuietDesign.TypeRole.caption)
                     .foregroundStyle(Color(Tokens.textMuted))
             }
 
@@ -517,12 +517,12 @@ struct TransactionLine: View {
 
             VStack(alignment: .trailing, spacing: 2) {
                 Text(TransactionLine.quantityAtPrice(row))
-                    .font(.caption)
+                    .font(QuietDesign.TypeRole.metadata)
                     .monospacedDigit()
                     .foregroundStyle(Color(Tokens.textPrimary))
                 if let fees = dec(row.fees), fees != 0 {
                     Text("fees \(fmtMoney(fees, currency: row.currency.rawValue))")
-                        .font(.caption2)
+                        .font(QuietDesign.TypeRole.caption)
                         .monospacedDigit()
                         .foregroundStyle(Color(Tokens.textMuted))
                 }
@@ -585,32 +585,6 @@ extension TradeMark {
 
 // MARK: - Shared chrome
 
-/// A titled card. Every panel on this screen is the same box, so they are one
-/// definition rather than four near-copies that drift apart.
-struct Panel<Content: View>: View {
-    let title: String
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.system(.caption, weight: .semibold))
-                .foregroundStyle(Color(Tokens.textMuted))
-                .textCase(.uppercase)
-
-            content
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(Color(Tokens.surface1))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color(Tokens.borderSubtle), lineWidth: 1)
-        )
-    }
-}
-
 /// A label and its figure, with the figure right-aligned and tabular so a
 /// column of them lines up.
 struct FigureRow: View {
@@ -622,16 +596,16 @@ struct FigureRow: View {
     var body: some View {
         HStack {
             Text(label)
-                .font(.caption)
+                .font(QuietDesign.TypeRole.metadata)
                 .foregroundStyle(Color(Tokens.textSecondary))
             Spacer(minLength: 8)
             Text(value)
-                .font(.caption)
+                .font(QuietDesign.TypeRole.metadata)
                 .monospacedDigit()
                 .foregroundStyle(Color(direction?.token ?? Tokens.textPrimary))
             if let secondary {
                 Text(secondary)
-                    .font(.caption2)
+                    .font(QuietDesign.TypeRole.caption)
                     .monospacedDigit()
                     .foregroundStyle(Color(direction?.token ?? Tokens.textMuted))
             }
@@ -664,7 +638,7 @@ private struct SeededHeader: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(seed.displayName)
-                            .font(.system(.title3, weight: .semibold))
+                            .font(QuietDesign.TypeRole.figure)
                             .foregroundStyle(Color(Tokens.textPrimary))
 
                         // No exchange: the holdings payload does not carry
@@ -672,7 +646,7 @@ private struct SeededHeader: View {
                         // exactly the kind of small lie this whole type exists
                         // to avoid.
                         Text("\(seed.symbol) · \(seed.currency.rawValue)")
-                            .font(.caption)
+                            .font(QuietDesign.TypeRole.metadata)
                             .foregroundStyle(Color(Tokens.textMuted))
                     }
 
@@ -683,7 +657,7 @@ private struct SeededHeader: View {
                     // The same ladder the real header uses — live price, else
                     // the last saved one muted, else a dash.
                     Text(seed.price ?? seed.cachedPrice?.text ?? "—")
-                        .font(.system(.title2, weight: .semibold))
+                        .font(QuietDesign.TypeRole.figure)
                         .monospacedDigit()
                         .foregroundStyle(
                             Color(seed.price == nil && seed.cachedPrice != nil
@@ -693,7 +667,7 @@ private struct SeededHeader: View {
 
                     if seed.price != nil, let day = seed.dayPct {
                         Text(day.text)
-                            .font(.subheadline)
+                            .font(QuietDesign.TypeRole.supporting)
                             .monospacedDigit()
                             .foregroundStyle(Color(day.direction.token))
                     }
@@ -701,11 +675,11 @@ private struct SeededHeader: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Your position, the chart and this stock's transactions need a connection.")
-                        .font(.caption)
+                        .font(QuietDesign.TypeRole.metadata)
                         .foregroundStyle(Color(Tokens.textMuted))
 
                     Button("Try now", action: retry)
-                        .font(.subheadline)
+                        .font(QuietDesign.TypeRole.supporting)
                         .foregroundStyle(Color(Tokens.accent))
                 }
                 .padding(.top, 8)

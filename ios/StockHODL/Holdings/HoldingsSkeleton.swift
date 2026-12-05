@@ -14,7 +14,7 @@ struct HoldingsSkeleton: View {
                     SkeletonSummaryGroup()
                     SkeletonBlock(width: 80, height: 20)
                     ForEach(0..<3, id: \.self) { _ in
-                        SkeletonBlock(height: 92, cornerRadius: QuietDesign.Radius.group)
+                        SkeletonBlock(height: 92, cornerRadius: Tokens.Radius.group)
                     }
                 }
                 .padding(.horizontal, QuietDesign.Space.page)

@@ -140,7 +140,8 @@ struct OptionCardView: View {
             }
         } label: {
             Image(systemName: "ellipsis")
-                .font(.system(size: 17))
+                .font(QuietDesign.TypeRole.body)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .foregroundStyle(Color(Tokens.textSecondary))
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())

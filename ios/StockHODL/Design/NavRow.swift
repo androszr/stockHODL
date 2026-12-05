@@ -34,7 +34,7 @@ struct NavRow: View {
         .padding(QuietDesign.Space.group)
         .frame(minHeight: 44)
         .background(
-            RoundedRectangle(cornerRadius: QuietDesign.Radius.group)
+            RoundedRectangle(cornerRadius: Tokens.Radius.group)
                 .fill(Color(Tokens.surface1))
         )
     }

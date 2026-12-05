@@ -437,6 +437,15 @@ contain a color literal. `pnpm tokens:gen` writes
 comes from `directionOf()` in `src/lib/money.ts` (and the Swift port in
 `Money.swift`), never from an inline ternary on a raw hex.
 
+`tokens.css` also holds the four `--radius-*` lengths, emitted by the same
+generator as `Tokens.Radius` (never in `Tokens.all`; a length in the light
+block is refused). `scripts/check-design-literals.py` (run from `ios.yml`,
+pinned by `scripts/tests/test_check_design_literals.py`) refuses a
+`.system(size:` literal, a numeric `cornerRadius:`, and a raw `.font(` on the
+finished screens (decision of 2026-11-16,
+plans/2026-11-16-ios-design-consistency-pass.md). The `ios.yml` step is a hand
+addition that a pack resync drops; the unittest keeps the check alive.
+
 The sanctioned money→float crossings are on the phone only, geometry never
 formatted or fed back into arithmetic: `ios/StockHODL/Charts/PlotPoints.swift`
 in the app (allowlisted by name in the CI Double-initialiser grep) and

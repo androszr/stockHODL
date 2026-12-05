@@ -86,12 +86,13 @@ struct IndexTileView: View {
                 .foregroundStyle(Color(Tokens.textPrimary))
 
             // The proxy disclosure. Quiet, but never conditional and never
-            // truncated away — `minimumScaleFactor` shrinks it rather than
-            // letting it become "via S…".
+            // truncated away — it shrinks, then wraps to a second line at
+            // large text sizes, rather than becoming "via S…".
             Text("via \(tile.proxySymbol)")
-                .font(.system(size: 10))
-                .lineLimit(1)
+                .font(QuietDesign.TypeRole.badge)
+                .lineLimit(2)
                 .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(Color(Tokens.textMuted))
 
             TilePrice(price: tile.last)
@@ -167,9 +168,12 @@ struct CurrencyTileView: View {
                 .foregroundStyle(Color(Tokens.textPrimary))
 
             Text(tile.caption)
-                .font(.system(size: 10))
-                .lineLimit(1)
+                .font(QuietDesign.TypeRole.badge)
+                // No line limit: this caption names the unit ("PLN per 1
+                // USD") and must wrap rather than truncate at any text size.
+                .lineLimit(nil)
                 .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(Color(Tokens.textMuted))
 
             TilePrice(price: tile.last)

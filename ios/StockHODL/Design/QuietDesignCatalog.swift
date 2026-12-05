@@ -23,6 +23,24 @@ struct QuietDesignCatalog: View {
                             .foregroundStyle(Color(Tokens.textMuted))
                     }
                 }
+                QuietSectionHeading(title: "Titled card and small roles")
+                Panel(title: "Time-weighted return") {
+                    VStack(alignment: .leading, spacing: QuietDesign.Space.xSmall) {
+                        Text("+12,34%")
+                            .font(QuietDesign.TypeRole.figure)
+                            .monospacedDigit()
+                            .foregroundStyle(Color(Direction.gain.token))
+                        Text("Measured since your first trade")
+                            .font(QuietDesign.TypeRole.caption)
+                            .foregroundStyle(Color(Tokens.textMuted))
+                        Text("Settings row title")
+                            .font(QuietDesign.TypeRole.emphasis)
+                            .foregroundStyle(Color(Tokens.textPrimary))
+                        Text("Oversold")
+                            .font(QuietDesign.TypeRole.badge)
+                            .foregroundStyle(Color(Tokens.loss))
+                    }
+                }
                 QuietSectionHeading(title: "Controls")
                 RangeTabs(selected: range) { range = $0 }
                     .padding(.horizontal, -QuietDesign.Space.page)
@@ -31,7 +49,7 @@ struct QuietDesignCatalog: View {
                     .foregroundStyle(Color(Tokens.accentContrast))
                     .padding(.horizontal, QuietDesign.Space.group)
                     .quietHitRegion()
-                    .background(Color(Tokens.accent), in: RoundedRectangle(cornerRadius: QuietDesign.Radius.control))
+                    .background(Color(Tokens.accent), in: RoundedRectangle(cornerRadius: Tokens.Radius.control))
                 QuietSectionHeading(title: "Stock row")
                 TickerTile(
                     symbol: "ACME",
@@ -45,9 +63,9 @@ struct QuietDesignCatalog: View {
                 )
                 QuietSectionHeading(title: "Loading placeholders")
                 HStack(spacing: QuietDesign.Space.small) {
-                    SkeletonBlock(height: 76, cornerRadius: QuietDesign.Radius.tile)
-                    SkeletonBlock(height: 76, cornerRadius: QuietDesign.Radius.tile)
-                    SkeletonBlock(height: 76, cornerRadius: QuietDesign.Radius.tile)
+                    SkeletonBlock(height: 76, cornerRadius: Tokens.Radius.tile)
+                    SkeletonBlock(height: 76, cornerRadius: Tokens.Radius.tile)
+                    SkeletonBlock(height: 76, cornerRadius: Tokens.Radius.tile)
                 }
                 EmptyState(title: "Nothing here yet", explanation: "A readable empty state keeps its action reachable.", showsStill: false)
                 QuietSectionHeading(title: "Performance calendar")

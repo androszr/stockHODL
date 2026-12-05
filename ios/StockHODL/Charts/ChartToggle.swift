@@ -36,7 +36,7 @@ struct ChartToggle<Option: ChartToggleOption>: View {
         }
         .padding(2)
         .background(Color(Tokens.surface2))
-        .clipShape(RoundedRectangle(cornerRadius: 9))
+        .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.control))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityName)
     }
@@ -59,7 +59,7 @@ private struct ToggleSegment: View {
                 .frame(minHeight: 44)
                 .frame(maxWidth: .infinity)
                 .background(isSelected ? Color(Tokens.surface0) : Color.clear)
-                .clipShape(RoundedRectangle(cornerRadius: 7))
+                .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.small))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])

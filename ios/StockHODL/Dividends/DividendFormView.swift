@@ -35,7 +35,7 @@ struct DividendFormView: View {
 
                 if let message = store.errorMessage {
                     Text(message)
-                        .font(.caption)
+                        .font(QuietDesign.TypeRole.metadata)
                         .foregroundStyle(Color(Tokens.loss))
                 }
             }
@@ -73,10 +73,10 @@ struct DividendFormView: View {
     private var nothingToAttachTo: some View {
         Section {
             Text("Record a transaction first")
-                .font(.system(.subheadline, weight: .medium))
+                .font(QuietDesign.TypeRole.emphasis)
                 .foregroundStyle(Color(Tokens.textSecondary))
             Text("A payment attaches to a stock you have traded and a portfolio it lives in.")
-                .font(.caption)
+                .font(QuietDesign.TypeRole.metadata)
                 .foregroundStyle(Color(Tokens.textMuted))
         }
     }
@@ -106,7 +106,7 @@ struct DividendFormView: View {
             } else {
                 LabeledContent("Stock", value: store.instrumentLabel ?? "—")
                 Text("To change the stock or the currency, delete this payment and add it again.")
-                    .font(.caption2)
+                    .font(QuietDesign.TypeRole.caption)
                     .foregroundStyle(Color(Tokens.textMuted))
             }
 
@@ -120,7 +120,7 @@ struct DividendFormView: View {
                     value: store.portfolios.first { $0.id == store.draft.portfolioId }?.name ?? "—"
                 )
                 Text("A fetched payment can't move to another portfolio — the next refresh would re-create it in the old one.")
-                    .font(.caption2)
+                    .font(QuietDesign.TypeRole.caption)
                     .foregroundStyle(Color(Tokens.textMuted))
             } else if store.portfolios.count > 1 || store.draft.portfolioId.isEmpty {
                 Picker("Portfolio", selection: $store.draft.portfolioId) {
@@ -209,7 +209,7 @@ struct DividendFormView: View {
             // enter the PLN totals yet, and the list says which rows those
             // are. A fabricated 1 would silently make a dollar a złoty.
             Text("Leave blank until the NBP rate is published. The payment still shows; it stays out of the PLN totals until a rate exists.")
-                .font(.caption2)
+                .font(QuietDesign.TypeRole.caption)
         }
     }
 

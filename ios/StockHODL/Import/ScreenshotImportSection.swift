@@ -154,7 +154,7 @@ struct ScreenshotImportSection: View {
             }
             .frame(maxWidth: .infinity, minHeight: 88)
             .background(
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: Tokens.Radius.control)
                     .strokeBorder(
                         Color(isDropTargeted ? Tokens.accent : Tokens.borderSubtle),
                         style: StrokeStyle(lineWidth: 1, dash: [5, 4])

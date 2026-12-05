@@ -22,7 +22,7 @@ struct AboutPanel: View {
             Panel(title: "About") {
                 if let description = about.description {
                     Text(description)
-                        .font(.caption)
+                        .font(QuietDesign.TypeRole.metadata)
                         .foregroundStyle(Color(Tokens.textSecondary))
                         .lineLimit(descriptionExpanded ? nil : 3)
 
@@ -30,7 +30,7 @@ struct AboutPanel: View {
                         Button(descriptionExpanded ? "Less" : "More") {
                             descriptionExpanded.toggle()
                         }
-                        .font(.caption)
+                        .font(QuietDesign.TypeRole.metadata)
                         .foregroundStyle(Color(Tokens.accent))
                         .frame(minWidth: 44, minHeight: 44, alignment: .leading)
                         .contentShape(Rectangle())
@@ -88,7 +88,7 @@ private struct Week52Bar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("52-week range")
-                .font(.caption2)
+                .font(QuietDesign.TypeRole.caption)
                 .foregroundStyle(Color(Tokens.textMuted))
 
             GeometryReader { geo in
@@ -118,7 +118,7 @@ private struct Week52Bar: View {
                 Spacer()
                 Text(range.high)
             }
-            .font(.caption2)
+            .font(QuietDesign.TypeRole.caption)
             .monospacedDigit()
             .foregroundStyle(Color(Tokens.textMuted))
         }

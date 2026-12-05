@@ -33,10 +33,10 @@ struct SettingsView: View {
             if store.response?.recoveryMode == true {
                 Section {
                     Text("Recovery mode is active")
-                        .font(.system(.subheadline, weight: .medium))
+                        .font(QuietDesign.TypeRole.emphasis)
                         .foregroundStyle(Color(Tokens.loss))
                     Text("Password sign-in is currently enabled. Once you have a working passkey, set RECOVERY_MODE=0 and redeploy.")
-                        .font(.caption)
+                        .font(QuietDesign.TypeRole.metadata)
                         .foregroundStyle(Color(Tokens.textSecondary))
                 }
             }
@@ -50,11 +50,11 @@ struct SettingsView: View {
                             .frame(width: 8, height: 8)
                             .accessibilityHidden(true)
                         Text(response.marketData.title)
-                            .font(.system(.subheadline, weight: .medium))
+                            .font(QuietDesign.TypeRole.emphasis)
                             .foregroundStyle(Color(Tokens.textPrimary))
                     }
                     Text(response.marketData.detail)
-                        .font(.caption)
+                        .font(QuietDesign.TypeRole.metadata)
                         .foregroundStyle(Color(Tokens.textMuted))
 
                     if let fetched = response.lastPriceFetchedAtMs {
@@ -65,18 +65,18 @@ struct SettingsView: View {
                             "Last price fetched",
                             value: SettingsView.fetchedLabel(fetched)
                         )
-                        .font(.caption)
+                        .font(QuietDesign.TypeRole.metadata)
                     }
                 } else if store.isLoading {
                     HStack(spacing: 8) {
                         ProgressView().controlSize(.small)
                         Text("Checking…")
-                            .font(.subheadline)
+                            .font(QuietDesign.TypeRole.supporting)
                             .foregroundStyle(Color(Tokens.textMuted))
                     }
                 } else {
                     Text(store.errorMessage ?? SettingsStore.genericError)
-                        .font(.caption)
+                        .font(QuietDesign.TypeRole.metadata)
                         .foregroundStyle(Color(Tokens.textMuted))
                     Button("Try again") { Task { await store.load() } }
                         .foregroundStyle(Color(Tokens.accent))

@@ -228,7 +228,7 @@ struct OptionsView: View {
                 .foregroundStyle(Color(Tokens.accent))
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12)
+                    RoundedRectangle(cornerRadius: Tokens.Radius.tile)
                         .strokeBorder(
                             Color(Tokens.borderStrong),
                             style: StrokeStyle(lineWidth: 1, dash: [4, 4])

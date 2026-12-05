@@ -138,13 +138,13 @@ struct DividendsView: View {
                     editing = .add
                 } label: {
                     Label("Add payment", systemImage: "plus")
-                        .font(.system(.footnote, weight: .medium))
+                        .font(QuietDesign.TypeRole.metadata.weight(.medium))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(Color(Tokens.accent))
                 .background(Color(Tokens.surface1))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.control))
 
                 Button {
                     Task { await store.refreshFromVendor() }
@@ -157,14 +157,14 @@ struct DividendsView: View {
                         }
                         Text("Refresh")
                     }
-                    .font(.system(.footnote, weight: .medium))
+                    .font(QuietDesign.TypeRole.metadata.weight(.medium))
                     .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.plain)
                 .disabled(store.isSyncing)
                 .foregroundStyle(Color(Tokens.textSecondary))
                 .background(Color(Tokens.surface1))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.control))
             }
             .padding(.horizontal, 16)
         }
@@ -223,7 +223,7 @@ struct DividendsView: View {
                             }
                         }
                         .background(Color(Tokens.surface1))
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.group))
                         .padding(.horizontal, 16)
                     } header: {
                         DividendYearHeader(group: group)
@@ -241,7 +241,7 @@ struct DividendsView: View {
         // The one rule that makes hand-editing a tax record safe, stated where
         // the hand-edited rows are.
         Text("A payment you add or correct is never overwritten by a refresh.")
-            .font(.caption2)
+            .font(QuietDesign.TypeRole.caption)
             .foregroundStyle(Color(Tokens.textMuted))
             .padding(.horizontal, 16)
             .padding(.top, 4)
@@ -253,6 +253,7 @@ private struct DividendSummaryCard: View {
     let summary: DividendSummary
 
     var body: some View {
+        QuietGroup {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 figure("Net received", summary.netPLN)
@@ -261,7 +262,7 @@ private struct DividendSummaryCard: View {
             }
 
             Text("\(summary.count) \(summary.count == 1 ? "payment" : "payments")")
-                .font(.caption)
+                .font(QuietDesign.TypeRole.metadata)
                 .foregroundStyle(Color(Tokens.textMuted))
 
             // Both counts, separately, never summed into one "missing".
@@ -272,22 +273,19 @@ private struct DividendSummaryCard: View {
                 caption("\(summary.fxUnsupported) in a currency with no PLN rate — only a hand-entered rate can total these.")
             }
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(Tokens.surface1))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
     }
 
     private func figure(_ label: String, _ value: String?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label)
-                .font(.caption)
+                .font(QuietDesign.TypeRole.metadata)
                 .foregroundStyle(Color(Tokens.textMuted))
             // Formatted from the decimal string the server folded, never from
             // a sum taken here. A null total is an em dash rather than a zero:
             // "nothing summable" and "zero received" are different facts.
             Text(value.flatMap { dec($0) }.map { fmtMoney($0, currency: "PLN") } ?? "—")
-                .font(.system(.title3, weight: .semibold))
+                .font(QuietDesign.TypeRole.figure)
                 .monospacedDigit()
                 .foregroundStyle(Color(Tokens.textPrimary))
         }
@@ -295,7 +293,7 @@ private struct DividendSummaryCard: View {
 
     private func caption(_ text: String) -> some View {
         Text(text)
-            .font(.caption2)
+            .font(QuietDesign.TypeRole.caption)
             .foregroundStyle(Color(Tokens.textMuted))
     }
 }
@@ -306,12 +304,12 @@ private struct DividendYearHeader: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(group.year)
-                .font(.system(.subheadline, weight: .semibold))
+                .font(QuietDesign.TypeRole.supporting.weight(.semibold))
                 .foregroundStyle(Color(Tokens.textPrimary))
             Spacer()
             if let netPLN = group.netPLN, let value = dec(netPLN) {
                 Text(fmtMoney(value, currency: "PLN"))
-                    .font(.caption)
+                    .font(QuietDesign.TypeRole.metadata)
                     .monospacedDigit()
                     .foregroundStyle(Color(Tokens.textSecondary))
             }
@@ -332,10 +330,10 @@ private struct DividendRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(payment.symbol)
-                    .font(.system(.subheadline, weight: .medium))
+                    .font(QuietDesign.TypeRole.emphasis)
                     .foregroundStyle(Color(Tokens.textPrimary))
                 Text(subtitle)
-                    .font(.caption2)
+                    .font(QuietDesign.TypeRole.caption)
                     .foregroundStyle(Color(Tokens.textMuted))
                     .lineLimit(1)
             }
@@ -346,12 +344,12 @@ private struct DividendRow: View {
                 // NET, already derived server-side on Decimal — the phone
                 // never subtracts withholding from gross itself.
                 Text(dec(payment.netAmount).map { fmtMoney($0, currency: payment.currency) } ?? "—")
-                    .font(.system(.subheadline, weight: .medium))
+                    .font(QuietDesign.TypeRole.emphasis)
                     .monospacedDigit()
                     .foregroundStyle(Color(Tokens.textPrimary))
                 if let gap = payment.fxGap {
                     Text(gap == .awaiting ? "awaiting rate" : "no PLN rate")
-                        .font(.caption2)
+                        .font(QuietDesign.TypeRole.caption)
                         .foregroundStyle(Color(Tokens.textMuted))
                 }
             }
