@@ -38,6 +38,8 @@ struct InstrumentView: View {
         // `RouteStores`), and this makes it harmless if anything ever does
         // again.
         .task(id: ObjectIdentifier(store)) { await store.load() }
+        .haptic(.removed, trigger: store.removalCount)
+        .haptic(.toggle, trigger: store.watchToggleCount)
         .sheet(isPresented: $isAddingTransaction) {
             if let makeTransactionForm {
                 TransactionFormView(
@@ -230,7 +232,7 @@ struct InstrumentView: View {
             }
             .padding(16)
         }
-        .refreshable { await store.load() }
+        .hapticRefreshable { await store.load() }
     }
 
     @ViewBuilder
@@ -274,6 +276,7 @@ struct InstrumentView: View {
                                     ? Tokens.textMuted
                                     : Tokens.textPrimary)
                             )
+                            .liveNumber(detail.price ?? detail.cachedPrice?.text ?? "—")
 
                         if detail.price != nil, let day = detail.dayPct {
                             Text(day.text)
@@ -690,6 +693,7 @@ private struct SeededHeader: View {
                                 ? Tokens.textMuted
                                 : Tokens.textPrimary)
                         )
+                        .liveNumber(seed.price ?? seed.cachedPrice?.text ?? "—")
 
                     if seed.price != nil, let day = seed.dayPct {
                         Text(day.text)
@@ -712,6 +716,6 @@ private struct SeededHeader: View {
             }
             .padding(16)
         }
-        .refreshable { retry() }
+        .hapticRefreshable { @MainActor in retry() }
     }
 }

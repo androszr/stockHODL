@@ -61,7 +61,7 @@ struct DayReportView: View {
                 }
                 .padding(QuietDesign.Space.page)
             }
-            .refreshable { await store.reload() }
+            .hapticRefreshable { await store.reload() }
         }
     }
 

@@ -76,7 +76,7 @@ struct PerformanceView: View {
             .padding(.horizontal, QuietDesign.Space.page)
             .padding(.bottom, 24)
         }
-        .refreshable { await store.load() }
+        .hapticRefreshable { await store.load() }
     }
 
     private var modePicker: some View {

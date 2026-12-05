@@ -49,6 +49,8 @@ struct TilePrice: View {
     /// same slot. Colour is reinforcement only; the disclosure is the
     /// "cached · HH:mm" text the tile renders in its session-line slot.
     var muted = false
+    /// The server's day direction, for the change wash. Nil: roll, no wash.
+    var flash: Direction? = nil
 
     var body: some View {
         // '—' has no currency to split off and comes back whole, so the nil
@@ -70,6 +72,7 @@ struct TilePrice: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .foregroundStyle(Color(muted ? Tokens.textMuted : Tokens.textPrimary))
+                .liveNumber(split.amount, flash: flash)
             if !split.currency.isEmpty {
                 Text(split.currency)
                     .font(.caption2)
@@ -133,7 +136,7 @@ struct TickerGridTile: View {
                 .minimumScaleFactor(0.8)
                 .foregroundStyle(Color(Tokens.textPrimary))
 
-            TilePrice(price: cached?.text ?? price, muted: cached != nil)
+            TilePrice(price: cached?.text ?? price, muted: cached != nil, flash: dayPct?.direction)
 
             if let unrealizedPct {
                 TileFigureLine(label: "P/L", value: unrealizedPct, direction: direction)
@@ -219,6 +222,7 @@ struct TileFigureLine: View {
                 .font(QuietDesign.TypeRole.tileFigure)
                 .monospacedDigit()
                 .foregroundStyle(Color(direction?.token ?? Tokens.textMuted))
+                .liveNumber(value)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.8)

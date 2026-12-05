@@ -73,7 +73,7 @@ struct MarketDetailView: View {
             }
             .padding(16)
         }
-        .refreshable {
+        .hapticRefreshable {
             // Both halves: the header's figure and the chart. The strip's
             // refresh is the same request the Dashboard makes.
             async let chart: Void = store.load()

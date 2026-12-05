@@ -392,6 +392,9 @@ final class OptionsStore {
         }
     }
 
+    /// Completed removals, for the delete tap. Display-only, in memory.
+    private(set) var removalCount = 0
+
     /// Removal addresses a LOT, never a card: a card can stand for several
     /// purchases, and removing "the card" would delete a purchase the user did
     /// not name. Idempotent on the server, so a second tap is a no-op.
@@ -399,6 +402,7 @@ final class OptionsStore {
         guard let token = tokenProvider() else { return }
         do {
             try await client.remove(lotID: lotID, token: token)
+            removalCount += 1
             await refresh()
             await loadSeries()
         } catch {

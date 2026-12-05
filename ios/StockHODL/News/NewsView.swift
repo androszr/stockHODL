@@ -77,7 +77,7 @@ struct NewsView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
         }
-        .refreshable { await store.load(ticker: ticker) }
+        .hapticRefreshable { await store.load(ticker: ticker) }
     }
 
     private func caption(_ text: String) -> some View {

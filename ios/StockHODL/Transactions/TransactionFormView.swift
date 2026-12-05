@@ -73,6 +73,7 @@ struct TransactionFormView: View {
             .onChange(of: reachability.isConnected) { _, connected in
                 store.connectivityChanged(to: connected)
             }
+            .haptic(.saved, trigger: store.didSave, when: HapticRules.saved)
             .onChange(of: store.didSave) { _, saved in
                 if saved {
                     onSaved()

@@ -118,6 +118,7 @@ struct HoldingCard: View {
                         .font(QuietDesign.TypeRole.body)
                         .monospacedDigit()
                         .foregroundStyle(Color(Tokens.textPrimary))
+                        .liveNumber(price, flash: holding.dayPct?.direction)
 
                     // The day figure is BOUND to the price: shown with it,
                     // omitted with it. An unknown move is simply absent, never
@@ -127,6 +128,7 @@ struct HoldingCard: View {
                             .font(QuietDesign.TypeRole.supporting)
                             .monospacedDigit()
                             .foregroundStyle(Color(day.direction.token))
+                            .liveNumber(day.text)
                     }
                 } else if let cached = holding.cachedPrice {
                     // A price the server could not refresh this round. Muted

@@ -138,6 +138,11 @@ final class InstrumentStore {
 
     var isWatched: Bool { watchOverride ?? detail?.watched ?? false }
 
+    /// Completed watch flips, for the tap. `isWatched` also moves when a load
+    /// fills `detail`, which is navigation, not a gesture; this moves only when
+    /// the user's own toggle lands. In memory, display-only.
+    private(set) var watchToggleCount = 0
+
     /// True while the watch write is in flight, so the control can disable
     /// rather than let a double tap queue an add behind a remove.
     private(set) var isTogglingWatch = false
@@ -159,6 +164,7 @@ final class InstrumentStore {
             if isWatched {
                 try await watchlist.remove(instrumentId: detail.instrumentId, token: token)
                 watchOverride = false
+                watchToggleCount += 1
             } else {
                 try await watchlist.add(
                     WatchlistAddRequest(
@@ -170,12 +176,14 @@ final class InstrumentStore {
                     token: token
                 )
                 watchOverride = true
+                watchToggleCount += 1
             }
             errorMessage = nil
         } catch let APIError.http(status, _) where status == 404 && isWatched {
             // Already gone — removed from the web, or a second tap. Reflect
             // it rather than leave a control that cannot be operated.
             watchOverride = false
+            watchToggleCount += 1
         } catch {
             #if DEBUG
                 print("[instrument] watch toggle failed: \(error)")
@@ -303,6 +311,9 @@ final class InstrumentStore {
         }
     }
 
+    /// Completed removals, for the delete tap. Display-only, in memory.
+    private(set) var removalCount = 0
+
     /// Delete one of this instrument's own transactions, then reload —
     /// position, groups and the transaction list are all server-derived, so a
     /// local splice would have to recompute the average cost itself. A full
@@ -327,6 +338,7 @@ final class InstrumentStore {
             return
         }
 
+        removalCount += 1
         await load()
     }
 

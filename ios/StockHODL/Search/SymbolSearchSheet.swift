@@ -146,6 +146,7 @@ struct SymbolSearchSheet: View {
             .navigationTitle("Find a stock")
             .navigationBarTitleDisplayMode(.inline)
             .tokenSheetChrome()
+            .haptic(.toggle, trigger: justWatched.count)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }

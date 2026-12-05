@@ -189,6 +189,9 @@ final class DividendsStore {
         }
     }
 
+    /// Completed removals, for the delete tap. Display-only, in memory.
+    private(set) var removalCount = 0
+
     /// Remove one payment, then reload.
     ///
     /// A vendor-sourced row is TOMBSTONED rather than erased — the ledger
@@ -211,6 +214,7 @@ final class DividendsStore {
             ) ?? "Could not delete that payment."
             return
         }
+        removalCount += 1
         await reload()
     }
 

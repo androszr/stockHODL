@@ -77,6 +77,7 @@ struct ScopeChips: View {
             .padding(.trailing, trailingInset)
             .padding(.vertical, 4)
         }
+        .haptic(.step, trigger: selected)
     }
 }
 

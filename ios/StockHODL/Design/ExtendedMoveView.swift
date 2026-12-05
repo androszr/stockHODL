@@ -75,6 +75,7 @@ struct ExtendedMoveView: View {
             Text(extended.text)
                 .monospacedDigit()
                 .foregroundStyle(Color(ended ? Tokens.textMuted : extended.direction.token))
+                .liveNumber(extended.text)
             if let suffix {
                 Text("· \(suffix)")
                     .foregroundStyle(Color(Tokens.textMuted))

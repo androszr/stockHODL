@@ -54,6 +54,7 @@ struct DividendFormView: View {
                 }
             }
             .task { await store.loadOptions() }
+            .haptic(.saved, trigger: store.didSave, when: HapticRules.saved)
             .onChange(of: store.didSave) { _, saved in
                 if saved {
                     onSaved()
