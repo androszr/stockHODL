@@ -22,7 +22,8 @@ import Foundation
 ///   a wrong instant costs at most an hour, floored at a minute.
 /// - Shut with no instant: the weekday boundary rule, same cap. Shut with an
 ///   instant already arrived (vendor lag, an unmodelled holiday, a cached
-///   payload; judged against the later of the phone's and the server's clock): nobody knows, so the five-minute cadence.
+///   payload; judged against the later of the phone's and the server's
+///   clock): nobody knows, so the five-minute cadence.
 ///
 /// `now` is passed in, never read, so this stays trivially testable.
 enum WidgetReloadPolicy {
