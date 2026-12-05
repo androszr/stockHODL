@@ -431,6 +431,8 @@ protection, not a broken deploy.
 There is no web product UI. The iPhone app is the only human surface.
 The reusable iOS visual roles, components, accessibility rules, and Xcode preview catalog are documented in [design-system.md](design-system.md).
 
+**Haptics and live numbers (2026-11-16, plans/2026-11-16-ios-haptics-and-live-number-motion.md).** Two helpers, and no screen calls `sensoryFeedback` or `contentTransition` directly: `ios/StockHODL/Design/Haptics.swift` (a `Haptic` meaning enum, `.haptic(_:trigger:)`, and `.hapticRefreshable` that taps when a pull-to-refresh finishes) and `ios/StockHODL/Design/LiveNumber.swift` (`.liveNumber(_:flash:)`, rolling digits keyed on the text; Reduce Motion turns it into a plain swap). `.numericText(value:)` is banned because it takes a `Double`; the argument-less form is used. The wash tint is the server's day direction for the figure, not a tick-to-tick comparison, which would mean parsing formatted money on the client.
+
 **No hardcoded colors.** `src/styles/tokens.css` is the only file allowed to
 contain a color literal. `pnpm tokens:gen` writes
 `ios/StockHODLShared/Generated/Tokens.swift` from it. Gain/loss direction

@@ -157,6 +157,7 @@ struct TransactionsStoreTests {
         await store.delete(server.rows[0])
 
         #expect(store.rows.isEmpty)
+        #expect(store.removalCount == 1)
         #expect(server.writes.map(\.method) == ["DELETE"])
     }
 
@@ -173,6 +174,7 @@ struct TransactionsStoreTests {
         // working from its own snapshot should learn its list is stale rather
         // than believe it just deleted something.
         #expect(store.rows.isEmpty)
+        #expect(store.removalCount == 1)
         #expect(store.staleNotice != nil)
     }
 

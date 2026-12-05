@@ -421,6 +421,21 @@ struct InstrumentWatchTests {
         #expect(store.isWatched)
     }
 
+    @Test("only the user's toggle moves the watch tap trigger, never a load")
+    func watchTapTriggerIgnoresLoad() async {
+        let server = FakeInstrumentServer()
+        server.watched = true
+        let store = makeStore(server: server)
+        #expect(store.watchToggleCount == 0)
+
+        await store.load()
+        #expect(store.isWatched)
+        #expect(store.watchToggleCount == 0)
+
+        await store.toggleWatch()
+        #expect(store.watchToggleCount == 1)
+    }
+
     @Test("unwatching deletes")
     func removes() async {
         let server = FakeInstrumentServer()

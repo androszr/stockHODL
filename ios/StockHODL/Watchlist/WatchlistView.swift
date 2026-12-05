@@ -129,7 +129,8 @@ struct WatchlistView: View {
             }
             .padding(.bottom, 24)
         }
-        .refreshable { await store.refresh() }
+        .hapticRefreshable { await store.refresh() }
+        .haptic(.removed, trigger: store.removalCount)
     }
 
     /// One section's tiles, under the Dashboard's column template. Edit-mode

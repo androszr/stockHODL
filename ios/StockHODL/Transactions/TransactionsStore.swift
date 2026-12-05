@@ -143,12 +143,16 @@ final class TransactionsStore {
         }
     }
 
+    /// Completed removals, for the delete tap. Display-only, in memory.
+    private(set) var removalCount = 0
+
     func delete(_ row: TransactionRow) async {
         guard let token = tokenProvider() else { return }
 
         do {
             try await client.delete(id: row.id, token: token)
             rows.removeAll { $0.id == row.id }
+            removalCount += 1
             // The cache has to follow the deletion, or the next cold launch
             // repaints the row the user just removed and the app looks like it
             // ignored them.
@@ -157,6 +161,7 @@ final class TransactionsStore {
             // Already gone — deleted from the web, or from a second tap. Drop
             // it and say so, rather than leaving a row that cannot be removed.
             rows.removeAll { $0.id == row.id }
+            removalCount += 1
             cache.write(rows)
             staleNotice = "That transaction was already gone."
         } catch let error as APIError where error.isOffline || !isConnected() {

@@ -116,7 +116,7 @@ struct AnalyticsView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
         }
-        .refreshable { await store.reload() }
+        .hapticRefreshable { await store.reload() }
     }
 
     private func chips(for view: AnalyticsResponse) -> [ScopeChip] {

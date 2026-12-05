@@ -124,6 +124,9 @@ struct ValueChart: View {
             frame(plotted, placement)
             captions(plotted, placement)
         }
+        // The scrub tick lives here for the same lifetime reason: `scrubbed?.id`
+        // is the point index, so a finger resting on one point fires nothing.
+        .haptic(.step, trigger: scrubbed?.id, when: HapticRules.scrubStepped)
         // BOTH `onChange`s live HERE, on the outermost view, and must stay
         // here. An `onChange` only fires while the view carrying it stays in
         // the hierarchy: it re-seeds its baseline whenever it is re-inserted.

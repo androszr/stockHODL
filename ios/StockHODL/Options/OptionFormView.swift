@@ -67,6 +67,7 @@ struct OptionFormView: View {
                         .disabled(store.isSaving)
                 }
             }
+            .haptic(.saved, trigger: store.didSave, when: HapticRules.saved)
             .onChange(of: store.didSave) { _, saved in
                 if saved { dismiss() }
             }

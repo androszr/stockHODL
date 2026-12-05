@@ -201,7 +201,7 @@ struct DashboardView: View {
         // Concurrently, not in series: the two fetches are independent, and
         // `APIClient` allows each 20 s, so awaiting them one after the other
         // would pin the spinner for 40 s on a dead connection.
-        .refreshable {
+        .hapticRefreshable {
             async let holdings: Void = store.refresh()
             async let strip: Void? = marketStrip?.refresh()
             async let dayLine: Void? = dayChart?.load(force: true)

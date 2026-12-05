@@ -21,6 +21,10 @@ struct SummaryHeader: View {
     var title = "Total value"
     /// The box's spoken name.
     var accessibilityName = "Portfolio summary"
+    /// What set of holdings the figures cover (portfolio scope, expired filter).
+    /// A change gives the total a new identity, so it swaps plainly: no roll and
+    /// no wash, because nothing moved.
+    var scopeID: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: QuietDesign.Space.small) {
@@ -87,7 +91,12 @@ struct SummaryHeader: View {
     }
 
     private var total: some View {
-        QuietFinancialValue(text: summary.totalValue ?? "—", prominent: true)
+        QuietFinancialValue(
+            text: summary.totalValue ?? "—",
+            prominent: true,
+            flash: summary.dayChange?.direction
+        )
+        .id(scopeID ?? "")
     }
 
     private func figure(label: String, value: LiveFigure?) -> some View {

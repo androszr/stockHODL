@@ -38,6 +38,7 @@ struct RangeTabs<Range: ChartRangeOption>: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 2)
         }
+        .haptic(.step, trigger: selected)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Chart period")
     }

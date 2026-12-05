@@ -64,19 +64,26 @@ struct PerformanceView: View {
             VStack(alignment: .leading, spacing: QuietDesign.Space.group) {
                 StaleBar(freshness: store.freshness)
                 header
+                // Another month or mode is another figure, not this one
+                // moving: key it so it swaps plainly instead of rolling its
+                // digits like a live tick. A refresh of the same month rolls.
                 total
+                    .id("\(store.visibleMonth)·\(store.mode.rawValue)")
                 modePicker
                 PerformanceGrid(weeks: store.weeks, selectedDay: store.selectedDay) { day in
                     store.select(day: day)
                 }
                 if let detail = store.selectedDetail {
+                    // Same rule for the selected day: another day or mode is
+                    // a new identity and swaps plainly.
                     PerformanceDaySection(detail: detail)
+                        .id("\(store.selectedDay ?? "")·\(store.mode.rawValue)")
                 }
             }
             .padding(.horizontal, QuietDesign.Space.page)
             .padding(.bottom, 24)
         }
-        .refreshable { await store.load() }
+        .hapticRefreshable { await store.load() }
     }
 
     private var modePicker: some View {

@@ -106,7 +106,7 @@ struct OptionsView: View {
 
                 if !store.visibleItems.isEmpty {
                     if let summary = store.visibleSummary {
-                        SummaryHeader(summary: summary)
+                        SummaryHeader(summary: summary, scopeID: store.showExpired ? "all" : "live")
                         ForEach(store.visibleSummaryNotes, id: \.self) { note in
                             Text(note)
                                 .font(.caption)
@@ -137,7 +137,8 @@ struct OptionsView: View {
             .padding(.horizontal, QuietDesign.Space.page)
             .padding(.bottom, 24)
         }
-        .refreshable { await store.refresh() }
+        .hapticRefreshable { await store.refresh() }
+        .haptic(.removed, trigger: store.removalCount)
     }
 
     private var chart: some View {

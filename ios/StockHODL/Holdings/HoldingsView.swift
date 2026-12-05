@@ -137,7 +137,7 @@ struct HoldingsView: View {
                     }
 
                     if let summary = store.visibleSummary {
-                        SummaryHeader(summary: summary)
+                        SummaryHeader(summary: summary, scopeID: store.selectedScopeID)
                     }
 
                     if let chart {
@@ -227,7 +227,7 @@ struct HoldingsView: View {
             // Pull to refresh stays available even when the cadence is off,
             // because "the market is closed" is exactly when a user distrusts
             // a stale number and wants to force the question.
-            .refreshable { await store.refresh() }
+            .hapticRefreshable { await store.refresh() }
         }
         .sheet(item: $naming) { sheet in
             namingSheet(sheet)

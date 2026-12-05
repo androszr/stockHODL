@@ -95,7 +95,7 @@ struct SettingsView: View {
             // until it answers.
             await notifications?.load()
         }
-        .refreshable {
+        .hapticRefreshable {
             await store.load()
             await notifications?.load()
         }

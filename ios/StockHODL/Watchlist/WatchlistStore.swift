@@ -211,16 +211,21 @@ final class WatchlistStore {
         }
     }
 
+    /// Completed removals, for the delete tap. Display-only, in memory.
+    private(set) var removalCount = 0
+
     func remove(_ item: WatchedItem) async {
         guard let token = tokenProvider() else { return }
 
         do {
             try await client.remove(instrumentId: item.instrumentId, token: token)
             items.removeAll { $0.instrumentId == item.instrumentId }
+            removalCount += 1
         } catch let APIError.http(status, _) where status == 404 {
             // Already gone — removed from the web, or a second tap. Drop it
             // rather than leave a row that cannot be removed.
             items.removeAll { $0.instrumentId == item.instrumentId }
+            removalCount += 1
         } catch {
             errorMessage = LoadFailure.writeMessage(
                 for: error,

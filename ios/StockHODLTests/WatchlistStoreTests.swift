@@ -178,6 +178,7 @@ struct WatchlistStoreTests {
         // Leaving a row that cannot be removed is worse than removing one that
         // was already gone.
         #expect(store.items.isEmpty)
+        #expect(store.removalCount == 1)
     }
 
     @Test("purge clears everything the account put on screen")

@@ -76,12 +76,15 @@ struct QuietFinancialValue: View {
     let text: String
     var prominent = false
     var direction: Direction?
+    /// The server's day direction, for the change wash. Nil: roll, no wash.
+    var flash: Direction? = nil
 
     var body: some View {
         Text(text)
             .font(prominent ? QuietDesign.TypeRole.headline : QuietDesign.TypeRole.body)
             .monospacedDigit()
             .foregroundStyle(Color(direction?.token ?? Tokens.textPrimary))
+            .liveNumber(text, flash: flash)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityLabel(text)
     }
