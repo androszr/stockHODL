@@ -97,6 +97,7 @@ DerivedData/
 user-data/
 /.worktrees/
 /security-audit/
+/goals/
 
 # Design work captures stay local; never published
 docs/design/

@@ -1,6 +1,5 @@
 ---
 name: sf-verifier
-model: claude-opus-5-5
 description: Blind acceptance-criteria verifier for stock-follow. Reads the plan,
   the working tree and the file state only — never the implementer's
   self-report — and returns a per-criterion PASS/FAIL/MANUAL table plus a

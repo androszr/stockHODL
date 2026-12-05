@@ -1,6 +1,5 @@
 ---
 name: sf-planner
-model: claude-fable-5-1
 description: Senior architect that produces a written implementation plan for a
   change in stock-follow. Reads docs/context.md for architecture and gates,
   selectively explores the source tree, and writes a structured plan to plans/

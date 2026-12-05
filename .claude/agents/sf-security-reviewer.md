@@ -1,6 +1,5 @@
 ---
 name: sf-security-reviewer
-model: claude-opus-5-5
 description: Security review of a stock-follow diff — who can reach it, what it
   trusts, where secrets live, and whether the change opened a door that was
   shut. Returns BLOCK/WARN/NOTE findings and a verdict. Audit-only; never
