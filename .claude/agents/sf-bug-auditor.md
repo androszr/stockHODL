@@ -1,5 +1,6 @@
 ---
 name: sf-bug-auditor
+model: sonnet
 description: Post-verification bug scan for stock-follow. Scores findings across
   FUNC/REQ/UX, applies a hard gate on functional blockers, and returns SHIP or
   ITERATE with a ranked, actionable list. Read-only — it reports, it does not fix.

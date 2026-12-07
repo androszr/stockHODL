@@ -1,5 +1,6 @@
 ---
 name: sf-security-reviewer
+model: opus
 description: Security review of a stock-follow diff — who can reach it, what it
   trusts, where secrets live, and whether the change opened a door that was
   shut. Returns BLOCK/WARN/NOTE findings and a verdict. Audit-only; never

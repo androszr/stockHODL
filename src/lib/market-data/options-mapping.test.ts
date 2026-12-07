@@ -116,9 +116,22 @@ describe('mapOptionSnapshotResult', () => {
     expect(outcome.quote.impliedVolatility).not.toBe('0');
   });
 
-  it('degrades a missing session.close to an error outcome', () => {
+  it('prices a rolled snapshot (no session.close) from previous_close, as a degenerate pair', () => {
+    // The live 2026-12-07 shape outside trading hours: close omitted entirely.
     const raw = fullResult();
     (raw.session as Record<string, unknown>).close = undefined;
+    const outcome = map(raw);
+    if (!outcome || !outcome.ok) throw new Error('expected ok outcome');
+    expect(outcome.quote.price).toBe('24.2');
+    expect(outcome.quote.prevClose).toBe('24.2');
+    // Degenerate on purpose: resolveOptionPrints hands it to the mark / bars.
+    expect(outcome.quote.dayChangePct).toBe('0');
+  });
+
+  it('degrades a snapshot with neither close nor previous_close to an error outcome', () => {
+    const raw = fullResult();
+    (raw.session as Record<string, unknown>).close = undefined;
+    (raw.session as Record<string, unknown>).previous_close = undefined;
     const outcome = map(raw);
     expect(outcome).toEqual({
       ok: false,

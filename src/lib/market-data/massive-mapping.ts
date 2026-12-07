@@ -1012,7 +1012,15 @@ export function mapOptionSnapshotResult(
   }
 
   const session = raw.session;
-  const price = session?.close;
+  // Outside trading hours the vendor now ROLLS an option's session by
+  // dropping `close` and sending only `previous_close` (verified live
+  // 2026-12-07, Monday 01:00 ET: `{volume: 0, previous_close: 0.25}`). That
+  // state once rejected every contract as "no price" and blanked the whole
+  // Options tab. Fall back to `previous_close`: the resulting pair is
+  // DEGENERATE (close == previous_close), exactly the rolled signature
+  // `resolveOptionPrints` already hands to the model mark and the daily
+  // bars — so no fake 0,00% day move can render from it.
+  const price = session?.close ?? session?.previous_close;
   if (price === undefined || price === null) {
     return { ok: false, symbol, reason: 'error', message: 'no usable price field' };
   }
