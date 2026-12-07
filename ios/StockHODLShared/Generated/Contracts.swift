@@ -1329,6 +1329,84 @@ enum FxRateFailureReason: String, Codable, Sendable {
     case unavailable = "unavailable"
 }
 
+// MARK: - HoldingDayLine
+struct HoldingDayLine: Codable, Sendable {
+    let baselineText: String?
+    let direction: Direction
+    let highPctText: String?
+    let instrumentId: String
+    let lastPctText: String?
+    let lastPhase: SessionMarker?
+    let lowPctText: String?
+    let points: [HoldingDayPoint]
+    let state: HoldingDayLineState
+
+    enum CodingKeys: String, CodingKey {
+        case baselineText = "baselineText"
+        case direction = "direction"
+        case highPctText = "highPctText"
+        case instrumentId = "instrumentId"
+        case lastPctText = "lastPctText"
+        case lastPhase = "lastPhase"
+        case lowPctText = "lowPctText"
+        case points = "points"
+        case state = "state"
+    }
+}
+
+// MARK: - HoldingDayPoint
+struct HoldingDayPoint: Codable, Sendable {
+    let pct: String
+    let phase: SessionMarker?
+    let t: Int
+
+    enum CodingKeys: String, CodingKey {
+        case pct = "pct"
+        case phase = "phase"
+        case t = "t"
+    }
+}
+
+enum HoldingDayLineState: String, Codable, Sendable {
+    case noBaseline = "no_baseline"
+    case noTrades = "no_trades"
+    case ok = "ok"
+    case split = "split"
+    case unsupported = "unsupported"
+}
+
+// MARK: - HoldingsDayLines
+struct HoldingsDayLines: Codable, Sendable {
+    let delaySeconds: Int
+    let lines: [HoldingDayLine]
+    let live: Bool
+    let sessionDate: String?
+    let window: HoldingsDayTradingWindow?
+
+    enum CodingKeys: String, CodingKey {
+        case delaySeconds = "delaySeconds"
+        case lines = "lines"
+        case live = "live"
+        case sessionDate = "sessionDate"
+        case window = "window"
+    }
+}
+
+// MARK: - HoldingsDayTradingWindow
+struct HoldingsDayTradingWindow: Codable, Sendable {
+    let earlyOpenMs: Int
+    let lateCloseMs: Int
+    let regularCloseMs: Int
+    let regularOpenMs: Int
+
+    enum CodingKeys: String, CodingKey {
+        case earlyOpenMs = "earlyOpenMs"
+        case lateCloseMs = "lateCloseMs"
+        case regularCloseMs = "regularCloseMs"
+        case regularOpenMs = "regularOpenMs"
+    }
+}
+
 // MARK: - IndexTile
 struct IndexTile: Codable, Sendable {
     let dayPct: LiveFigure?

@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// **The one sanctioned money→float crossing in the iOS client.**
@@ -485,5 +486,114 @@ enum ChartLabels {
         case .pre: "Pre-market"
         case .post: "After hours"
         }
+    }
+}
+
+// MARK: - Holdings row day line
+
+/// One Holdings row's day, as unit-square geometry (x across, y DOWN, both
+/// 0...1). The view scales it to its canvas and decides nothing about it.
+struct HoldingDayShape: Equatable, Sendable {
+    /// The line. Empty when fewer than two points parsed — the "no trades yet"
+    /// frame, which still draws the bands and the baseline.
+    let points: [CGPoint]
+    /// Where the previous official close sits. Always inside 0...1.
+    let zeroY: CGFloat
+    /// The pre-market stretch of the window, nil when it has no width.
+    let preBand: ClosedRange<CGFloat>?
+    /// The after-hours stretch of the window, nil when it has no width.
+    let postBand: ClosedRange<CGFloat>?
+    /// X-extents of the contiguous runs of points the server tagged `pre` or
+    /// `post` — the stretches drawn fainter.
+    let extendedRuns: [ClosedRange<CGFloat>]
+}
+
+extension PlotPoints {
+    /// Percent strings → a row's day shape. The one percent→float crossing for
+    /// the Holdings row charts: coordinates only, never formatted.
+    ///
+    /// **Decisions** (plans/2026-12-07-holdings-row-day-chart.md):
+    /// - X is TIME on the fixed trading window (04:00 → close + 4 h), not bar
+    ///   index, so the pre/regular/post bands line up down the list and a live
+    ///   day visibly ends where "now" is.
+    /// - Y is percent from the baseline with ZERO ALWAYS IN the domain, widened
+    ///   symmetrically to a floor of 1.0 percentage point so a ±0,05 % day does
+    ///   not fill the row, then padded 8 %. Each row has its own scale.
+    /// - A `pct` that will not parse is DROPPED, never zeroed, and a point
+    ///   outside the window is dropped.
+    /// - A degenerate window (`late <= early`) answers nil.
+    static func holdingDay(
+        _ points: [HoldingDayPoint],
+        window: HoldingsDayTradingWindow
+    ) -> HoldingDayShape? {
+        let span = window.lateCloseMs - window.earlyOpenMs
+        guard span > 0 else { return nil }
+
+        func fraction(_ ms: Int) -> CGFloat {
+            min(1, max(0, CGFloat(ms - window.earlyOpenMs) / CGFloat(span)))
+        }
+
+        struct Parsed {
+            let x: CGFloat
+            let pct: Double
+            let phase: SessionMarker?
+        }
+        var parsed: [Parsed] = []
+        parsed.reserveCapacity(points.count)
+        for point in points {
+            guard point.t >= window.earlyOpenMs, point.t < window.lateCloseMs,
+                  let pct = Double(point.pct), pct.isFinite else { continue }
+            parsed.append(Parsed(x: fraction(point.t), pct: pct, phase: point.phase))
+        }
+
+        var low = min(0, parsed.map(\.pct).min() ?? 0)
+        var high = max(0, parsed.map(\.pct).max() ?? 0)
+        let floorSpan = 1.0
+        if high - low < floorSpan {
+            let mid = (high + low) / 2
+            low = mid - floorSpan / 2
+            high = mid + floorSpan / 2
+        }
+        let pad = (high - low) * 0.08
+        let bottom = low - pad
+        let top = high + pad
+        let height = top - bottom
+
+        func y(_ pct: Double) -> CGFloat { CGFloat((top - pct) / height) }
+
+        let band: (Int, Int) -> ClosedRange<CGFloat>? = { from, to in
+            let a = fraction(from)
+            let b = fraction(to)
+            return b > a ? a...b : nil
+        }
+
+        let line = parsed.count >= 2 ? parsed.map { CGPoint(x: $0.x, y: y($0.pct)) } : []
+
+        var runs: [ClosedRange<CGFloat>] = []
+        if parsed.count >= 2 {
+            var open: (phase: SessionMarker, from: CGFloat, to: CGFloat)?
+            for item in parsed {
+                if let phase = item.phase {
+                    if let current = open, current.phase == phase {
+                        open = (phase, current.from, item.x)
+                    } else {
+                        if let current = open { runs.append(current.from...current.to) }
+                        open = (phase, item.x, item.x)
+                    }
+                } else if let current = open {
+                    runs.append(current.from...current.to)
+                    open = nil
+                }
+            }
+            if let current = open { runs.append(current.from...current.to) }
+        }
+
+        return HoldingDayShape(
+            points: line,
+            zeroY: y(0),
+            preBand: band(window.earlyOpenMs, window.regularOpenMs),
+            postBand: band(window.regularCloseMs, window.lateCloseMs),
+            extendedRuns: runs
+        )
     }
 }

@@ -20,11 +20,14 @@ import { decimalStringSchema, epochMsSchema, isoDateSchema } from './common';
 
 export const chartRangeSchema = z.enum(CHART_RANGES);
 
+/** Extended-hours phase of a bar; shared by `ChartPoint` and the Holdings day lines. */
+export const sessionMarkerSchema = z.enum(['pre', 'post']).meta({ title: 'SessionMarker' });
+
 export const chartPointSchema = z.object({
   t: epochMsSchema,
   v: decimalStringSchema,
   /** Extended-hours marker; absent = regular session. 1D series only. */
-  p: z.enum(['pre', 'post']).meta({ title: 'SessionMarker' }).optional(),
+  p: sessionMarkerSchema.optional(),
   /** Simple return vs open cost basis, decimal-string percent. Portfolio only. */
   r: decimalStringSchema.optional(),
   /** OHLC for the candlestick view. All three or none. Instrument only. */

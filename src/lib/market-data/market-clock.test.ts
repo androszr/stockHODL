@@ -10,6 +10,7 @@ import {
   recentSessionDatesISO,
   regularSessionFor,
   statusAt,
+  tradingWindowFor,
   type CalendarOverride,
 } from './market-clock';
 
@@ -445,5 +446,49 @@ describe('recentSessionDatesISO — the calendar the trend strip marks on', () =
   it('returns exactly the number of sessions asked for', () => {
     expect(recentSessionDatesISO(1, AFTER_FRIDAY_CLOSE, [])).toEqual(['2026-08-21']);
     expect(recentSessionDatesISO(6, AFTER_FRIDAY_CLOSE, [])).toHaveLength(6);
+  });
+});
+
+describe('tradingWindowFor', () => {
+  it('spans 04:00-20:00 ET on an EST weekday', () => {
+    // Wed 2026-12-02, EST = UTC-5.
+    expect(tradingWindowFor('2026-12-02', [])).toEqual({
+      earlyOpenMs: Date.UTC(2026, 11, 2, 9, 0),
+      regularOpenMs: Date.UTC(2026, 11, 2, 14, 30),
+      regularCloseMs: Date.UTC(2026, 11, 2, 21, 0),
+      lateCloseMs: Date.UTC(2026, 11, 3, 1, 0),
+    });
+  });
+
+  it('spans 04:00-20:00 ET on an EDT weekday', () => {
+    // Wed 2026-09-09, EDT = UTC-4.
+    expect(tradingWindowFor('2026-09-09', [])).toEqual({
+      earlyOpenMs: Date.UTC(2026, 8, 9, 8, 0),
+      regularOpenMs: Date.UTC(2026, 8, 9, 13, 30),
+      regularCloseMs: Date.UTC(2026, 8, 9, 20, 0),
+      lateCloseMs: Date.UTC(2026, 8, 10, 0, 0),
+    });
+  });
+
+  it('ends the evening 4 h after an early close with explicit instants', () => {
+    const window = tradingWindowFor('2026-11-27', [THANKSGIVING_FRIDAY]);
+    expect(window?.regularCloseMs).toBe(Date.UTC(2026, 10, 27, 18, 0));
+    expect(window?.lateCloseMs).toBe(Date.UTC(2026, 10, 27, 22, 0));
+    expect(window?.earlyOpenMs).toBe(Date.UTC(2026, 10, 27, 9, 0));
+  });
+
+  it('ends the evening at 17:00 ET after an early close without instants', () => {
+    const sansInstants: CalendarOverride = { date: '2026-11-27', status: 'early-close' };
+    const window = tradingWindowFor('2026-11-27', [sansInstants]);
+    expect(window?.regularCloseMs).toBe(Date.UTC(2026, 10, 27, 18, 0));
+    expect(window?.lateCloseMs).toBe(Date.UTC(2026, 10, 27, 22, 0));
+  });
+
+  it('is null on a Saturday', () => {
+    expect(tradingWindowFor('2026-12-05', [])).toBeNull();
+  });
+
+  it('is null on a full-closure holiday', () => {
+    expect(tradingWindowFor('2026-09-07', [LABOR_DAY])).toBeNull();
   });
 });

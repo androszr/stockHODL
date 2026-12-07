@@ -190,6 +190,34 @@ export function regularSessionFor(
 }
 
 /**
+ * The whole trading day of a NY calendar date: the pre-market start (04:00 ET),
+ * the regular open and close, and the end of after-hours (close + 4 h, so an
+ * early close at 13:00 ends the evening at 17:00). Null where there is no
+ * regular session (weekend, full closure) — a date with no session has no
+ * window, and a bar printed on it is not drawn.
+ */
+export interface TradingWindow {
+  earlyOpenMs: number;
+  regularOpenMs: number;
+  regularCloseMs: number;
+  lateCloseMs: number;
+}
+
+export function tradingWindowFor(
+  dateISO: string,
+  overrides: readonly CalendarOverride[],
+): TradingWindow | null {
+  const session = regularSessionFor(dateISO, overrides);
+  if (!session) return null;
+  return {
+    earlyOpenMs: nyWallToUtc(dateISO, EARLY_OPEN_HOUR, 0),
+    regularOpenMs: session.openMs,
+    regularCloseMs: session.closeMs,
+    lateCloseMs: session.closeMs + LATE_SESSION_MS,
+  };
+}
+
+/**
  * Derived market phase at an instant: early session opens 04:00 ET, the late
  * session ends 4 h after the (possibly early) close. This is the FALLBACK and
  * the transition math — the vendor's live status is authoritative when the
