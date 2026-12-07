@@ -322,6 +322,21 @@ const MARKET_STATUSES: ReadonlySet<string> = new Set([
   'late_trading',
 ] satisfies KnownMarketStatus[]);
 
+/**
+ * One snapshot result's `market_status` → the app's status. The vendor added
+ * a 24-hour OVERNIGHT session (verified live 2026-12-07, Mon 01:59 ET:
+ * `market_status: "overnight_trading"`, `session.close` omitted,
+ * `session.price` / `last_minute` carrying overnight-venue trades). The app
+ * has no overnight session: the regular and extended sessions are shut, so it
+ * reads as `closed`. Left as `unknown`, the headline fell through to the
+ * overnight trade and the day pair measured it from the last close, which
+ * looked exactly like a running session at 02:00 ET.
+ */
+function snapshotMarketStatus(raw: string | undefined): Quote['marketStatus'] {
+  if (raw === 'overnight_trading') return 'closed';
+  return raw !== undefined && MARKET_STATUSES.has(raw) ? (raw as KnownMarketStatus) : 'unknown';
+}
+
 /** The one sanctioned number→Decimal crossing: shortest round-trip digits out. */
 function decString(raw: number): string {
   return dec(raw).toString();
@@ -418,9 +433,13 @@ export function headlineSessionPrice(
   lastMinute: SnapshotMinute | undefined,
   marketStatus: Quote['marketStatus'],
 ): number | undefined {
+  // Outside regular hours a ROLLED session omits `close` (verified live
+  // 2026-12-07 in the overnight session): `previous_close` is then the last
+  // official close, and it must out-rank `last_minute` / `session.price`,
+  // which carry overnight-venue trades, not a session the app describes.
   return marketStatus === 'open'
     ? (session?.price ?? lastMinute?.close ?? session?.close)
-    : (session?.close ?? lastMinute?.close ?? session?.price);
+    : (session?.close ?? session?.previous_close ?? lastMinute?.close ?? session?.price);
 }
 
 /**
@@ -454,10 +473,7 @@ export function mapSnapshotResult(
     return { ok: false, symbol, reason: 'unsupported', message: `type=${raw.type}` };
   }
 
-  const marketStatus: Quote['marketStatus'] =
-    raw.market_status !== undefined && MARKET_STATUSES.has(raw.market_status)
-      ? (raw.market_status as KnownMarketStatus)
-      : 'unknown';
+  const marketStatus = snapshotMarketStatus(raw.market_status);
 
   const session = raw.session;
 
@@ -541,7 +557,9 @@ export function mapSnapshotResult(
   let extendedEndedAtMs: number | null = null;
   let extendedLive = false;
   if (marketStatus === 'early_trading' || marketStatus === 'late_trading') {
-    const pair = deriveDayPair(session?.close, session?.price);
+    // A rolled session without `close` measures from `previous_close`, which
+    // is then the last official close (the headline's own rule above).
+    const pair = deriveDayPair(session?.close ?? session?.previous_close, session?.price);
     // Underivable end to end → no extended figure at all, never a fake one.
     if (pair !== null) {
       extendedKind = marketStatus === 'early_trading' ? 'early' : 'late';
@@ -779,6 +797,8 @@ export const marketStatusNowSchema = z.looseObject({
   market: z.string().optional(),
   afterHours: z.boolean().optional(),
   earlyHours: z.boolean().optional(),
+  /** True during the vendor's 24-hour overnight session (seen 2026-12-07). */
+  overnight: z.boolean().optional(),
   serverTime: z.string().optional(),
 });
 
@@ -792,6 +812,11 @@ export type MarketStatusNow = z.infer<typeof marketStatusNowSchema>;
 export function mapMarketStatusNow(raw: MarketStatusNow): Quote['marketStatus'] {
   if (raw.earlyHours === true) return 'early_trading';
   if (raw.afterHours === true) return 'late_trading';
+  // The vendor's 24-hour overnight session (2026-12-07: `market:
+  // "extended-hours"`, both booleans false, `overnight: true`). The app has
+  // no overnight session, so the market reads as shut, like every other
+  // hour outside 04:00–20:00 ET.
+  if (raw.overnight === true) return 'closed';
   if (raw.market === 'open') return 'open';
   if (raw.market === 'closed') return 'closed';
   return 'unknown';
@@ -968,10 +993,7 @@ export function mapUnderlyingSpot(
   // payload is treated as a stock, exactly as `mapSnapshotResult` does.
   if (raw.type !== undefined && raw.type !== 'stocks') return null;
 
-  const marketStatus: Quote['marketStatus'] =
-    raw.market_status !== undefined && MARKET_STATUSES.has(raw.market_status)
-      ? (raw.market_status as KnownMarketStatus)
-      : 'unknown';
+  const marketStatus = snapshotMarketStatus(raw.market_status);
 
   const price = headlineSessionPrice(raw.session, raw.last_minute, marketStatus);
   if (price === undefined || price === null) return null;
@@ -1036,10 +1058,7 @@ export function mapOptionSnapshotResult(
     return { ok: false, symbol, reason: 'error', message: 'incomplete contract details' };
   }
 
-  const marketStatus: Quote['marketStatus'] =
-    raw.market_status !== undefined && MARKET_STATUSES.has(raw.market_status)
-      ? (raw.market_status as KnownMarketStatus)
-      : 'unknown';
+  const marketStatus = snapshotMarketStatus(raw.market_status);
 
   const prevCloseRaw = session?.previous_close;
   const dayPair = deriveDayPair(prevCloseRaw, price);

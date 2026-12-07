@@ -215,9 +215,18 @@ describe('mapSnapshotResult — money boundary', () => {
     expect(outcome.quote.price).toBe('75.1');
   });
 
-  it('closed falls back to last_minute.close, then session.price', () => {
-    const minute = mapSnapshotResult(
+  it('closed falls back to previous_close, then last_minute.close, then session.price', () => {
+    // A rolled session without `close` (2026-12-07): previous_close IS the
+    // last official close and out-ranks any later (overnight) trade.
+    const rolled = mapSnapshotResult(
       snap({ market_status: 'closed', session: { previous_close: 74.5, price: 75.2 } }),
+      CTX,
+    );
+    if (!rolled || !rolled.ok) throw new Error('expected ok outcome');
+    expect(rolled.quote.price).toBe('74.5');
+
+    const minute = mapSnapshotResult(
+      snap({ market_status: 'closed', session: { price: 75.2 } }),
       CTX,
     );
     if (!minute || !minute.ok) throw new Error('expected ok outcome');
@@ -227,7 +236,7 @@ describe('mapSnapshotResult — money boundary', () => {
       snap({
         market_status: 'closed',
         last_minute: undefined,
-        session: { previous_close: 74.5, price: 75.2 },
+        session: { price: 75.2 },
       }),
       CTX,
     );
@@ -1210,6 +1219,53 @@ describe('headlineSessionPrice — the extracted status-aware headline (2026-08-
     expect(headlineSessionPrice({ price: 0 }, undefined, 'open')).toBe(0);
     expect(headlineSessionPrice({}, undefined, 'open')).toBeUndefined();
     expect(headlineSessionPrice(undefined, undefined, 'closed')).toBeUndefined();
+  });
+
+  it('shut market, rolled session without close → previous_close, never an overnight trade', () => {
+    const session = { price: 136.26, previous_close: 138.81 };
+    expect(headlineSessionPrice(session, { close: 136.34 }, 'closed')).toBe(138.81);
+    // While open the live price still wins.
+    expect(headlineSessionPrice(session, { close: 136.34 }, 'open')).toBe(136.26);
+  });
+});
+
+describe('overnight session (verified live 2026-12-07)', () => {
+  // The exact shape NVDA returned at Mon 01:59 ET: no `close`, an overnight
+  // `price` and `last_minute`, and a status the app does not otherwise know.
+  const overnight = (): SnapshotResult =>
+    snap({
+      ticker: 'NVDA',
+      market_status: 'overnight_trading',
+      last_trade: undefined,
+      last_minute: { close: 136.34 },
+      session: { previous_close: 138.81, price: 136.26 },
+    });
+
+  it('reads as closed, headlines the last official close and is the rolled signature', () => {
+    const outcome = mapSnapshotResult(overnight(), CTX);
+    if (!outcome?.ok) throw new Error('expected ok outcome');
+    expect(outcome.quote.marketStatus).toBe('closed');
+    expect(outcome.quote.price).toBe('138.81');
+    // Degenerate pair → the adapter substitutes the last completed session's
+    // real move from price_snapshots, exactly as in the pre-open rolled state.
+    expect(rolledPrevClose(outcome.quote)).toBe(true);
+    // No overnight move dressed up as a persisted after-hours line.
+    expect(outcome.quote.extendedChangePct).toBeNull();
+  });
+
+  it('the market-wide status reads the overnight flag as closed', () => {
+    expect(
+      mapMarketStatusNow({
+        market: 'extended-hours',
+        afterHours: false,
+        earlyHours: false,
+        overnight: true,
+      }),
+    ).toBe('closed');
+    // Pre-market still wins over the overnight flag.
+    expect(mapMarketStatusNow({ market: 'extended-hours', earlyHours: true, overnight: true })).toBe(
+      'early_trading',
+    );
   });
 });
 
