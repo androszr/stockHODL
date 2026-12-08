@@ -189,10 +189,10 @@ struct HoldingsView: View {
                             // static half has not arrived. Better an inert card
                             // than a link into a 404.
                             HoldingCard(
-                                    holding: holding,
-                                    statics: statics,
-                                    dayChart: dayLines?.model(for: holding.instrumentId)
-                                )
+                                holding: holding,
+                                statics: statics,
+                                dayChart: dayLines?.model(for: holding.instrumentId)
+                            )
                         }
                     }
 

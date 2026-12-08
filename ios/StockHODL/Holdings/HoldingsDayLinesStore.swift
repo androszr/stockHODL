@@ -119,9 +119,13 @@ final class HoldingsDayLinesStore {
         do {
             let fresh = try await client.dayLines(token: token)
             guard !Task.isCancelled, started == generation else { return }
-            // An answer that lost its day while it holds lines, over a drawn
-            // payload, is a failed server read in disguise: keep what is drawn.
-            if payload?.sessionDate != nil, fresh.sessionDate == nil, !fresh.lines.isEmpty {
+            // An answer that lost its day while it holds US lines, over a
+            // drawn payload, is a failed server read in disguise: keep what is
+            // drawn. A book of only non-US stocks honestly has no day (every
+            // line `unsupported`) and must replace the old one, or its legend
+            // would describe stocks no longer held.
+            if payload?.sessionDate != nil, fresh.sessionDate == nil,
+               fresh.lines.contains(where: { $0.state != .unsupported }) {
                 recordFailure()
                 return
             }

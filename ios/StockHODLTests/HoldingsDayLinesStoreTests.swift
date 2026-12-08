@@ -135,6 +135,28 @@ struct HoldingsDayLinesStoreTests {
         #expect(store.modelBuilds == 1)
     }
 
+    @Test("a book left with only non-US stocks replaces the drawn day")
+    func onlyUnsupportedReplacesDrawn() async {
+        let server = FakeDayLinesServer()
+        let cache = FakePayloadCache<HoldingsDayLines>()
+        let store = makeStore(server, cache: cache)
+        await store.load()
+        let foreign = HoldingDayLine(
+            baselineText: nil, direction: .neutral, highPctText: nil,
+            instrumentId: "i-pln", lastPctText: nil, lastPhase: nil, lowPctText: nil,
+            points: [], state: .unsupported
+        )
+        server.payload = HoldingsDayLines(
+            delaySeconds: 900, lines: [foreign], live: false, sessionDate: nil, window: nil
+        )
+        await store.load(force: true)
+        #expect(store.payload?.sessionDate == nil)
+        #expect(store.model(for: "i-ok") == nil)
+        #expect(store.model(for: "i-pln") == nil)
+        #expect(cache.writes == 2)
+        #expect(store.freshness == .fresh)
+    }
+
     @Test("an old copy is muted, a fresh success is not")
     func staleMutes() async {
         let server = FakeDayLinesServer()
