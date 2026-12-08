@@ -24,6 +24,7 @@ export * from './performance';
 export * from './analytics';
 export * from './bootstrap';
 export * from './dividends';
+export * from './holdings-day-lines';
 export * from './fx';
 export * from './imports';
 export * from './instrument';

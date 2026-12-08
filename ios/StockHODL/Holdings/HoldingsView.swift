@@ -31,6 +31,9 @@ struct HoldingsView: View {
     /// Builds a form store. Injected rather than constructed here so this
     /// view never names the auth store.
     var makeTransactionForm: (() -> TransactionFormStore)?
+    /// Every card's day chart, in one batched store. Optional like the rest:
+    /// absent draws no chart and the cards are exactly as they were.
+    var dayLines: HoldingsDayLinesStore?
 
     /// The list's OWN remembered ordering, separate from the Dashboard's.
     @State private var sort = HoldingsSort.remembered(for: .holdings)
@@ -57,6 +60,10 @@ struct HoldingsView: View {
             // worth a request per tap.
             await journal?.loadIfNeeded()
         }
+        // The day charts' loop lives and dies with this screen, like the
+        // Dashboard's day line: its own task so the journal read above never
+        // waits behind a loop that does not return.
+        .task { await dayLines?.run() }
         // The chart is scoped like the list is. It reloads rather than
         // filtering in place: a different scope is a different series, and the
         // server is the only thing that can sum one.
@@ -146,6 +153,20 @@ struct HoldingsView: View {
 
                     if !sortedHoldings.isEmpty {
                         QuietSectionHeading(title: "Positions")
+                        if let dayLines, let payload = dayLines.payload, let date = payload.sessionDate {
+                            Text(HoldingDayChartModel.legend(
+                                sessionDate: date,
+                                live: payload.live,
+                                todayNY: NYCalendar.isoDate(
+                                    atEpochMs: Int(Date().timeIntervalSince1970 * 1000)
+                                ),
+                                phases: dayLines.phases
+                            ))
+                            .font(QuietDesign.TypeRole.metadata)
+                            .foregroundStyle(Color(Tokens.textMuted))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
 
                     ForEach(sortedHoldings, id: \.instrumentId) { holding in
@@ -156,14 +177,22 @@ struct HoldingsView: View {
                             // free of the auth store, which is what keeps it
                             // constructible in a test from a fake `LiveStore`.
                             NavigationLink(value: Route.instrument(symbol)) {
-                                HoldingCard(holding: holding, statics: statics)
+                                HoldingCard(
+                                    holding: holding,
+                                    statics: statics,
+                                    dayChart: dayLines?.model(for: holding.instrumentId)
+                                )
                             }
                             .buttonStyle(.plain)
                         } else {
                             // No symbol means no instrument screen to open — the
                             // static half has not arrived. Better an inert card
                             // than a link into a 404.
-                            HoldingCard(holding: holding, statics: statics)
+                            HoldingCard(
+                                holding: holding,
+                                statics: statics,
+                                dayChart: dayLines?.model(for: holding.instrumentId)
+                            )
                         }
                     }
 
@@ -227,7 +256,11 @@ struct HoldingsView: View {
             // Pull to refresh stays available even when the cadence is off,
             // because "the market is closed" is exactly when a user distrusts
             // a stale number and wants to force the question.
-            .hapticRefreshable { await store.refresh() }
+            .hapticRefreshable {
+                async let refreshed: Void = store.refresh()
+                await dayLines?.load(force: true)
+                await refreshed
+            }
         }
         .sheet(item: $naming) { sheet in
             namingSheet(sheet)

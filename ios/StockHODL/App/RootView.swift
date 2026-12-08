@@ -146,6 +146,8 @@ struct SignedInView: View {
     /// reloaded with it would refetch a five-year walk once a second.
     @State private var portfolioChart: PortfolioChartStore?
     @State private var dayChart: DashboardDayChartStore?
+    /// The Holdings cards' day charts: one batched request, its own store.
+    @State private var holdingsDayLines: HoldingsDayLinesStore?
     /// The transaction journal. Hoisted beside the chart it now feeds: the
     /// Holdings chart's trade markers and the Transactions screen must read
     /// ONE list, or a row deleted on that screen would leave a marker behind
@@ -304,6 +306,7 @@ struct SignedInView: View {
             if portfolios == nil { portfolios = PortfoliosStore.live(auth: auth) }
             if portfolioChart == nil { portfolioChart = PortfolioChartStore.live(auth: auth) }
             if dayChart == nil { dayChart = DashboardDayChartStore.live(auth: auth) }
+            if holdingsDayLines == nil { holdingsDayLines = HoldingsDayLinesStore.live(auth: auth) }
             if journal == nil { journal = TransactionsStore.live(auth: auth) }
             if options == nil { options = OptionsStore.live(auth: auth) }
             if marketStrip == nil { marketStrip = MarketStripStore.live(auth: auth) }
@@ -453,6 +456,7 @@ struct SignedInView: View {
         options?.scenePhaseChanged(toActive: active)
         marketStrip?.scenePhaseChanged(toActive: active)
         dayChart?.scenePhaseChanged(toActive: active)
+        holdingsDayLines?.scenePhaseChanged(toActive: active)
     }
 
     /// The radio, forwarded to every store that fetches. Each one ignores it
@@ -465,6 +469,7 @@ struct SignedInView: View {
         options?.connectivityChanged(to: connected)
         marketStrip?.connectivityChanged(to: connected)
         dayChart?.connectivityChanged(to: connected)
+        holdingsDayLines?.connectivityChanged(to: connected)
     }
 
     /// One navigation stack PER TAB, which is what makes a tab remember where
@@ -553,7 +558,8 @@ struct SignedInView: View {
                     journal: journal,
                     isAddingTransaction: $isAddingTransaction,
                     imports: imports,
-                    makeTransactionForm: { TransactionFormStore.live(editing: nil, auth: auth) }
+                    makeTransactionForm: { TransactionFormStore.live(editing: nil, auth: auth) },
+                    dayLines: holdingsDayLines
                 )
             } else {
                 Color(Tokens.surface0)
@@ -747,6 +753,7 @@ struct SignedInView: View {
                     settings?.purge()
                     portfolioChart?.purge()
                     dayChart?.purge()
+                    holdingsDayLines?.purge()
                     journal?.purge()
                     dividends?.purge()
                     analytics?.purge()

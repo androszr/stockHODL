@@ -475,6 +475,30 @@ can contribute to the intraday line; with a mixed portfolio the bands
 describe NYSE hours); and the phase is named in the tooltip and a caption —
 shading alone is not a label.
 
+**Per-row day lines on the Holdings tab (2026-12-07,
+plans/2026-12-07-holdings-row-day-chart.md).** Each position card draws its
+stock's whole NY trading day against the previous official close, from ONE
+batched door, `GET /api/mobile/v1/series/holdings-day` (no query parameters,
+the symbol set from the caller's own rows; a door of its own so the 10 s `/live`
+pump never fans out to intraday bars). The pure builder is
+`src/lib/holdings/day-lines.ts`, the loader `day-lines-load.ts`
+(never throws; a failed load is `null` and the route answers 503, so the
+phone keeps its drawn charts; the deliberate empty payload is only for a book
+past `MAX_INTRADAY_SYMBOLS` or with nothing to chart). Rules a later change must not undo: only bars inside
+`[04:00 ET, close + 4 h)` of their OWN date's `tradingWindowFor` count, so the
+vendor's overnight-session bars are never drawn nor tagged `pre`/`post`; every
+row charts ONE shared date (the newest trading day any held stock printed on;
+a quiet stock is `no_trades`, never yesterday); the baseline is the stored
+`price_snapshots` close strictly before that date, and the vendor `prevClose`
+is a fallback ONLY while the date is today and a session is running (while
+closed it may be rolled to the day's own close); a split executing on the
+charted day withholds that row (`split`) because the stored prior close may
+still be pre-split; non-USD rows are `unsupported`. The phone maps percents to
+geometry once per payload in `HoldingsDayLinesStore.apply` through
+`PlotPoints.holdingDay` (time on x over the fixed window so bands line up down
+the list; per-row y scale with zero always inside and a 1.0 pp floor). No delay
+label is rendered — `delaySeconds` is contract data only (2026-08-10).
+
 ### Offline layer
 
 The website's Serwist worker is gone with the website. Offline behaviour that

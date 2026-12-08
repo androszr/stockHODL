@@ -461,3 +461,55 @@ final class FakeGateClock {
         return Date(timeIntervalSince1970: TimeInterval(seconds))
     }
 }
+
+// MARK: - Holdings day lines
+
+extension LiveFixture {
+    /// Wed 2026-12-02 (EST): 04:00 ET = 09:00Z. Every instant is fixed so
+    /// geometry tests can state fractions of the window exactly.
+    static let dayEarlyOpenMs = 1_796_202_000_000
+    static let dayWindow = HoldingsDayTradingWindow(
+        earlyOpenMs: dayEarlyOpenMs,
+        lateCloseMs: dayEarlyOpenMs + 16 * 3_600_000,
+        regularCloseMs: dayEarlyOpenMs + 12 * 3_600_000,
+        regularOpenMs: dayEarlyOpenMs + 5 * 3_600_000 + 1_800_000
+    )
+
+    /// One `ok` line (pre-market, regular and after-hours points), one
+    /// `no_trades` and one `no_baseline`, on a closed-market last-session day.
+    static func dayLines(live: Bool = false, sessionDate: String? = "2026-12-02") -> HoldingsDayLines {
+        let ok = HoldingDayLine(
+            baselineText: "187,40 USD",
+            direction: .gain,
+            highPctText: "+1,80%",
+            instrumentId: "i-ok",
+            lastPctText: "+1,24%",
+            lastPhase: .post,
+            lowPctText: "-0,50%",
+            points: [
+                HoldingDayPoint(pct: "-0.50000000", phase: .pre, t: dayEarlyOpenMs + 4 * 3_600_000),
+                HoldingDayPoint(pct: "0.80000000", phase: nil, t: dayEarlyOpenMs + 6 * 3_600_000),
+                HoldingDayPoint(pct: "1.80000000", phase: nil, t: dayEarlyOpenMs + 9 * 3_600_000),
+                HoldingDayPoint(pct: "1.24000000", phase: .post, t: dayEarlyOpenMs + 13 * 3_600_000),
+            ],
+            state: .ok
+        )
+        let quiet = HoldingDayLine(
+            baselineText: "52,10 USD", direction: .neutral, highPctText: nil,
+            instrumentId: "i-quiet", lastPctText: nil, lastPhase: nil, lowPctText: nil,
+            points: [], state: .noTrades
+        )
+        let unknown = HoldingDayLine(
+            baselineText: nil, direction: .neutral, highPctText: nil,
+            instrumentId: "i-nobase", lastPctText: nil, lastPhase: nil, lowPctText: nil,
+            points: [], state: .noBaseline
+        )
+        return HoldingsDayLines(
+            delaySeconds: 900,
+            lines: [ok, quiet, unknown],
+            live: live,
+            sessionDate: sessionDate,
+            window: dayWindow
+        )
+    }
+}

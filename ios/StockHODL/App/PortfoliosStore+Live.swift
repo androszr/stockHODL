@@ -34,3 +34,15 @@ extension DashboardDayChartStore {
         )
     }
 }
+
+/// Production wiring for the Holdings cards' day charts.
+extension HoldingsDayLinesStore {
+    @MainActor
+    static func live(auth: AuthStore, config: AppConfig = .current) -> HoldingsDayLinesStore {
+        HoldingsDayLinesStore(
+            client: HoldingsDayLinesClient(api: APIClient(config: config)),
+            tokenProvider: { auth.sessionToken },
+            isConnected: { Reachability.shared.isConnected }
+        )
+    }
+}

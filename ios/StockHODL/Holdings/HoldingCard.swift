@@ -18,6 +18,9 @@ struct HoldingCard: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let holding: LiveHolding
     let statics: StaticHolding?
+    /// The day chart under the figures; nil draws nothing, so previews, the
+    /// demo book and non-US cards look exactly as before.
+    var dayChart: HoldingDayChartModel? = nil
 
     var body: some View {
         QuietGroup {
@@ -43,6 +46,9 @@ struct HoldingCard: View {
                             priceCluster
                         }
                     }
+                }
+                if let dayChart {
+                    HoldingDayChart(model: dayChart).equatable()
                 }
             }
         }
