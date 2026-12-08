@@ -1019,9 +1019,12 @@ change must work on every iPhone size the app already supports.
   archive with forty concurrency errors — `macos-15` ships Xcode 16.4 and this
   app needs Swift 6.2's default MainActor isolation, without which every
   UIKit call in `AppChrome.swift` and every store is "main actor-isolated ...
-  from a nonisolated context". So the job runs on GitHub's `xcode-27` image,
-  selects the newest installed Xcode explicitly, and refuses anything below
-  Swift 6.2 or below the iOS 27 SDK in its first step — a toolchain that
+  from a nonisolated context". So the job runs on a GitHub image with Swift
+  6.2+ (`macos-26` since 8 Dec 2026, while `xcode-27` machines are too scarce
+  to be acquired; back to `xcode-27` before April 2027), selects the newest
+  installed Xcode explicitly, and refuses anything below Swift 6.2 in its
+  first step — an SDK below iOS 27 is a warning until April 2027 and a stop
+  from then — a toolchain that
   cannot build this should say so in one line, not as a wall of type-checker
   output. The SDK floor is App Store Connect's (ITMS-90725: from April 2027
   an upload must be built with the iOS 27 SDK); `macos-26` tops out at

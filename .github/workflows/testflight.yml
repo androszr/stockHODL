@@ -49,11 +49,12 @@ jobs:
     # relies on Swift 6.2's default MainActor isolation, so on 6.0 every
     # UIKit touch and every `@Observable` store becomes a concurrency error. The runner image is a real dependency of the source,
     # not a detail of the CI setup.
-    # `xcode-27`, not `macos-26`: macos-26's newest is Xcode 26.6 (iOS 26.5
-    # SDK), and App Store Connect warns (ITMS-90725) that from April 2027 an
-    # upload must be built with the iOS 27 SDK or later. GitHub's Xcode 27
-    # image is generally available under this label (runner-images #15397).
-    runs-on: xcode-27
+    # `macos-26` for now, not `xcode-27`: since early December 2026 GitHub's
+    # xcode-27 machines are so scarce that a job waits 15 minutes and is
+    # dropped ("not acquired by Runner"). macos-26's newest is Xcode 26.6
+    # (iOS 26.5 SDK), which App Store Connect still takes with a warning
+    # (ITMS-90725) until April 2027 — move back to `xcode-27` before then.
+    runs-on: macos-26
     timeout-minutes: 45
 
     steps:
@@ -101,13 +102,16 @@ jobs:
             exit 1
           fi
           # App Store Connect takes only iOS 27 SDK builds from April 2027
-          # (ITMS-90725). Refuse an older SDK here rather than upload a build
-          # that is warned about now and refused later.
+          # (ITMS-90725). Until then an older SDK is a warning, not a stop,
+          # so the job can run on macos-26 while xcode-27 machines are scarce.
           sdk=$(xcrun --sdk iphoneos --show-sdk-version)
           echo "iOS SDK $sdk"
           if [ "${sdk%%.*}" -lt 27 ]; then
-            echo "::error::Need the iOS 27 SDK or later (Xcode 27+); this image's newest gives iOS SDK $sdk"
-            exit 1
+            if [ "$(date -u +%Y%m)" -ge 202704 ]; then
+              echo "::error::Need the iOS 27 SDK or later (Xcode 27+); this image's newest gives iOS SDK $sdk"
+              exit 1
+            fi
+            echo "::warning::Built with iOS SDK $sdk; App Store Connect requires the iOS 27 SDK from April 2027 — move this job back to xcode-27"
           fi
 
       # `-allowProvisioningUpdates` downloads the provisioning profiles on the
