@@ -1,23 +1,31 @@
 import Foundation
 import Observation
 
-/// The one request behind every Holdings card's day chart: all held stocks'
-/// day lines in a single answer, never one request per row.
+/// The one request behind every day-chart list: all the lines in a single
+/// answer, never one request per row. The default door is the Holdings
+/// stocks'; the Options cards' underlyings come from a sibling door that
+/// answers the same shape, keyed by symbol.
 struct HoldingsDayLinesClient: Sendable {
+    static let holdingsPath = "/api/mobile/v1/series/holdings-day"
+    static let optionsPath = "/api/mobile/v1/series/options-day"
+
     let api: APIClient
+    var path: String = HoldingsDayLinesClient.holdingsPath
 
     func dayLines(token: String) async throws -> HoldingsDayLines {
         try await api.decode(
             HoldingsDayLines.self,
             from: APIRequest(
-                path: "/api/mobile/v1/series/holdings-day",
+                path: path,
                 bearerToken: token
             )
         )
     }
 }
 
-/// Day lines for the Holdings tab.
+/// Day lines for the Holdings tab, and, as a second instance with its own
+/// client path and cache key, for the underlying charts on the Options cards
+/// (`model(for:)` is then keyed by the underlying's symbol).
 ///
 /// A copy of `DashboardDayChartStore`'s lifecycle — cache-first, a 300 s loop,
 /// scene- and radio-gated, purged at sign-out — with one addition: the card
@@ -28,6 +36,7 @@ struct HoldingsDayLinesClient: Sendable {
 @Observable
 final class HoldingsDayLinesStore {
     static let cacheKey = "holdings-day-lines"
+    static let optionsCacheKey = "options-day-lines"
     static let refreshInterval: TimeInterval = 300
 
     private(set) var payload: HoldingsDayLines?
@@ -52,13 +61,14 @@ final class HoldingsDayLinesStore {
     init(
         client: HoldingsDayLinesClient,
         cache: (any PayloadCaching<HoldingsDayLines>)? = nil,
+        cacheKey: String = HoldingsDayLinesStore.cacheKey,
         tokenProvider: @escaping @MainActor () -> String?,
         isConnected: @escaping @MainActor () -> Bool = { true },
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.client = client
         self.cache = cache ?? DiskCache<HoldingsDayLines>(
-            key: HoldingsDayLinesStore.cacheKey,
+            key: cacheKey,
             ttl: CacheTTL.quotes
         )
         self.tokenProvider = tokenProvider

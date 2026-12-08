@@ -134,4 +134,27 @@ struct HoldingDayChartModelTests {
         #expect(onlyPost.contains("after hours"))
         #expect(!onlyPost.contains("pre-market"))
     }
+
+    @Test("legend without a title is unchanged; with one it leads the line")
+    func legendTitle() {
+        let plain = HoldingDayChartModel.legend(
+            sessionDate: "2026-12-02", live: true, todayNY: "2026-12-02", phases: []
+        )
+        #expect(plain == "Day charts · today")
+        let titled = HoldingDayChartModel.legend(
+            sessionDate: "2026-12-02", live: true, todayNY: "2026-12-02", phases: [],
+            title: "Underlying day charts"
+        )
+        #expect(titled == "Underlying day charts · today")
+    }
+
+    @Test("a titled legend keeps the closed-market wording")
+    func legendTitleClosed() {
+        let titled = HoldingDayChartModel.legend(
+            sessionDate: "2026-12-02", live: false, todayNY: "2026-12-04", phases: [],
+            title: "Underlying day charts"
+        )
+        #expect(titled.hasPrefix("Underlying day charts · "))
+        #expect(titled.contains("market closed"))
+    }
 }

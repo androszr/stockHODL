@@ -45,4 +45,19 @@ extension HoldingsDayLinesStore {
             isConnected: { Reachability.shared.isConnected }
         )
     }
+
+    /// The Options cards' second instance: the underlyings' day lines from
+    /// the sibling door, cached under its own key.
+    @MainActor
+    static func optionsLive(auth: AuthStore, config: AppConfig = .current) -> HoldingsDayLinesStore {
+        HoldingsDayLinesStore(
+            client: HoldingsDayLinesClient(
+                api: APIClient(config: config),
+                path: HoldingsDayLinesClient.optionsPath
+            ),
+            cacheKey: HoldingsDayLinesStore.optionsCacheKey,
+            tokenProvider: { auth.sessionToken },
+            isConnected: { Reachability.shared.isConnected }
+        )
+    }
 }
