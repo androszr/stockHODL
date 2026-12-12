@@ -241,7 +241,9 @@ struct OptionsView: View {
 
     private var cards: some View {
         ForEach(store.visibleItems, id: \.key) { item in
-            NavigationLink(value: Route.optionContract(item.key)) {
+            // A button, not a link, so the underlying's day chart reads on
+            // press-and-hold (see `CardLink`).
+            CardLink(route: Route.optionContract(item.key)) {
                 OptionCardView(
                     item: item,
                     dayChart: dayLines?.model(for: item.underlying),
@@ -249,7 +251,6 @@ struct OptionsView: View {
                     onRemove: { lot in pendingRemoval = lot }
                 )
             }
-            .buttonStyle(.plain)
         }
     }
 

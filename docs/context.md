@@ -1333,7 +1333,12 @@ change must work on every iPhone size the app already supports.
   tap that opens the card: a quick tap fails the hold and the button fires, a
   swipe fails it and the page scrolls, and a held finger owns the touch. Never
   an immediate `DragGesture`, `.highPriorityGesture` or `.simultaneousGesture`
-  on those. The change line now states amount AND percent ("+1 302,10 zł
+  on those. A card holding such a chart opens through `CardLink` (a `Button`
+  pushing onto the tab's stack via the `openRoute` environment), never a
+  `NavigationLink`: a link's label swallows the hold, which is why the
+  Holdings and Options cards first shipped unreadable (fixed 2026-12-12). The
+  hold's state lives in `HoldingDayScrubLayer`, outside the `Equatable` chart.
+  The change line now states amount AND percent ("+1 302,10 zł
   +0,24% since 04:00"; Return mode stays "pp"; a rate keeps four digits). The
   baseline is named in the label: range charts and the Dashboard line measure
   from the window's first point ("since ..."), a Holdings card from the

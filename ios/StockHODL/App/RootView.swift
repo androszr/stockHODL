@@ -494,6 +494,9 @@ struct SignedInView: View {
                 }
                 .hidesSystemNav()
         }
+        .environment(\.openRoute) { route in
+            paths[item, default: []].append(route)
+        }
         .modifier(HardTopScrollEdge())
     }
 

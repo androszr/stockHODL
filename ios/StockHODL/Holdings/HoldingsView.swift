@@ -176,14 +176,15 @@ struct HoldingsView: View {
                             // whoever owns the navigation stack. This view stays
                             // free of the auth store, which is what keeps it
                             // constructible in a test from a fake `LiveStore`.
-                            NavigationLink(value: Route.instrument(symbol)) {
+                            // A button, not a link, so the day chart's
+                            // press-and-hold reads (see `CardLink`).
+                            CardLink(route: Route.instrument(symbol)) {
                                 HoldingCard(
                                     holding: holding,
                                     statics: statics,
                                     dayChart: dayLines?.model(for: holding.instrumentId)
                                 )
                             }
-                            .buttonStyle(.plain)
                         } else {
                             // No symbol means no instrument screen to open — the
                             // static half has not arrived. Better an inert card
