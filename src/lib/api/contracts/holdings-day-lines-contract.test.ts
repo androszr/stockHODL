@@ -62,4 +62,25 @@ describe('holdingsDayLinesSchema', () => {
     const allowed = /\.(t|earlyOpenMs|regularOpenMs|regularCloseMs|lateCloseMs|delaySeconds)$/;
     expect(numbers.filter((p) => !allowed.test(p))).toEqual([]);
   });
+  it('carries price, baseline and currency from the real builder through the strict schema', () => {
+    const payload = build();
+    const line = payload.lines[0];
+    expect(line.baseline).toBe('100.00000000');
+    expect(line.currency).toBe('USD');
+    expect(line.points.every((p) => typeof p.price === 'string')).toBe(true);
+    expect(holdingsDayLinesSchema.strict().safeParse(payload).success).toBe(true);
+  });
+
+  it('still parses today\'s shape with no price, baseline or currency', () => {
+    const payload = build();
+    const old = structuredClone(payload) as Record<string, unknown> & {
+      lines: Array<Record<string, unknown> & { points: Array<Record<string, unknown>> }>;
+    };
+    for (const line of old.lines) {
+      delete line.baseline;
+      delete line.currency;
+      for (const point of line.points) delete point.price;
+    }
+    expect(holdingsDayLinesSchema.strict().safeParse(old).success).toBe(true);
+  });
 });

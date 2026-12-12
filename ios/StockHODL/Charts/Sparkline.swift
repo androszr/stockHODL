@@ -3,7 +3,8 @@ import SwiftUI
 /// The decorative day line on a market-strip tile.
 ///
 /// Deliberately small in every sense: no axes, no ticks, no labels, no
-/// scrubbing, no tooltip. It answers one question — which shape did today take
+/// tooltip. The scrub is owned by the caller (`DashboardDayChart`): this view
+/// only draws a rule and a dot where it is told. It answers one question — which shape did today take
 /// — and every FIGURE beside it (the level, the percent, the sign) is a
 /// pre-formatted string from the server. Nothing here is ever read as a number.
 ///
@@ -30,6 +31,9 @@ struct Sparkline: View {
     var muted: Bool = false
     /// Shade pre-market and after-hours stretches the way `ValueChart` does.
     var shadesSessions: Bool = false
+    /// The point a caller is reading, as an index into the plotted points —
+    /// a rule and a dot are drawn there. Nil draws the line alone.
+    var scrubIndex: Int? = nil
 
     private static let strokeWidth: CGFloat = 1.5
 
@@ -58,6 +62,21 @@ struct Sparkline: View {
                 Color(muted ? Tokens.textMuted : direction.sparklineToken),
                 style: StrokeStyle(lineWidth: Sparkline.strokeWidth, lineCap: .round, lineJoin: .round)
             )
+            if let scrubIndex {
+                let coordinates = Sparkline.coordinates(plotted, in: geometry.size)
+                if coordinates.indices.contains(scrubIndex) {
+                    let at = coordinates[scrubIndex]
+                    Path { path in
+                        path.move(to: CGPoint(x: at.x, y: 0))
+                        path.addLine(to: CGPoint(x: at.x, y: geometry.size.height))
+                    }
+                    .stroke(Color(Tokens.borderStrong), lineWidth: 1)
+                    Circle()
+                        .fill(Color(muted ? Tokens.textMuted : direction.sparklineToken))
+                        .frame(width: 6, height: 6)
+                        .position(x: at.x, y: at.y)
+                }
+            }
         }
         .frame(height: height)
         // The tile speaks for itself in one combined sentence naming the

@@ -16,10 +16,17 @@ struct HoldingDayChartModel: Equatable, Sendable {
     /// Stale data: every colour goes quiet. Colours stay on for a closed
     /// market's last day — only age greys the chart.
     let muted: Bool
+    /// The previous official close as a decimal string, for the press-and-hold
+    /// readout's amount. Never derived from `baselineText`, which is formatted.
+    let baseline: String?
+    /// The line's currency; "USD" when an older server sent none (a drawn
+    /// line is USD-only by the server's rule).
+    let currency: String
 
     func withMuted(_ muted: Bool) -> HoldingDayChartModel {
         HoldingDayChartModel(
-            shape: shape, state: state, caption: caption, spoken: spoken, muted: muted
+            shape: shape, state: state, caption: caption, spoken: spoken, muted: muted,
+            baseline: baseline, currency: currency
         )
     }
 
@@ -36,7 +43,9 @@ struct HoldingDayChartModel: Equatable, Sendable {
             state: line.state,
             caption: caption,
             spoken: spoken(for: line, live: payload.live, caption: caption),
-            muted: false
+            muted: false,
+            baseline: line.baseline,
+            currency: line.currency ?? "USD"
         )
     }
 

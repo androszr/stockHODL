@@ -479,7 +479,9 @@ extension LiveFixture {
     /// `no_trades` and one `no_baseline`, on a closed-market last-session day.
     static func dayLines(live: Bool = false, sessionDate: String? = "2026-12-02") -> HoldingsDayLines {
         let ok = HoldingDayLine(
+            baseline: "187.40000000",
             baselineText: "187,40 USD",
+            currency: "USD",
             direction: .gain,
             highPctText: "+1,80%",
             instrumentId: "i-ok",
@@ -487,20 +489,20 @@ extension LiveFixture {
             lastPhase: .post,
             lowPctText: "-0,50%",
             points: [
-                HoldingDayPoint(pct: "-0.50000000", phase: .pre, t: dayEarlyOpenMs + 4 * 3_600_000),
-                HoldingDayPoint(pct: "0.80000000", phase: nil, t: dayEarlyOpenMs + 6 * 3_600_000),
-                HoldingDayPoint(pct: "1.80000000", phase: nil, t: dayEarlyOpenMs + 9 * 3_600_000),
-                HoldingDayPoint(pct: "1.24000000", phase: .post, t: dayEarlyOpenMs + 13 * 3_600_000),
+                HoldingDayPoint(pct: "-0.50000000", phase: .pre, price: "186.46000000", t: dayEarlyOpenMs + 4 * 3_600_000),
+                HoldingDayPoint(pct: "0.80000000", phase: nil, price: "188.90000000", t: dayEarlyOpenMs + 6 * 3_600_000),
+                HoldingDayPoint(pct: "1.80000000", phase: nil, price: "190.77000000", t: dayEarlyOpenMs + 9 * 3_600_000),
+                HoldingDayPoint(pct: "1.24000000", phase: .post, price: "189.72000000", t: dayEarlyOpenMs + 13 * 3_600_000),
             ],
             state: .ok
         )
         let quiet = HoldingDayLine(
-            baselineText: "52,10 USD", direction: .neutral, highPctText: nil,
+            baseline: nil, baselineText: "52,10 USD", currency: nil, direction: .neutral, highPctText: nil,
             instrumentId: "i-quiet", lastPctText: nil, lastPhase: nil, lowPctText: nil,
             points: [], state: .noTrades
         )
         let unknown = HoldingDayLine(
-            baselineText: nil, direction: .neutral, highPctText: nil,
+            baseline: nil, baselineText: nil, currency: nil, direction: .neutral, highPctText: nil,
             instrumentId: "i-nobase", lastPctText: nil, lastPhase: nil, lowPctText: nil,
             points: [], state: .noBaseline
         )

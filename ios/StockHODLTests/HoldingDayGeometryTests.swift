@@ -8,7 +8,7 @@ private let window = LiveFixture.dayWindow
 private let early = LiveFixture.dayEarlyOpenMs
 
 private func point(_ pct: String, hours: Int, phase: SessionMarker? = nil) -> HoldingDayPoint {
-    HoldingDayPoint(pct: pct, phase: phase, t: early + hours * 3_600_000)
+    HoldingDayPoint(pct: pct, phase: phase, price: nil, t: early + hours * 3_600_000)
 }
 
 private func near(_ a: CGFloat, _ b: CGFloat, _ tolerance: CGFloat = 0.0001) -> Bool {
@@ -20,9 +20,9 @@ struct HoldingDayGeometryTests {
     @Test("x runs 0 at the early open to 1 at the late close, and the regular open is 5.5/16")
     func timeAxis() throws {
         let shape = try #require(PlotPoints.holdingDay([
-            HoldingDayPoint(pct: "1", phase: nil, t: window.earlyOpenMs),
-            HoldingDayPoint(pct: "2", phase: nil, t: window.regularOpenMs),
-            HoldingDayPoint(pct: "3", phase: nil, t: window.lateCloseMs - 1),
+            HoldingDayPoint(pct: "1", phase: nil, price: nil, t: window.earlyOpenMs),
+            HoldingDayPoint(pct: "2", phase: nil, price: nil, t: window.regularOpenMs),
+            HoldingDayPoint(pct: "3", phase: nil, price: nil, t: window.lateCloseMs - 1),
         ], window: window))
         #expect(near(shape.points[0].x, 0))
         #expect(near(shape.points[1].x, 5.5 / 16))
@@ -32,10 +32,10 @@ struct HoldingDayGeometryTests {
     @Test("points outside the window are dropped")
     func outsideDropped() throws {
         let shape = try #require(PlotPoints.holdingDay([
-            HoldingDayPoint(pct: "1", phase: nil, t: window.earlyOpenMs - 1),
+            HoldingDayPoint(pct: "1", phase: nil, price: nil, t: window.earlyOpenMs - 1),
             point("1", hours: 2),
             point("2", hours: 3),
-            HoldingDayPoint(pct: "9", phase: nil, t: window.lateCloseMs),
+            HoldingDayPoint(pct: "9", phase: nil, price: nil, t: window.lateCloseMs),
         ], window: window))
         #expect(shape.points.count == 2)
     }
@@ -134,5 +134,58 @@ struct HoldingDayGeometryTests {
     func noRuns() throws {
         let shape = try #require(PlotPoints.holdingDay([point("1", hours: 6), point("2", hours: 7)], window: window))
         #expect(shape.extendedRuns.isEmpty)
+    }
+
+    // MARK: samples (press-and-hold readout)
+
+    @Test("samples line up one for one with the drawn points")
+    func samplesAligned() throws {
+        let shape = try #require(PlotPoints.holdingDay([
+            point("1", hours: 2), point("2", hours: 3), point("3", hours: 4),
+        ], window: window))
+        #expect(shape.samples.count == shape.points.count)
+        for (sample, drawn) in zip(shape.samples, shape.points) {
+            #expect(near(sample.x, drawn.x))
+        }
+    }
+
+    @Test("an unparseable percent is dropped from the samples too")
+    func samplesDropUnparseable() throws {
+        let shape = try #require(PlotPoints.holdingDay([
+            point("1,5", hours: 2), point("1", hours: 3), point("2", hours: 4),
+        ], window: window))
+        #expect(shape.samples.count == 2)
+        #expect(shape.samples.map(\.pct) == ["1", "2"])
+    }
+
+    @Test("a point outside the window is dropped from the samples too")
+    func samplesDropOutside() throws {
+        let shape = try #require(PlotPoints.holdingDay([
+            HoldingDayPoint(pct: "9", phase: nil, price: "1", t: window.earlyOpenMs - 1),
+            point("1", hours: 2),
+            point("2", hours: 3),
+        ], window: window))
+        #expect(shape.samples.count == shape.points.count)
+        #expect(shape.samples.count == 2)
+    }
+
+    @Test("a sample keeps the input strings and phase unchanged")
+    func samplesKeepStrings() throws {
+        let shape = try #require(PlotPoints.holdingDay([
+            HoldingDayPoint(pct: "0.54000000", phase: .pre, price: "231.10000000", t: early + 2 * 3_600_000),
+            HoldingDayPoint(pct: "-1.20000000", phase: nil, price: nil, t: early + 6 * 3_600_000),
+        ], window: window))
+        #expect(shape.samples[0].pct == "0.54000000")
+        #expect(shape.samples[0].price == "231.10000000")
+        #expect(shape.samples[0].phase == .pre)
+        #expect(shape.samples[0].t == early + 2 * 3_600_000)
+        #expect(shape.samples[1].price == nil)
+    }
+
+    @Test("fewer than two parsed points leave both empty")
+    func samplesEmptyWithOnePoint() throws {
+        let shape = try #require(PlotPoints.holdingDay([point("1", hours: 2)], window: window))
+        #expect(shape.points.isEmpty)
+        #expect(shape.samples.isEmpty)
     }
 }

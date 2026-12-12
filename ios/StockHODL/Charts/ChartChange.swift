@@ -143,34 +143,22 @@ enum ChartChanges {
         return parts.joined(separator: "  ")
     }
 
-    /// The callout's last line: "+3,12% since 1 sie". The percent form is
-    /// preferred because it is narrower; the amount form is used only when
-    /// there is no honest percent.
+    /// The callout's last line: "+12,40 zł  +3,12%  since 1 sie" — the change
+    /// in money AND percent, the same two figures the row above the plot
+    /// prints (2026-12-12). The percent is absent when there is no honest one;
+    /// Return mode stays percentage points.
     static func scrubLine(
         _ change: ChartChange?,
         unit: ChartUnit,
         currency: String,
         since: String
     ) -> String? {
-        guard let change else { return nil }
-        let figure: String
-        switch unit {
-        case .money:
-            if let percent = change.percent {
-                figure = fmtPct(percent)
-            } else {
-                figure = signedMoney(change.absolute, currency: currency)
-            }
-        case .rate:
-            if let percent = change.percent {
-                figure = fmtPct(percent)
-            } else {
-                figure = signedRate(change.absolute)
-            }
-        case .percent:
-            figure = points(change.absolute)
+        // `windowLine` joins its label with two spaces; the callout reads
+        // better with "since …" tight against the figures, so build it here.
+        guard let figures = windowLine(change, unit: unit, currency: currency, windowLabel: nil) else {
+            return nil
         }
-        return "\(figure) since \(since)"
+        return "\(figures) since \(since)"
     }
 
     /// The same line for VoiceOver, which would otherwise spell "pp" as two

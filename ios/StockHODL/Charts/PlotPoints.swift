@@ -491,6 +491,20 @@ enum ChartLabels {
 
 // MARK: - Holdings row day line
 
+/// One drawn point's raw words, kept beside its geometry for the press-and-hold
+/// readout. The STRINGS the server sent, untouched — the readout formats and
+/// subtracts them on `Decimal`, never from a coordinate.
+struct HoldingDaySample: Equatable, Sendable {
+    /// The same fraction of the window the point's own x uses.
+    let x: CGFloat
+    let t: Int
+    /// Percent versus the previous close, as the server sent it.
+    let pct: String
+    /// The bar's close, when the server sent one (an older server does not).
+    let price: String?
+    let phase: SessionMarker?
+}
+
 /// One Holdings row's day, as unit-square geometry (x across, y DOWN, both
 /// 0...1). The view scales it to its canvas and decides nothing about it.
 struct HoldingDayShape: Equatable, Sendable {
@@ -506,6 +520,9 @@ struct HoldingDayShape: Equatable, Sendable {
     /// X-extents of the contiguous runs of points the server tagged `pre` or
     /// `post` — the stretches drawn fainter.
     let extendedRuns: [ClosedRange<CGFloat>]
+    /// The raw strings of each drawn point, aligned 1:1 with `points` (empty
+    /// when `points` is).
+    let samples: [HoldingDaySample]
 }
 
 extension PlotPoints {
@@ -537,13 +554,20 @@ extension PlotPoints {
             let x: CGFloat
             let pct: Double
             let phase: SessionMarker?
+            let sample: HoldingDaySample
         }
         var parsed: [Parsed] = []
         parsed.reserveCapacity(points.count)
         for point in points {
             guard point.t >= window.earlyOpenMs, point.t < window.lateCloseMs,
                   let pct = Double(point.pct), pct.isFinite else { continue }
-            parsed.append(Parsed(x: fraction(point.t), pct: pct, phase: point.phase))
+            let x = fraction(point.t)
+            parsed.append(Parsed(
+                x: x, pct: pct, phase: point.phase,
+                sample: HoldingDaySample(
+                    x: x, t: point.t, pct: point.pct, price: point.price, phase: point.phase
+                )
+            ))
         }
 
         var low = min(0, parsed.map(\.pct).min() ?? 0)
@@ -593,7 +617,8 @@ extension PlotPoints {
             zeroY: y(0),
             preBand: band(window.earlyOpenMs, window.regularOpenMs),
             postBand: band(window.regularCloseMs, window.lateCloseMs),
-            extendedRuns: runs
+            extendedRuns: runs,
+            samples: parsed.count >= 2 ? parsed.map(\.sample) : []
         )
     }
 }

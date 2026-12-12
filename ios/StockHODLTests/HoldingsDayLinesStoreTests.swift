@@ -142,7 +142,7 @@ struct HoldingsDayLinesStoreTests {
         let store = makeStore(server, cache: cache)
         await store.load()
         let foreign = HoldingDayLine(
-            baselineText: nil, direction: .neutral, highPctText: nil,
+            baseline: nil, baselineText: nil, currency: nil, direction: .neutral, highPctText: nil,
             instrumentId: "i-pln", lastPctText: nil, lastPhase: nil, lowPctText: nil,
             points: [], state: .unsupported
         )

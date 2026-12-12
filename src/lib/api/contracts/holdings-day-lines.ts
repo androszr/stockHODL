@@ -29,6 +29,13 @@ export const holdingDayPointSchema = z.object({
   pct: decimalStringSchema,
   /** Extended-hours marker; absent = regular session. */
   phase: sessionMarkerSchema.optional(),
+  /**
+   * The bar's close, decimal string, for the press-and-hold readout
+   * (plans/2026-12-12-press-and-hold-chart-readout.md). OPTIONAL: an older
+   * phone ignores it, a newer phone tolerates a cached payload without it, and
+   * the options door shares this shape.
+   */
+  price: decimalStringSchema.optional(),
 });
 
 export const holdingDayLineStateSchema = z
@@ -46,6 +53,13 @@ export const holdingDayLineSchema = z.object({
   highPctText: displayStringSchema.nullable(),
   lastPhase: sessionMarkerSchema.nullable(),
   direction: directionSchema,
+  /**
+   * The previous official close as a decimal string (the base the percents are
+   * measured from) and its currency, for the press-and-hold readout. OPTIONAL
+   * for the same reasons as `price`; never parse `baselineText` instead.
+   */
+  baseline: decimalStringSchema.nullable().optional(),
+  currency: z.string().optional(),
 });
 
 /** The charted day's window. No field is named `open` — quicktype mangles it. */

@@ -137,7 +137,7 @@ struct ChartChangeTests {
         let change = try #require(ChartChanges.change(from: "3.7500", to: "3.7955", unit: .rate))
         #expect(
             ChartChanges.scrubLine(change, unit: .rate, currency: "PLN", since: "09:00")
-                == "+1,21% since 09:00"
+                == "+0,0455  +1,21% since 09:00"
         )
         let noBase = try #require(ChartChanges.change(from: "0", to: "3.7955", unit: .rate))
         #expect(
@@ -186,17 +186,17 @@ struct ChartChangeTests {
         #expect(change.absolute == 0)
         #expect(
             ChartChanges.scrubLine(change, unit: .money, currency: "PLN", since: "1 sie")
-                == "0,00% since 1 sie"
+                == "0,00\u{00A0}zł  0,00% since 1 sie"
         )
     }
 
-    @Test("the scrub line prefers the percent and falls back to the amount")
+    @Test("the scrub line prints the amount and the percent, and the amount alone without an honest percent")
     func scrubLineForms() throws {
         let plotted = [plot("100", t: 1), plot("110", t: 2)]
         let up = try #require(ChartChanges.sinceStart(of: plotted[1], in: plotted, unit: .money))
         #expect(
             ChartChanges.scrubLine(up, unit: .money, currency: "PLN", since: "1 sie")
-                == "+10,00% since 1 sie"
+                == "+10,00\u{00A0}zł  +10,00% since 1 sie"
         )
 
         let fromZero = try #require(ChartChanges.change(from: "0", to: "50", unit: .money))
