@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CalendarOverride } from '@/lib/market-data/market-clock';
 import type { Candle } from '@/lib/market-data/provider';
+import { dec } from '@/lib/money';
 
 import {
   buildHoldingDayLines,
@@ -272,7 +273,8 @@ describe('buildHoldingDayLines', () => {
       const line = build({ candles: new Map([[A, bars]]) }).lines[0];
       expect(line.points.length).toBeLessThanOrEqual(ROW_DAY_LINE_MAX_POINTS);
       for (const point of line.points) {
-        expect(Number(point.price)).toBeCloseTo(Number(closeAt.get(point.t)), 6);
+        expect(point.price).toBeDefined();
+        expect(dec(point.price!).eq(dec(closeAt.get(point.t)!))).toBe(true);
       }
     });
 

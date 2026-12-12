@@ -523,7 +523,8 @@ extension LiveFixture {
         let base = dayLines(live: live, sessionDate: sessionDate)
         let rekeyed = zip(base.lines, keys).map { line, key in
             HoldingDayLine(
-                baselineText: line.baselineText, direction: line.direction,
+                baseline: line.baseline, baselineText: line.baselineText,
+                currency: line.currency, direction: line.direction,
                 highPctText: line.highPctText, instrumentId: key, lastPctText: line.lastPctText,
                 lastPhase: line.lastPhase, lowPctText: line.lowPctText, points: line.points,
                 state: line.state
