@@ -107,9 +107,10 @@ struct HoldingDayChartModel: Equatable, Sendable {
         sessionDate: String,
         live: Bool,
         todayNY: String,
-        phases: Set<SessionMarker>
+        phases: Set<SessionMarker>,
+        title: String = "Day charts"
     ) -> String {
-        var parts = ["Day charts"]
+        var parts = [title]
         if live && sessionDate == todayNY {
             parts.append("today")
         } else {
