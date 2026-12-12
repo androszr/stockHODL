@@ -1331,7 +1331,9 @@ enum FxRateFailureReason: String, Codable, Sendable {
 
 // MARK: - HoldingDayLine
 struct HoldingDayLine: Codable, Sendable {
+    let baseline: String?
     let baselineText: String?
+    let currency: String?
     let direction: Direction
     let highPctText: String?
     let instrumentId: String
@@ -1342,7 +1344,9 @@ struct HoldingDayLine: Codable, Sendable {
     let state: HoldingDayLineState
 
     enum CodingKeys: String, CodingKey {
+        case baseline = "baseline"
         case baselineText = "baselineText"
+        case currency = "currency"
         case direction = "direction"
         case highPctText = "highPctText"
         case instrumentId = "instrumentId"
@@ -1358,11 +1362,13 @@ struct HoldingDayLine: Codable, Sendable {
 struct HoldingDayPoint: Codable, Sendable {
     let pct: String
     let phase: SessionMarker?
+    let price: String?
     let t: Int
 
     enum CodingKeys: String, CodingKey {
         case pct = "pct"
         case phase = "phase"
+        case price = "price"
         case t = "t"
     }
 }

@@ -116,8 +116,16 @@ function emptyLine(
   instrumentId: string,
   state: HoldingDayLineContract['state'],
   baselineText: string | null = null,
+  baseline?: { baseline: string; currency: string },
 ): HoldingDayLineContract {
-  return { ...EMPTY_LINE, points: [], instrumentId, state, baselineText };
+  return {
+    ...EMPTY_LINE,
+    points: [],
+    instrumentId,
+    state,
+    baselineText,
+    ...(baseline === undefined ? {} : baseline),
+  };
 }
 
 export function buildHoldingDayLines(input: DayLineInput): HoldingsDayLinesContract {
@@ -143,19 +151,22 @@ export function buildHoldingDayLines(input: DayLineInput): HoldingsDayLinesContr
     const base = dec(baseline);
     if (base.isZero()) return emptyLine(id, 'no_baseline');
     const baselineText = fmtMoney(base, instrument.currency);
+    const baselineFields = { baseline: toNumeric(base), currency: instrument.currency };
 
     const bars = (filtered.get(id) ?? []).filter((bar) => nyDateISOAt(bar.t) === sessionDate);
-    if (bars.length === 0) return emptyLine(id, 'no_trades', baselineText);
+    if (bars.length === 0) return emptyLine(id, 'no_trades', baselineText, baselineFields);
 
     const pcts: Decimal[] = [];
     const chartPoints: ChartPoint[] = [];
+    const closeByT = new Map<number, string>();
     for (const bar of bars) {
       const pct = pctChange(base, dec(bar.close));
       if (pct === null) continue;
       pcts.push(pct);
       chartPoints.push({ t: bar.t, v: toNumeric(pct) });
+      closeByT.set(bar.t, toNumeric(dec(bar.close)));
     }
-    if (chartPoints.length === 0) return emptyLine(id, 'no_trades', baselineText);
+    if (chartPoints.length === 0) return emptyLine(id, 'no_trades', baselineText, baselineFields);
 
     // Extremes and the last reading come off ALL bars, before downsampling
     // can drop the bar that held them.
@@ -169,11 +180,15 @@ export function buildHoldingDayLines(input: DayLineInput): HoldingsDayLinesContr
 
     const tagged = tagSessionPhases(chartPoints, input.overrides);
     const lastPhase = tagged[tagged.length - 1].p ?? null;
-    const points = downsample(tagged, ROW_DAY_LINE_MAX_POINTS).map((point) =>
-      point.p === undefined
-        ? { t: point.t, pct: point.v }
-        : { t: point.t, pct: point.v, phase: point.p },
-    );
+    const points = downsample(tagged, ROW_DAY_LINE_MAX_POINTS).map((point) => {
+      const price = closeByT.get(point.t);
+      return {
+        t: point.t,
+        pct: point.v,
+        ...(point.p === undefined ? {} : { phase: point.p }),
+        ...(price === undefined ? {} : { price }),
+      };
+    });
 
     return {
       instrumentId: id,
@@ -185,6 +200,7 @@ export function buildHoldingDayLines(input: DayLineInput): HoldingsDayLinesContr
       highPctText: fmtPct(high),
       lastPhase,
       direction: directionOf(last),
+      ...baselineFields,
     };
   });
 

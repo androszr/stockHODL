@@ -14,9 +14,19 @@ import SwiftUI
 /// fainter. Under "differentiate without colour" the below-baseline stroke is
 /// dashed, and the baseline is always drawn, so direction never depends on
 /// colour alone.
+///
+/// Press and hold reads the line (plans/2026-12-12-press-and-hold-chart-readout.md):
+/// a rule and a dot under the finger and the shared `ScrubCallout` floating just
+/// above the plot, drawn as an overlay on top of the canvas so `draw` is never
+/// edited. The hold is the shared `.pressAndHoldScrub`, so a quick tap still
+/// opens the card and a swipe still scrolls the list.
 struct HoldingDayChart: View, Equatable {
     let model: HoldingDayChartModel
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    /// Internal scrub state: a streamed tick neither redraws the chart nor
+    /// drops an in-progress hold, because `==` compares the model alone.
+    @State private var scrubIndex: Int?
+    @State private var calloutSize: CGSize = .zero
 
     nonisolated static func == (lhs: HoldingDayChart, rhs: HoldingDayChart) -> Bool {
         lhs.model == rhs.model
@@ -31,6 +41,7 @@ struct HoldingDayChart: View, Equatable {
                     draw(shape, in: &context, size: size)
                 }
                 .frame(height: Self.plotHeight)
+                .overlay { scrubLayer(shape) }
             }
             Text(model.caption)
                 .font(QuietDesign.TypeRole.metadata)
@@ -40,6 +51,88 @@ struct HoldingDayChart: View, Equatable {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(model.spoken)
+        // The tick lives on the outermost view: `scrubIndex` is the sample
+        // index, so a finger resting on one point fires nothing.
+        .haptic(.step, trigger: scrubIndex, when: HapticRules.scrubStepped)
+    }
+
+    // MARK: - Press and hold
+
+    /// The hold target, the crosshair and the floating box, all on top of the
+    /// canvas. Only live with two or more samples to read.
+    @ViewBuilder
+    private func scrubLayer(_ shape: HoldingDayShape) -> some View {
+        if shape.samples.count >= 2 {
+            GeometryReader { geometry in
+                let width = geometry.size.width
+                let height = geometry.size.height
+                ZStack(alignment: .topLeading) {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .pressAndHoldScrub { x in
+                            guard let x, width > 0 else {
+                                scrubIndex = nil
+                                return
+                            }
+                            scrubIndex = HoldingDayReadout.sampleIndex(
+                                atFraction: x / width, in: shape.samples
+                            )
+                        }
+
+                    if let index = scrubIndex, index < shape.samples.count, index < shape.points.count {
+                        let sample = shape.samples[index]
+                        let point = shape.points[index]
+                        crosshair(x: sample.x * width, dot: CGPoint(x: point.x * width, y: point.y * height), shape: shape, point: point, height: height)
+                            .allowsHitTesting(false)
+
+                        ScrubCallout(
+                            readout: HoldingDayReadout.make(
+                                sample: sample, baseline: model.baseline, currency: model.currency
+                            )
+                        )
+                        .background(measuringCallout)
+                        .offset(
+                            x: ChartScrub.calloutX(
+                                centeredOn: sample.x * width,
+                                calloutWidth: calloutSize.width,
+                                minX: 0,
+                                maxX: width
+                            ),
+                            y: -calloutSize.height - 4
+                        )
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                    }
+                }
+            }
+        }
+    }
+
+    private func crosshair(
+        x: CGFloat, dot: CGPoint, shape: HoldingDayShape, point: CGPoint, height: CGFloat
+    ) -> some View {
+        let token = point.y > shape.zeroY ? Tokens.sparklineLoss : Tokens.sparklineGain
+        return ZStack(alignment: .topLeading) {
+            Path { path in
+                path.move(to: CGPoint(x: x, y: 0))
+                path.addLine(to: CGPoint(x: x, y: height))
+            }
+            .stroke(Color(Tokens.borderStrong), lineWidth: 1)
+            Circle()
+                .fill(Color(model.muted ? Tokens.textMuted : token))
+                .frame(width: 6, height: 6)
+                .offset(x: dot.x - 3, y: dot.y - 3)
+        }
+    }
+
+    /// Measured rather than guessed, through `onChange` on a `GeometryReader`
+    /// (a `PreferenceKey` closure is `@Sendable` and cannot assign `@State`).
+    private var measuringCallout: some View {
+        GeometryReader { proxy in
+            Color.clear
+                .onAppear { calloutSize = proxy.size }
+                .onChange(of: proxy.size) { _, size in calloutSize = size }
+        }
     }
 
     // MARK: - Drawing

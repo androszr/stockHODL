@@ -262,17 +262,6 @@ struct ValueChart: View {
 
     // MARK: - The chart
 
-    /// Every VISIBLE figure goes through here, from the point's decimal
-    /// STRING — never from the plotted float. The float is geometry.
-    private func label(_ raw: String) -> String {
-        guard let value = dec(raw) else { return "—" }
-        switch unit {
-        case .money: return fmtMoney(value, currency: currency)
-        case .percent: return fmtPct(value)
-        case .rate: return fmtDecimal(value, minFractionDigits: 4, maxFractionDigits: 4)
-        }
-    }
-
     /// The Y-axis tick text. Swift Charts interpolates its own "nice" tick
     /// values, so there is no source decimal string for them — display-only
     /// labels over interpolated geometry, the same concession
@@ -572,9 +561,12 @@ struct ValueChart: View {
     /// a readout that hangs off the side of the chart is unreadable exactly
     /// when the first and last points are the ones being inspected.
     private func calloutX(centeredOn x: CGFloat, within plot: CGRect) -> CGFloat {
-        let ideal = x - calloutSize.width / 2
-        let last = max(plot.minX, plot.maxX - calloutSize.width)
-        return min(max(ideal, plot.minX), last)
+        ChartScrub.calloutX(
+            centeredOn: x,
+            calloutWidth: calloutSize.width,
+            minX: plot.minX,
+            maxX: plot.maxX
+        )
     }
 
     /// Width, measured rather than guessed: the callout is as wide as the date
@@ -605,7 +597,8 @@ struct ValueChart: View {
     ) -> PlotPoint? {
         let origin = geometry[proxy.plotFrame!].origin
         guard let x: Double = proxy.value(atX: location.x - origin.x) else { return nil }
-        return plotted.min { abs($0.x - x) < abs($1.x - x) }
+        guard let index = ChartScrub.nearestIndex(to: x, in: plotted.map(\.x)) else { return nil }
+        return plotted[index]
     }
 
     /// The trade marker under a tap, if the tap was close enough to one.
@@ -637,63 +630,23 @@ struct ValueChart: View {
     }
 
     /// `plotted` is the visible window, whose first point is the baseline the
-    /// since-line measures from — the same one the dashed rule marks.
+    /// since-line measures from — the same one the dashed rule marks. The box
+    /// itself is the shared `ScrubCallout`; the callout is an overlay, so a
+    /// longer change line re-measures through `measuringCallout` and re-clamps
+    /// in `calloutX` while the plot does not move.
     private func callout(_ point: PlotPoint, in plotted: [PlotPoint]) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            HStack(spacing: 4) {
-                Text(ChartLabels.scrubbed(point.t, granularity: granularity))
-                // The band says "not the regular session"; this says WHICH one.
-                // Shading alone is not a label.
-                if let phase = point.phase {
-                    Text("· \(ChartLabels.phase(phase))")
-                }
-            }
-            .font(.caption2)
-            .foregroundStyle(Color(Tokens.textMuted))
-
-            // Formatted from the decimal STRING, never from the plotted float.
-            Text(label(point.raw))
-                .font(.system(.caption, weight: .medium))
-                .monospacedDigit()
-                .foregroundStyle(Color(Tokens.textPrimary))
-
-            // "+3,12% since 1 sie" — from the window's first visible point,
-            // on `Decimal`. At the first point itself this reads a flat
-            // "0,00%", which is the true answer there. The callout is an
-            // overlay, so the extra line re-measures through
-            // `measuringCallout` and re-clamps in `calloutX`; the plot does
-            // not move.
-            if let change = ChartChanges.sinceStart(of: point, in: plotted, unit: unit),
-               let first = plotted.first, let last = plotted.last,
-               let line = ChartChanges.scrubLine(
-                   change,
-                   unit: unit,
-                   currency: currency,
-                   since: ChartLabels.since(first.t, granularity: granularity, spanMs: last.t - first.t)
-               ) {
-                Text(line)
-                    .font(.caption2)
-                    .monospacedDigit()
-                    .foregroundStyle(Color(ChartChanges.directionOf(change, unit: unit, currency: currency).token))
-                    .accessibilityLabel(ChartChanges.spoken(line))
-            }
-
-            // A candle says four things and the close alone says one. Only in
-            // candle mode, and only where a bar exists.
-            if let bar = point.candle, drawsCandles([point]) {
-                Text(ValueChart.ohlcLine(bar, unit: unit, currency: currency))
-                    .font(.caption2)
-                    .monospacedDigit()
-                    .foregroundStyle(Color(Tokens.textMuted))
-            }
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 5)
-        .background(Color(Tokens.surface1))
-        .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.small))
-        .overlay(
-            RoundedRectangle(cornerRadius: Tokens.Radius.small)
-                .stroke(Color(Tokens.borderSubtle), lineWidth: 1)
+        // A candle says four things and the close alone says one. Only in
+        // candle mode, and only where a bar exists.
+        let bar = drawsCandles([point]) ? point.candle : nil
+        return ScrubCallout(
+            readout: ChartScrub.readout(
+                point: point,
+                in: plotted,
+                unit: unit,
+                currency: currency,
+                granularity: granularity
+            ),
+            extra: bar.map { ValueChart.ohlcLine($0, unit: unit, currency: currency) }
         )
     }
 

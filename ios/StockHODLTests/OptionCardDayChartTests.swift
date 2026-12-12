@@ -5,7 +5,7 @@ import Testing
 
 private func chartModel(state: HoldingDayLineState = .ok) -> HoldingDayChartModel? {
     let line = HoldingDayLine(
-        baselineText: "187,40 USD", direction: .neutral, highPctText: nil,
+        baseline: nil, baselineText: "187,40 USD", currency: nil, direction: .neutral, highPctText: nil,
         instrumentId: "AAPL", lastPctText: nil, lastPhase: nil, lowPctText: nil,
         points: [], state: state
     )

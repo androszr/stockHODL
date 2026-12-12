@@ -41,6 +41,9 @@ struct ComparisonChart: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        // The scrub tick lives on the outermost view, like `ValueChart`'s:
+        // `scrubbed?.id` is the point index, so resting on one point is silent.
+        .haptic(.step, trigger: scrubbed?.id, when: HapticRules.scrubStepped)
     }
 
     @ViewBuilder
@@ -160,7 +163,7 @@ struct ComparisonChart: View {
                     )
 
                 if let scrubbed {
-                    callout(scrubbed, benchmarkPlot: benchmarkPlot)
+                    callout(scrubbed, portfolioPlot: portfolioPlot, benchmarkPlot: benchmarkPlot)
                         .offset(x: 8, y: 8)
                 }
             }
@@ -186,11 +189,36 @@ struct ComparisonChart: View {
     }
 
     private func nearest(_ x: Double, in points: [PlotPoint]) -> PlotPoint? {
-        points.min { abs($0.x - x) < abs($1.x - x) }
+        guard let index = ChartScrub.nearestIndex(to: x, in: points.map(\.x)) else { return nil }
+        return points[index]
     }
 
-    private func callout(_ point: PlotPoint, benchmarkPlot: [PlotPoint]) -> some View {
+    /// "+12,40% since 1 sie": both lines are rebased to 100 on the first
+    /// comparable day, so the index minus 100 IS the percent since that day.
+    /// `Decimal` from the raw string, printed through `fmtPct`, coloured on the
+    /// rounded text like every other change in the app.
+    private func sinceLine(_ raw: String, since: String) -> (text: String, direction: Direction)? {
+        guard let value = dec(raw) else { return nil }
+        let delta = value - ComparisonChart.indexBase
+        let direction = ChartChanges.directionOf(
+            ChartChange(absolute: delta, percent: nil),
+            unit: .percent,
+            currency: ""
+        )
+        return ("\(fmtPct(delta)) since \(since)", direction)
+    }
+
+    private func callout(
+        _ point: PlotPoint,
+        portfolioPlot: [PlotPoint],
+        benchmarkPlot: [PlotPoint]
+    ) -> some View {
         let twin = benchmarkPlot.first { $0.t == point.t }
+        let since = portfolioPlot.first.flatMap { first in
+            portfolioPlot.last.map { last in
+                ChartLabels.since(first.t, granularity: .daily, spanMs: last.t - first.t)
+            }
+        } ?? ""
         return VStack(alignment: .leading, spacing: 2) {
             Text(ChartLabels.scrubbed(point.t, granularity: .daily))
                 .font(QuietDesign.TypeRole.caption)
@@ -198,10 +226,22 @@ struct ComparisonChart: View {
             Text("\(ComparisonChart.portfolioLabel): \(fmtIndex(point.raw))")
                 .font(QuietDesign.TypeRole.metadata)
                 .foregroundStyle(Color(Tokens.textPrimary))
+            if let line = sinceLine(point.raw, since: since) {
+                Text(line.text)
+                    .font(QuietDesign.TypeRole.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(Color(line.direction.token))
+            }
             if let twin {
                 Text("\(ComparisonChart.benchmarkLabel): \(fmtIndex(twin.raw))")
                     .font(QuietDesign.TypeRole.metadata)
                     .foregroundStyle(Color(Tokens.textMuted))
+                if let line = sinceLine(twin.raw, since: since) {
+                    Text(line.text)
+                        .font(QuietDesign.TypeRole.caption)
+                        .monospacedDigit()
+                        .foregroundStyle(Color(line.direction.token))
+                }
             }
         }
         .padding(8)

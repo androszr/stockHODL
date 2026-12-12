@@ -9,10 +9,12 @@ private func line(
     baseline: String? = "187,40 USD",
     last: String? = nil,
     lastPhase: SessionMarker? = nil,
-    points: [HoldingDayPoint] = []
+    points: [HoldingDayPoint] = [],
+    decimalBaseline: String? = nil,
+    currency: String? = nil
 ) -> HoldingDayLine {
     HoldingDayLine(
-        baselineText: baseline, direction: direction,
+        baseline: decimalBaseline, baselineText: baseline, currency: currency, direction: direction,
         highPctText: last == nil ? nil : "+1,80%", instrumentId: "i1",
         lastPctText: last, lastPhase: lastPhase,
         lowPctText: last == nil ? nil : "-0,50%", points: points, state: state
@@ -91,8 +93,8 @@ struct HoldingDayChartModelTests {
     @Test("the sentence says which sessions the line includes")
     func includes() {
         let points = [
-            HoldingDayPoint(pct: "1", phase: .pre, t: 1),
-            HoldingDayPoint(pct: "1", phase: .post, t: 2),
+            HoldingDayPoint(pct: "1", phase: .pre, price: nil, t: 1),
+            HoldingDayPoint(pct: "1", phase: .post, price: nil, t: 2),
         ]
         let spoken = model(line(.ok, direction: .gain, last: "+1,24%", points: points))?.spoken
         #expect(spoken?.contains("includes pre-market and after hours") == true)
@@ -133,6 +135,32 @@ struct HoldingDayChartModelTests {
         )
         #expect(onlyPost.contains("after hours"))
         #expect(!onlyPost.contains("pre-market"))
+    }
+
+    @Test("the model carries the line's decimal baseline and currency")
+    func carriesBaseline() {
+        let m = model(line(.ok, direction: .gain, last: "+1,24%", decimalBaseline: "187.40000000", currency: "USD"))
+        #expect(m?.baseline == "187.40000000")
+        #expect(m?.currency == "USD")
+        #expect(m?.withMuted(true).baseline == "187.40000000")
+    }
+
+    @Test("currency falls back to USD when the line has none")
+    func currencyFallback() {
+        let m = model(line(.ok, direction: .gain, last: "+1,24%"))
+        #expect(m?.baseline == nil)
+        #expect(m?.currency == "USD")
+    }
+
+    @Test("the new fields leave the caption and the sentence as they were")
+    func wordsUnchanged() {
+        let plain = model(line(.ok, direction: .gain, last: "+1,24%"), live: true)
+        let rich = model(
+            line(.ok, direction: .gain, last: "+1,24%", decimalBaseline: "187.40000000", currency: "USD"),
+            live: true
+        )
+        #expect(plain?.caption == rich?.caption)
+        #expect(plain?.spoken == rich?.spoken)
     }
 
     @Test("legend without a title is unchanged; with one it leads the line")

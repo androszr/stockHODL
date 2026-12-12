@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CalendarOverride } from '@/lib/market-data/market-clock';
 import type { Candle } from '@/lib/market-data/provider';
+import { dec } from '@/lib/money';
 
 import {
   buildHoldingDayLines,
@@ -256,5 +257,77 @@ describe('buildHoldingDayLines', () => {
     expect(chartedSessionDate(input)).toBe('2026-12-02');
     const payload = build({ ...input, priorCloses: new Map([['AAPL', '100'], ['MSFT', '1']]) });
     expect(payload.lines.map((l) => l.instrumentId)).toEqual([B, A]);
+  });
+  describe('press-and-hold readout fields', () => {
+    it('gives every ok point the close of its own bar', () => {
+      const line = build({
+        candles: new Map([[A, [bar(et(2, 10), '101.5'), bar(et(2, 11), '99')]]]),
+      }).lines[0];
+      expect(line.points.map((p) => p.price)).toEqual(['101.50000000', '99.00000000']);
+    });
+
+    it('keeps each point its own close after downsampling', () => {
+      const bars: Candle[] = [];
+      for (let i = 0; i < 190; i++) bars.push(bar(et(2, 4) + i * 300_000, String(100 + i / 100)));
+      const closeAt = new Map(bars.map((b) => [b.t, b.close]));
+      const line = build({ candles: new Map([[A, bars]]) }).lines[0];
+      expect(line.points.length).toBeLessThanOrEqual(ROW_DAY_LINE_MAX_POINTS);
+      for (const point of line.points) {
+        expect(point.price).toBeDefined();
+        expect(dec(point.price!).eq(dec(closeAt.get(point.t)!))).toBe(true);
+      }
+    });
+
+    it('carries the baseline and currency on an ok line', () => {
+      const line = build({ candles: new Map([[A, [bar(et(2, 10), '101')]]]) }).lines[0];
+      expect(line.baseline).toBe('100.00000000');
+      expect(line.currency).toBe('USD');
+    });
+
+    it('carries the baseline on a no_trades line that has one', () => {
+      const line = build({
+        instruments: [AAPL, MSFT],
+        candles: new Map([
+          [A, [bar(et(2, 8), '101')]],
+          [B, [bar(et(1, 11), '200')]],
+        ]),
+        priorCloses: new Map([
+          ['AAPL', '100'],
+          ['MSFT', '199'],
+        ]),
+      }).lines[1];
+      expect(line.state).toBe('no_trades');
+      expect(line.baseline).toBe('199.00000000');
+      expect(line.currency).toBe('USD');
+    });
+
+    it('leaves unsupported, split and no_baseline lines without either', () => {
+      const unsupported = build({
+        instruments: [SAP],
+        candles: new Map([[C, [bar(et(2, 10), '100')]]]),
+      }).lines[0];
+      const split = build({
+        candles: new Map([[A, [bar(et(2, 10), '101')]]]),
+        splitDates: new Map([[A, new Set(['2026-12-02'])]]),
+      }).lines[0];
+      const noBaseline = build({
+        candles: new Map([[A, [bar(et(2, 10), '101')]]]),
+        priorCloses: new Map(),
+      }).lines[0];
+      for (const line of [unsupported, split, noBaseline]) {
+        expect('baseline' in line).toBe(false);
+        expect('currency' in line).toBe(false);
+      }
+    });
+
+    it('uses the vendor prevClose fallback as the baseline', () => {
+      const line = build({
+        candles: new Map([[A, [bar(et(2, 10), '101')]]]),
+        priorCloses: new Map(),
+        vendorPrevCloses: new Map<string, string | null>([['AAPL', '98.5']]),
+      }).lines[0];
+      expect(line.state).toBe('ok');
+      expect(line.baseline).toBe('98.50000000');
+    });
   });
 });

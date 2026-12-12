@@ -497,7 +497,7 @@ still be pre-split; non-USD rows are `unsupported`. The phone maps percents to
 geometry once per payload in `HoldingsDayLinesStore.apply` through
 `PlotPoints.holdingDay` (time on x over the fixed window so bands line up down
 the list; per-row y scale with zero always inside and a 1.0 pp floor). No delay
-label is rendered — `delaySeconds` is contract data only (2026-08-10).
+label is rendered — `delaySeconds` is contract data only (2026-08-10). For the card's press-and-hold readout (2026-12-12) each point carries an optional `price` (the bar's close) and each line an optional `baseline` (the previous close, a decimal string) and `currency`; all optional, so an older server or cached payload still decodes, and `baselineText` is never parsed.
 (2026-12-08, plans/2026-12-08-options-price-and-day-chart.md: the Options cards
 chart each unexpired contract's UNDERLYING from a sibling door, `GET
 /api/mobile/v1/series/options-day` — the same builder and contract, lines keyed
@@ -1320,6 +1320,25 @@ change must work on every iPhone size the app already supports.
   reserves its height in every state so the plot never moves when a range
   finishes loading under a thumb; the callout is an overlay and re-measures
   itself, so the extra line moves nothing either.
+
+  Press and hold reads every line chart (2026-12-12,
+  plans/2026-12-12-press-and-hold-chart-readout.md). ONE pure readout builder
+  (`Charts/ChartScrub.swift`: nearest-point lookup, callout placement, the
+  `ScrubReadout`), ONE box (`ScrubCallout`) and ONE hold gesture
+  (`.pressAndHoldScrub`, the only `LongPressGesture` in chart code). The full
+  charts keep their touch-down scrub (they sit in no link, and a touch on a
+  160-220 pt plot is unambiguous); the compact charts inside a tappable row —
+  the Dashboard "Today" line and each Holdings card's day chart — are
+  HOLD-to-scrub (0,3 s, 10 pt), because an immediate drag there would take the
+  tap that opens the card: a quick tap fails the hold and the button fires, a
+  swipe fails it and the page scrolls, and a held finger owns the touch. Never
+  an immediate `DragGesture`, `.highPriorityGesture` or `.simultaneousGesture`
+  on those. The change line now states amount AND percent ("+1 302,10 zł
+  +0,24% since 04:00"; Return mode stays "pp"; a rate keeps four digits). The
+  baseline is named in the label: range charts and the Dashboard line measure
+  from the window's first point ("since ..."), a Holdings card from the
+  previous official close ("vs prev. close"). Deliberately NOT scrubbed: the
+  trend lights, the 24 pt Dashboard tiles' day charts and the widgets.
 
   Every chart also carries the user's OWN trades as marks sitting on the line
   (2026-09-04, plans/2026-09-04-chart-trade-markers-hour-labels.md). Placement
