@@ -20,6 +20,10 @@ struct OptionsView: View {
     /// Threaded to the add sheet. Optional so this view stays constructible
     /// from fakes alone.
     var imports: ImportStore?
+    /// The underlying stocks' day lines (a second `HoldingsDayLinesStore`
+    /// instance, keyed by symbol), drawn on each unexpired card. Optional so
+    /// this view stays constructible without one.
+    var dayLines: HoldingsDayLinesStore?
     /// Owned by the shell so the persistent top bar's plus can open this
     /// sheet — the `WatchlistView` pattern. The in-list dashed "Add contract"
     /// button opens the SAME sheet by setting `form` directly, so the two
@@ -36,6 +40,7 @@ struct OptionsView: View {
             content
         }
         .task { await store.start() }
+        .task { await dayLines?.run() }
         .onChange(of: isAdding) { _, adding in
             guard adding else { return }
             form = makeFormStore(.add)
@@ -121,6 +126,7 @@ struct OptionsView: View {
                 } else {
                     controls
                     QuietSectionHeading(title: "Contracts")
+                    dayLegend
                     if store.allHidden {
                         // Contracts exist but every one is hidden: say so in
                         // words rather than show an empty grid under a live
@@ -137,7 +143,11 @@ struct OptionsView: View {
             .padding(.horizontal, QuietDesign.Space.page)
             .padding(.bottom, 24)
         }
-        .hapticRefreshable { await store.refresh() }
+        .hapticRefreshable {
+            async let options: Void = store.refresh()
+            async let lines: Void = dayLines?.load(force: true) ?? ()
+            _ = await (options, lines)
+        }
         .haptic(.removed, trigger: store.removalCount)
     }
 
@@ -207,11 +217,34 @@ struct OptionsView: View {
         }
     }
 
+    /// The one line under "Contracts" naming the day the charts draw — only
+    /// while a payload with a day exists and a visible card is unexpired.
+    @ViewBuilder
+    private var dayLegend: some View {
+        if let dayLines, let payload = dayLines.payload, let date = payload.sessionDate,
+           store.visibleItems.contains(where: { !$0.expired }) {
+            Text(HoldingDayChartModel.legend(
+                sessionDate: date,
+                live: payload.live,
+                todayNY: NYCalendar.isoDate(
+                    atEpochMs: Int(Date().timeIntervalSince1970 * 1000)
+                ),
+                phases: dayLines.phases,
+                title: "Underlying day charts"
+            ))
+            .font(QuietDesign.TypeRole.metadata)
+            .foregroundStyle(Color(Tokens.textMuted))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     private var cards: some View {
         ForEach(store.visibleItems, id: \.key) { item in
             NavigationLink(value: Route.optionContract(item.key)) {
                 OptionCardView(
                     item: item,
+                    dayChart: dayLines?.model(for: item.underlying),
                     onEdit: { lot in form = makeFormStore(.edit(lot)) },
                     onRemove: { lot in pendingRemoval = lot }
                 )

@@ -148,6 +148,9 @@ struct SignedInView: View {
     @State private var dayChart: DashboardDayChartStore?
     /// The Holdings cards' day charts: one batched request, its own store.
     @State private var holdingsDayLines: HoldingsDayLinesStore?
+    /// The Options cards' underlying charts: a second instance of the same
+    /// store, on the sibling door.
+    @State private var optionsDayLines: HoldingsDayLinesStore?
     /// The transaction journal. Hoisted beside the chart it now feeds: the
     /// Holdings chart's trade markers and the Transactions screen must read
     /// ONE list, or a row deleted on that screen would leave a marker behind
@@ -307,6 +310,7 @@ struct SignedInView: View {
             if portfolioChart == nil { portfolioChart = PortfolioChartStore.live(auth: auth) }
             if dayChart == nil { dayChart = DashboardDayChartStore.live(auth: auth) }
             if holdingsDayLines == nil { holdingsDayLines = HoldingsDayLinesStore.live(auth: auth) }
+            if optionsDayLines == nil { optionsDayLines = HoldingsDayLinesStore.optionsLive(auth: auth) }
             if journal == nil { journal = TransactionsStore.live(auth: auth) }
             if options == nil { options = OptionsStore.live(auth: auth) }
             if marketStrip == nil { marketStrip = MarketStripStore.live(auth: auth) }
@@ -457,6 +461,7 @@ struct SignedInView: View {
         marketStrip?.scenePhaseChanged(toActive: active)
         dayChart?.scenePhaseChanged(toActive: active)
         holdingsDayLines?.scenePhaseChanged(toActive: active)
+        optionsDayLines?.scenePhaseChanged(toActive: active)
     }
 
     /// The radio, forwarded to every store that fetches. Each one ignores it
@@ -470,6 +475,7 @@ struct SignedInView: View {
         marketStrip?.connectivityChanged(to: connected)
         dayChart?.connectivityChanged(to: connected)
         holdingsDayLines?.connectivityChanged(to: connected)
+        optionsDayLines?.connectivityChanged(to: connected)
     }
 
     /// One navigation stack PER TAB, which is what makes a tab remember where
@@ -567,7 +573,12 @@ struct SignedInView: View {
 
         case .options:
             if let options {
-                OptionsView(store: options, imports: imports, isAdding: $isAddingOption) { mode in
+                OptionsView(
+                    store: options,
+                    imports: imports,
+                    dayLines: optionsDayLines,
+                    isAdding: $isAddingOption
+                ) { mode in
                     OptionFormStore.live(mode: mode, auth: auth)
                 }
             } else {
@@ -754,6 +765,7 @@ struct SignedInView: View {
                     portfolioChart?.purge()
                     dayChart?.purge()
                     holdingsDayLines?.purge()
+                    optionsDayLines?.purge()
                     journal?.purge()
                     dividends?.purge()
                     analytics?.purge()

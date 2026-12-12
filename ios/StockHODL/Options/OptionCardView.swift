@@ -24,10 +24,29 @@ struct OptionCardView: View {
     /// are) is dropped. Everything else is shared by construction: the two
     /// surfaces cannot drift.
     var variant: Variant = .card
+    /// The contract's UNDERLYING stock's trading day, built by the Options
+    /// tab's day-lines store. Only the list card draws it; the contract
+    /// screen never passes one.
+    var dayChart: HoldingDayChartModel? = nil
     let onEdit: (OptionLotItem) -> Void
     let onRemove: (OptionLotItem) -> Void
 
     enum Variant { case card, detail }
+
+    /// Whether this card carries the underlying's day chart: the list card,
+    /// an unexpired contract and a model to draw.
+    nonisolated static func showsDayChart(
+        item: OptionCardItem,
+        variant: Variant,
+        model: HoldingDayChartModel?
+    ) -> Bool {
+        variant == .card && !item.expired && model != nil
+    }
+
+    /// The one line naming whose day the chart draws.
+    nonisolated static func underlyingDayLabel(for item: OptionCardItem) -> String {
+        "\(item.underlying) · underlying"
+    }
 
     private var headline: String { OptionCardView.headline(for: item) }
 
@@ -45,6 +64,9 @@ struct OptionCardView: View {
           VStack(alignment: .leading, spacing: QuietDesign.Space.small) {
             header
             priceRow
+            if let dayChart, OptionCardView.showsDayChart(item: item, variant: variant, model: dayChart) {
+                underlyingChart(dayChart)
+            }
             figures
             if !item.hasQuote {
                 Text("No quote yet — live figures show as dashes.")
@@ -55,6 +77,20 @@ struct OptionCardView: View {
             greeks
           }
         }
+    }
+
+    // MARK: - Underlying day chart
+
+    private func underlyingChart(_ model: HoldingDayChartModel) -> some View {
+        VStack(alignment: .leading, spacing: QuietDesign.Space.xSmall) {
+            Text(OptionCardView.underlyingDayLabel(for: item))
+                .font(QuietDesign.TypeRole.metadata)
+                .foregroundStyle(Color(Tokens.textMuted))
+            HoldingDayChart(model: model).equatable()
+        }
+        .padding(.top, 8)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(OptionCardView.underlyingDayLabel(for: item)), \(model.spoken)")
     }
 
     // MARK: - Header

@@ -45,6 +45,7 @@ private func makeStore(
     cache: FakePayloadCache<HoldingsDayLines> = FakePayloadCache<HoldingsDayLines>(),
     token: String? = "t",
     clock: Clock = Clock(),
+    path: String = HoldingsDayLinesClient.holdingsPath,
     isConnected: @escaping @MainActor () -> Bool = { true }
 ) -> HoldingsDayLinesStore {
     HoldingsDayLinesStore(
@@ -52,7 +53,8 @@ private func makeStore(
             api: APIClient(
                 config: AppConfig(baseURL: URL(string: "https://example.test")!),
                 transport: server.transport()
-            )
+            ),
+            path: path
         ),
         cache: cache,
         tokenProvider: { token },
@@ -278,5 +280,61 @@ struct HoldingsDayLinesStoreTests {
         store.scenePhaseChanged(toActive: true)
         await until { server.requestCount == 2 }
         #expect(server.requestCount == 2)
+    }
+
+    @Test("the options client asks the sibling door, with no query")
+    func optionsPath() async {
+        let server = FakeDayLinesServer()
+        server.payload = LiveFixture.dayLines(keys: ["AAPL", "MSFT", "KO"])
+        let store = makeStore(server, path: HoldingsDayLinesClient.optionsPath)
+        await store.load()
+        #expect(server.requestCount == 1)
+        #expect(server.urls[0].path == "/api/mobile/v1/series/options-day")
+        #expect(URLComponents(url: server.urls[0], resolvingAgainstBaseURL: false)?.queryItems == nil)
+    }
+
+    @Test("the default client still asks the Holdings door")
+    func defaultPath() async {
+        let server = FakeDayLinesServer()
+        let store = makeStore(server)
+        await store.load()
+        #expect(server.urls[0].path == "/api/mobile/v1/series/holdings-day")
+    }
+
+    @Test("the options cache key is its own")
+    func cacheKeys() {
+        #expect(HoldingsDayLinesStore.optionsCacheKey != HoldingsDayLinesStore.cacheKey)
+    }
+
+    @Test("a symbol-keyed payload is found by symbol and not by a uuid")
+    func symbolKeyed() async {
+        let server = FakeDayLinesServer()
+        server.payload = LiveFixture.dayLines(keys: ["AAPL", "MSFT", "KO"])
+        let store = makeStore(server, path: HoldingsDayLinesClient.optionsPath)
+        await store.load()
+        #expect(store.model(for: "AAPL") != nil)
+        #expect(store.model(for: "11111111-1111-4111-8111-111111111111") == nil)
+    }
+
+    @Test("symbol-keyed: a dayless answer over a drawn payload is kept, an empty one replaces it")
+    func symbolKeyedGuard() async {
+        let server = FakeDayLinesServer()
+        server.payload = LiveFixture.dayLines(keys: ["AAPL", "MSFT", "KO"])
+        let store = makeStore(server, path: HoldingsDayLinesClient.optionsPath)
+        await store.load()
+        let drawn = server.payload
+        server.payload = HoldingsDayLines(
+            delaySeconds: 900, lines: drawn.lines, live: false, sessionDate: nil, window: nil
+        )
+        await store.load(force: true)
+        #expect(store.payload?.sessionDate == "2026-12-02")
+        #expect(store.model(for: "AAPL") != nil)
+
+        server.payload = HoldingsDayLines(
+            delaySeconds: 900, lines: [], live: false, sessionDate: nil, window: nil
+        )
+        await store.load(force: true)
+        #expect(store.payload?.sessionDate == nil)
+        #expect(store.model(for: "AAPL") == nil)
     }
 }

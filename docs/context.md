@@ -498,6 +498,12 @@ geometry once per payload in `HoldingsDayLinesStore.apply` through
 `PlotPoints.holdingDay` (time on x over the fixed window so bands line up down
 the list; per-row y scale with zero always inside and a 1.0 pp floor). No delay
 label is rendered — `delaySeconds` is contract data only (2026-08-10). For the card's press-and-hold readout (2026-12-12) each point carries an optional `price` (the bar's close) and each line an optional `baseline` (the previous close, a decimal string) and `currency`; all optional, so an older server or cached payload still decodes, and `baselineText` is never parsed.
+(2026-12-08, plans/2026-12-08-options-price-and-day-chart.md: the Options cards
+chart each unexpired contract's UNDERLYING from a sibling door, `GET
+/api/mobile/v1/series/options-day` — the same builder and contract, lines keyed
+by symbol, baseline the stored close then the adjusted daily bar before the
+charted date, option data kept out of the Holdings door — drawn by a second
+`HoldingsDayLinesStore` instance with its own cache key.)
 
 ### Offline layer
 

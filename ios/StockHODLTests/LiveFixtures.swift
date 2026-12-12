@@ -514,4 +514,24 @@ extension LiveFixture {
             window: dayWindow
         )
     }
+
+    /// `dayLines` with every line re-keyed by `keys` in order — the Options
+    /// door keys its lines by the underlying's SYMBOL, not an instrument id.
+    static func dayLines(
+        keys: [String], live: Bool = false, sessionDate: String? = "2026-12-02"
+    ) -> HoldingsDayLines {
+        let base = dayLines(live: live, sessionDate: sessionDate)
+        let rekeyed = zip(base.lines, keys).map { line, key in
+            HoldingDayLine(
+                baselineText: line.baselineText, direction: line.direction,
+                highPctText: line.highPctText, instrumentId: key, lastPctText: line.lastPctText,
+                lastPhase: line.lastPhase, lowPctText: line.lowPctText, points: line.points,
+                state: line.state
+            )
+        }
+        return HoldingsDayLines(
+            delaySeconds: base.delaySeconds, lines: rekeyed, live: base.live,
+            sessionDate: base.sessionDate, window: base.window
+        )
+    }
 }
