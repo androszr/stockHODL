@@ -1,4 +1,4 @@
 interface:
   display_name: "App Audit"
-  short_description: "Standalone audit of everything stock-follow's simulator test suite cannot see — entitlement drift between Debug and Rele"
+  short_description: "Standalone audit of everything stockHODL's simulator test suite cannot see — entitlement drift between Debug and Release"
   default_prompt: "Use $app-audit for this task."

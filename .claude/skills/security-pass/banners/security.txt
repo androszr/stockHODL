@@ -1,14 +1,14 @@
-SECURITY -- Dom DiPierro  |  Phase 2  |  claude-fable-5  |  STOCK-FOLLOW
+SECURITY -- Watch         |  Phase 2  |  default model  |  STOCKHODL
 
   .---------------------------------------------------.
-  |  FBI FIELD CASE FILE                [_][=][X]     |
+  |  DARK ARMY CASE FILE                [_][=][X]     |
   |...................................................|
   |                                                   |
-  |  CASE: #2026-0808-SF   [ACTIVE]                   |
-  |  AGENT: DiPierro, D.  SSA                         |
+  |  CASE: #stockHODL   [ACTIVE]                    |
+  |  AGENT: Watch         R/O                         |
   |                                                   |
   |  SURFACE:                                         |
-  |  [x] auth allowlist   -- two gates intact         |
+  |  [x] auth gates       -- intact                   |
   |  [x] cookie flags     -- confirmed                |
   |  [ ] client bundle    -- scanning                 |
   |  [ ] headers / CSP    -- scanning                 |
@@ -16,9 +16,8 @@ SECURITY -- Dom DiPierro  |  Phase 2  |  claude-fable-5  |  STOCK-FOLLOW
   |  > run audit.sh --deps --secrets --headers        |
   |  ############################..  working          |
   |                                                   |
-  |                                                   |
   '---------------------------------------------------'
                         |||
                _________|_|_________
-  Agent Dom DiPierro - Security Review (stock-follow)
-    claude-fable-5
+  Agent Watch - Security Review (stockHODL)       
+    default model

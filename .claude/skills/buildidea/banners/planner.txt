@@ -1,7 +1,7 @@
-PLANNER -- Overwatch  |  Phase 3  |  default model  |  STOCK-FOLLOW
+PLANNER -- Overwatch  |  Phase 3  |  default model  |  STOCKHODL
 
   .---------------------------------------------------.
-  |  [dark army // stock-follow]       [_][=][X]      |
+  |  [dark army // stockHODL]       [_][=][X]      |
   |....................................................|
   |                                                    |
   |  > NOTHING MOVES WITHOUT A PLAN_                   |
@@ -18,5 +18,5 @@ PLANNER -- Overwatch  |  Phase 3  |  default model  |  STOCK-FOLLOW
   '----------------------------------------------------'
                         |||
                _________|_|_________
-  Agent Overwatch - Planning (stock-follow)
+  Agent Overwatch - Planning (stockHODL)
     default model

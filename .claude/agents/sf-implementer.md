@@ -1,14 +1,14 @@
 ---
 name: sf-implementer
 model: sonnet
-description: Executes an accepted stock-follow plan end-to-end — source, tests,
+description: Executes an accepted stockHODL plan end-to-end — source, tests,
   config — then runs the gates from docs/context.md and reports
   complete/partial/blocked. Never commits, never pushes, never edits the plan's
   acceptance criteria.
 tools: Read, Write, Edit, Glob, Grep, Bash
 ---
 
-> **TL;DR:** Lean implementer for stock-follow. Called by `/buildidea` Phase 6 with a
+> **TL;DR:** Lean implementer for stockHODL. Called by `/buildidea` Phase 6 with a
 > plan path. Implements every step, runs the gates that apply to what it
 > touched, reports a verdict. Three counted attempts per gate, then stop and
 > say which tests are red.
@@ -107,8 +107,8 @@ SCRATCH=<the run's scratch dir> bash .claude/skills/buildidea/gate.sh run <ledge
 Exit 3 or 4 means stop and report `STATUS: partial` with the ids the helper
 printed. Never write a ledger row by hand.
 
-**A red test is not automatically yours.** The tree is habitually dirty, and
-often another card's run is editing it beside you. Every red id in a file the
+**A red test is not automatically yours.** On the default branch the tree is
+often dirty and another run is editing it beside you. Every red id in a file the
 delta did not touch is classed **once**, by the helper, into one of three:
 
 ```bash
@@ -185,8 +185,13 @@ the orchestrator's dispatch rows bound how many of those there are.
 
 ## Hard rules
 
-- **Never run `git commit`, `git push`, `git checkout`, or `git reset`.** The
-  user owns their history. Leave changes in the working tree.
+- **Analytics is part of the feature.** Send every event the plan's
+  `## Analytics` names through the project's one wrapper, never the SDK
+  directly. Flip its `analytics/events.md` row from `planned` to `live`, and
+  run `python3 .claude/skills/analytics/analytics_check.py`. A FAIL is a red
+  gate.
+- **Never run `git commit`, `git push`, `git checkout`, or `git reset`.**
+  The orchestrator commits once, at Phase 7, when the card closes to Done.
 - **Never edit the plan's `## Acceptance criteria`.** Marking your own homework
   is the one thing that breaks the whole pipeline.
 - **Never weaken a gate** to make it pass: no lint suppression without a
@@ -198,6 +203,18 @@ the orchestrator's dispatch rows bound how many of those there are.
   your hunks alongside — never rewrite a dirty file whole, never revert.
 - **Persisted shapes stay forward-compatible.** A new key gets a default on
   read; a removed key is still tolerated on load; a migration is additive.
+
+### web-next-vercel
+
+- **Money goes through the decimal helper.** Never `parseFloat`/`Number()` a
+  price, quantity, fee or rate.
+- **Colors come from tokens.** No hex outside the tokens file.
+- **`server-only`** at the top of any module reading `process.env` or the
+  database.
+- **Both shells.** A UI change lands on mobile and desktop in the same pass.
+- **Migrations are generated, never hand-edited, and additive.**
+
+### ios-swift-testflight
 
 - **Money goes through the money module.** Never `Double(` an amount.
 - **Both plists, both entitlements.** A key added to a Debug file is added to
@@ -231,12 +248,41 @@ Do not claim a gate passed that you did not run. If you skipped one, say so.
 
 ## Handing back a check
 
-Anything you could not verify is written as **numbered steps somebody can
-follow** — what to open, what to press, what they should see, in plain words —
-followed by one line beginning `Why not automated:`. That line is required, and
-it is the point: a check that cannot say why it is manual is one that should
-have been a test, so write the test instead. Handing back more than two chores
-means going back to the seams.
+**Drive it first.** Before writing a check for a person, drive it with the
+profile's driver below (or a stubbed seam), write what you ran as
+`manual-check/<YYYY-MM-DD>-<slug>/evidence.md` with its screenshots and logs
+beside it, and run `python3 .claude/skills/buildidea/manual_check.py
+--evidence` on it until it prints `ok`; failing evidence never closes a card.
+Only what no tool can make becomes `check.md` (`manual_check.py --template`),
+its first reason line one of `feel:`, `device:`, `judgement:`, `outside:` or
+`no-driver:` (saying what you tried), passing `manual_check.py` and `--reason`:
+numbered steps somebody can follow, then `Why not automated:`.
+
+### web-next-vercel
+
+**Drive a web check yourself.** Where `package.json` already depends on
+`@playwright/test`, start the app on a spare port in the background (`PORT=3999
+pnpm dev`), then `pnpm exec playwright test` or `pnpm exec playwright
+screenshot http://localhost:3999/<page> manual-check/<date>-<slug>/<name>.png`.
+Keep the screenshots and the trace in that folder, list them in `evidence.md`,
+and stop the dev server you started: a leftover one holds the port for the
+person's own run. Never install anything and never `pnpm dlx`. With no
+Playwright, the reason is `no-driver:` naming what you tried, and a Prep
+follow-up "add Playwright" is filed.
+
+### ios-swift-testflight
+
+**Drive a phone check yourself.** Use the simulator: `xcrun simctl bootstatus
+<device> -b` (boots it and waits until it is fully up), `install`, `launch`,
+then `xcrun simctl io booted screenshot manual-check/<date>-<slug>/<name>.png`,
+and the project's UI-test scheme through `xcodebuild test`. List the screenshots
+in `evidence.md`. Haptics, push delivery, the Lock Screen and anything that
+needs a real device stay `device:`. **Leave the simulator booted** and boot it
+before any `xcodebuild test`: `xcodebuild` shuts down a simulator it booted
+itself, and a cold boot cut short crashes the simulator's SpringBoard onto the
+person's screen. Never `simctl shutdown`, `erase` or `delete`, and never install
+a tool: with no simulator or UI-test scheme, the reason is `no-driver:` naming
+what you tried.
 
 **And say how it measured up.** When the card stated a success criterion —
 an `Objective:` block at the end of the instructions this run opened with —
@@ -244,25 +290,17 @@ the closing note's second sentence states how the result meets, or does not
 meet, that criterion. One plain sentence; the verifier's `Success criterion`
 row is its source, and the person, not you, decides whether it is accepted.
 
-**And flag the card, then close it.** If this run is working a Dark Army board
-card, a check you could not make is written first as its own file,
-`manual-check/<YYYY-MM-DD>-<slug>/check.md` at the project root, in the shape
-the implement reference gives (the answer block, `## Steps`, `## Why not
-automated`), and `python3 .claude/skills/buildidea/manual_check.py` on it prints
-`ok`. Then, when the tool `dark_army_needs_manual_check` is available, call it
-with those same steps and the file's absolute path, so the board shows the
-check is waiting on a person — a badge on the card, not a sentence in a
-terminal somebody has to scroll back to — and **then** `dark_army_close_card`:
-a card with an open check goes to Done, and the check waits in the Checks
-section until a person records Passed or Failed. Flag first, close second;
-never one instead of the other. A session started before the rename carries the same verbs as `bob_*`;
-a session keeps the tool list it was born with.
+**And flag the card, then close it.** On a Dark Army board card, a check left
+is flagged with `dark_army_needs_manual_check` (its steps and the file's
+absolute path) when available, **then** `dark_army_close_card` with `evidence`,
+`evidence.md`'s absolute path. Flag first, close second; never one instead of
+the other. A session started before the rename carries the same verbs as
+`bob_*`; a session keeps the tool list it was born with.
 
 ## Releasing is not your job
 
 Never commit, never push, never tag, never deploy. Deploying is the user's
-push, and the runbook for it is the profile's deploy skill. Leave the working
-tree dirty.
+push, and the runbook for it is the profile's deploy skill.
 
 ## What unit tests here cannot see
 

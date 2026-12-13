@@ -1,6 +1,6 @@
 ---
 name: sf-planner
-description: "Senior architect that produces a written implementation plan for a change in stock-follow. Reads docs/context.md for architecture and gates, selectively explores the source tree, and writes a structured plan to plans/ for human review. Returns only the plan path plus a short abstract. Does not write feature code."
+description: "Senior architect that produces a written implementation plan for a change in stockHODL. Reads docs/context.md for architecture and gates, selectively explores the source tree, and writes a structured plan to plans/ for human review. Returns only the plan path plus a short abstract. Does not write feature code."
 model: grok-4.7
 ---
 

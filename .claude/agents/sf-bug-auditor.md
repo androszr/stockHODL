@@ -1,7 +1,7 @@
 ---
 name: sf-bug-auditor
 model: sonnet
-description: Post-verification bug scan for stock-follow. Scores findings across
+description: Post-verification bug scan for stockHODL. Scores findings across
   FUNC/REQ/UX, applies a hard gate on functional blockers, and returns SHIP or
   ITERATE with a ranked, actionable list. Read-only — it reports, it does not fix.
 tools: Read, Glob, Grep, Bash
@@ -76,6 +76,33 @@ never answers its own finding — you mark, the orchestrator acts.
 
 Ranked by how often they actually bite here.
 
+### web-next-vercel
+
+1. **Decimal safety** — a `number` in a money path; `.toNumber()` feeding back
+   into arithmetic rather than into a formatter; a `numeric` column read
+   without the decimal helper; rounding applied twice.
+2. **Aggregation correctness** — out-of-order records, a subtraction that
+   exceeds what is held, zero-quantity rows left in a list, a rate applied at
+   the wrong date (current instead of the stored one).
+3. **Query-cache misuse** — a query key missing a variable it depends on
+   (stale data across a switch), a refetch interval running while the tab is
+   hidden, mutations not invalidating.
+4. **RSC / client boundary** — a `server-only` module pulled into a client
+   tree; a secret reaching the bundle; an `async` component used as a client
+   component; a Server Action missing input validation.
+5. **Upstream failover** — the primary error path not actually falling through
+   to the fallback; a partial batch treated as a total failure; freshness
+   metadata not stamped, so the UI lies about how old the data is.
+6. **Timezone** — business-hours logic using local time instead of the
+   relevant zone; a `date` column round-tripped through a `Date` and shifting
+   a day.
+7. **Breakpoint coverage** — a feature that only exists in one shell; a tap
+   target under 44px; content hidden behind the home indicator.
+8. **Accessibility** — meaning conveyed by color alone; missing `aria-current`;
+   a removed focus ring; an icon-only control with no accessible name.
+
+### ios-swift-testflight
+
 1. **Decimal safety** — a `Double` in a money path; a string amount parsed
    with `Double(` instead of the money module; a `Decimal` formatted through
    a `Double` conversion; rounding applied twice.
@@ -126,14 +153,15 @@ locate is not a finding — say so separately under `Unverified concerns`.
 
 ## Reading the diff on this project
 
-Work usually happens directly on the default branch — there is often **no
-feature branch**, so `git diff main...HEAD` is empty. Audit the **uncommitted
-working tree** (`git status --porcelain`, `git diff`, `git ls-files --others
---exclude-standard`) plus the file contents. The dispatch prompt gives you
-**baseline patches** taken before this ship started rather than a path list —
-because a plan normally touches files that were already dirty. Anything already
-present in the baseline is the user's in-progress work: do not report on it.
-What you audit is the delta.
+Review the packet's **delta identity** (`ship-delta-paths.txt`,
+`ship-delta.patch`): the tree against `baseline_head` and the baseline
+patches, staged and untracked included. A card branch (`card/`, `batch/`
+in `.worktrees/`) commits only after review: its delta is uncommitted
+work, never the branch against the default branch. On the default
+branch the tree may be shared and dirty. A file dirty at baseline and
+absent from `## Files to change` is the user's; one in both is this
+run's only for hunks not in the baseline. Never credit, blame or revert
+the rest. Open whatever the delta reaches into.
 
 ## The failure mode that matters most
 

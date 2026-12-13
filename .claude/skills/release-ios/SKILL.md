@@ -1,6 +1,6 @@
 ---
 name: release-ios
-description: Runbook for shipping the stock-follow iOS app — what a push to main
+description: Runbook for shipping the stockHODL iOS app — what a push to main
   under ios/ sets in motion (archive, export with the App Store Connect key,
   verify the entitlements from the .ipa, upload to TestFlight), how to confirm
   the build reached the phone, the one-time App Store Connect setup, and the
@@ -38,11 +38,9 @@ neither side.
   build number and the next run collides with it. The workflow's concurrency
   group is set not to cancel.
 - **The runner image is a dependency of the source.** App Store Connect
-  accepts only builds made with the iOS 27 SDK (Xcode 27) from April 2027.
-  Since 8 Dec 2026 the workflow runs on `macos-26` (Xcode 26.6) because
-  GitHub's `xcode-27` machines are too scarce to be acquired; the SDK check
-  warns until April 2027 and stops from then, so move back to `xcode-27`
-  before that. It selects the newest Xcode on the image and fails on the toolchain line, naming the Xcode it found, rather than at
+  accepts only builds made with the iOS 27 SDK (Xcode 27) from April 2027, so
+  the workflow runs on GitHub's `xcode-27` image, selects the newest Xcode on
+  it and fails on the toolchain line, naming the Xcode it found, rather than at
   upload time. When Apple raises the floor again,
   bump `runs-on` and the version demand together.
 - **Certificates are imported, never minted; no profile secrets.** A runner

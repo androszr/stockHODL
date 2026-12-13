@@ -27,6 +27,9 @@
 - **Intended benefit:** <what good it should do for them, one to three sentences on one line>
 - **Success criterion:** <one observable sentence a person could check to know it worked>
 <!-- Objective: the card's Objective: block verbatim when one was given; otherwise your own reading of the idea, in the person's words. Dark Army copies these three lines onto the card's empty objective boxes when the plan is attached, so a placeholder or NONE must not be left here. -->
+- **Door:** <two-way | one-way — one-way only where undoing it is expensive: a stored shape, a public contract, deleted user data>
+- **Cleanup:** <none | needed — what to delete once this lands>
+<!-- Door / Cleanup: the planner's proposal. Review & merge restates both from the real change; a one-way plan stays one-way, and a one-way change waits for the person's own Merge. -->
 
 <!-- ================================================================
      PLAIN-LANGUAGE ZONE — this is what the user reads on the card.
@@ -98,6 +101,21 @@ design, including anything already tried and reverted.>
    rendered by the existing summary row" is right. Tag each step with the
    plain-language step it realizes, e.g. "(plain step 2)", so the two zones stay
    in lockstep.>
+
+## Analytics
+
+<Required: what this teaches us once people use it
+(`.claude/skills/analytics/SKILL.md`). Four lines:>
+
+- **Question:** <what we want to learn about this feature, in one line>
+- **Events:** <each new or changed event: its `object_verb` name, when it fires,
+  and its properties (enums, counts, durations; never personal or financial
+  data). Also add it to `analytics/events.md` as `planned`.>
+- **Signal:** <the number that says it works, or that nobody uses it>
+- **Evidence:** <what `analytics_pull.py` shows today, or "no data yet">
+
+<Or exactly `None — <reason>`, only for work no person can observe: a
+refactor, docs, tests or CI.>
 
 ## Risks & footguns
 

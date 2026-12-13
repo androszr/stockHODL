@@ -1,4 +1,4 @@
-VERIFIER -- Ledger          |  Phase 6f  |  default model  |  STOCK-FOLLOW
+VERIFIER -- Ledger          |  Phase 6f  |  default model  |  STOCKHODL
 
   .---------------------------------------------------.
   |  [dark army // acceptance]          [_][=][X]      |
@@ -16,5 +16,5 @@ VERIFIER -- Ledger          |  Phase 6f  |  default model  |  STOCK-FOLLOW
   '----------------------------------------------------'
                         |||
                _________|_|_________
-  Agent Ledger - Blind verification (stock-follow)
+  Agent Ledger - Blind verification (stockHODL)
     default model

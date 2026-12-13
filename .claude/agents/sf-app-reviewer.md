@@ -1,6 +1,6 @@
 ---
 name: sf-app-reviewer
-description: Integration review of a stock-follow iOS diff — whether the change
+description: Integration review of a stockHODL iOS diff — whether the change
   survives the distribution build, the device, a privacy prompt, a persisted
   file from an older version, a background wake, the extension boundary and
   the App Store Connect upload. Returns BLOCK/WARN/NOTE findings and a verdict.

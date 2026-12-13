@@ -1,4 +1,4 @@
-IMPLEMENTER -- Cipher           |  Phase 6  |  default model  |  STOCK-FOLLOW
+IMPLEMENTER -- Cipher           |  Phase 6  |  default model  |  STOCKHODL
 
   .---------------------------------------------------.
   |  [dark army // build]               [_][=][X]      |
@@ -17,5 +17,5 @@ IMPLEMENTER -- Cipher           |  Phase 6  |  default model  |  STOCK-FOLLOW
   '----------------------------------------------------'
                         |||
                _________|_|_________
-  Agent Cipher - Implementing (stock-follow)
+  Agent Cipher - Implementing (stockHODL)
     default model

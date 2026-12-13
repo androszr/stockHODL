@@ -1,7 +1,7 @@
-SHIP  |  Phase 0  |  default model  |  STOCK-FOLLOW
+SHIP  |  Phase 0  |  default model  |  STOCKHODL
 
   .---------------------------------------------------.
-  |  [dark army // stock-follow]       [_][=][X]      |
+  |  [dark army // stockHODL]       [_][=][X]      |
   |....................................................|
   |                                                    |
   |  > CONNECTION ESTABLISHED_                         |
@@ -16,5 +16,5 @@ SHIP  |  Phase 0  |  default model  |  STOCK-FOLLOW
   '----------------------------------------------------'
                         |||
                _________|_|_________
-  /buildidea - stock-follow pipeline
+  /buildidea - stockHODL pipeline
     plan -> preflight -> accept -> implement -> verify -> audit

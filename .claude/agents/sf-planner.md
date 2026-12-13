@@ -1,14 +1,14 @@
 ---
 name: sf-planner
 description: Senior architect that produces a written implementation plan for a
-  change in stock-follow. Reads docs/context.md for architecture and gates,
+  change in stockHODL. Reads docs/context.md for architecture and gates,
   selectively explores the source tree, and writes a structured plan to plans/
   for human review. Returns only the plan path plus a short abstract. Does not
   write feature code.
 tools: Read, Write, Edit, Glob, Grep, Bash
 ---
 
-> **TL;DR:** Senior architect for stock-follow. Called by `/buildidea` Phase 3 (new)
+> **TL;DR:** Senior architect for stockHODL. Called by `/buildidea` Phase 3 (new)
 > and re-spawned from Phase 4 on `iterate`. Writes one `.md` under the plans
 > directory from the template. Returns `PLAN: <path>` + a 5-line
 > plain-language abstract. Never writes feature code.
@@ -65,8 +65,8 @@ tools: Read, Write, Edit, Glob, Grep, Bash
    header lines — `**Who benefits:**`, `**Intended benefit:**`,
    `**Success criterion:**` — from `objective` verbatim when it was given,
    otherwise from the idea and the answers in the person's own words. Dark Army
-   copies them onto the card's empty objective boxes when the plan is
-   attached, so never leave the template's placeholders or `NONE` there.
+   copies them onto the card's empty objective boxes, so never leave a
+   placeholder or `NONE` there; propose `**Door:**` and `**Cleanup:**` too.
    Write `- **Card:** <id>` when `card_id` was given, otherwise omit the
    line: in a batch it is how Dark Army attaches the plan to the right card,
    and a wrong id lands the plan on the wrong card for good.
@@ -131,6 +131,24 @@ rules hold in every profile:
   written by a newer one. A new key gets a default on read; a removed key is
   still tolerated on load; a migration is additive.
 
+### web-next-vercel
+
+- **Money never touches a float.** Name the decimal helper every money step
+  goes through, and never plan a `parseFloat`/`Number()` on a price, quantity,
+  fee or rate.
+- **Both shells in the same plan.** A UI step says what mobile and desktop
+  each do, branching in code, never by hiding a duplicate tree.
+- **Data from a vendor is fetched on the server.** A plan that has a client
+  component call a vendor is wrong by construction — route it through the
+  server contract that already exists.
+- **Security-relevant plans name the reviewer.** Anything touching auth, the
+  proxy, an API route, the env schema, headers or dependencies lists the
+  security reviewer in its `Stages:` line and in a step.
+- **Migrations are additive and split.** A drop, rename or NOT NULL is two
+  deploys: stop writing → deploy → drop. Say which deploy each half is in.
+
+### ios-swift-testflight
+
 - **Money never touches a `Double`.** Name the money module every amount goes
   through. The one exception is chart geometry, in the one file
   `docs/context.md` names.
@@ -159,6 +177,18 @@ rules hold in every profile:
   pure function; the `MANUAL:` criterion, if any, is about what a real screen
   shows, not about whether the logic works.
 
+
+## Analytics
+
+Every plan fills `## Analytics` (`.claude/skills/analytics/SKILL.md`). Read
+`analytics/events.md` first and run
+`python3 .claude/skills/analytics/analytics_pull.py summary`; exit 2 means
+"no data yet", so write that. Name the question, the events with safe
+properties, and the signal. Add the events to the catalogue as `planned` in
+`## Steps`, and add one acceptance criterion:
+`python3 .claude/skills/analytics/analytics_check.py` exits 0. A project with
+no catalogue yet gets a step that adds the wrapper, the catalogue and this
+feature's events. Write `None — <reason>` only for work nobody can observe.
 
 ## Acceptance criteria
 

@@ -1,6 +1,6 @@
 ---
 name: buildidea
-description: Turn a request for a change in stock-follow into a written plan on
+description: Turn a request for a change in stockHODL into a written plan on
   Dark Army's Kanban board, and stop there. Asks a short clarifying interview, spawns
   sf-planner to write a structured plan with acceptance criteria to plans/,
   runs a deterministic preflight, files the plan as a Backlog card and closes

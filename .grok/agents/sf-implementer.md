@@ -1,6 +1,6 @@
 ---
 name: sf-implementer
-description: "Executes an accepted stock-follow plan end-to-end — source, tests, config — then runs the gates from docs/context.md and reports complete/partial/blocked. Never commits, never pushes, never edits the plan's acceptance criteria."
+description: "Executes an accepted stockHODL plan end-to-end — source, tests, config — then runs the gates from docs/context.md and reports complete/partial/blocked. Never commits, never pushes, never edits the plan's acceptance criteria."
 model: grok-4.7
 ---
 

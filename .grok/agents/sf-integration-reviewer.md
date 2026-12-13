@@ -1,6 +1,6 @@
 ---
 name: sf-integration-reviewer
-description: "Asks whether a stock-follow change still works once it is built, installed or deployed for real, not only in the test suite — packaging, configuration, persisted data from an older version, CI and the release path. Returns BLOCK/WARN/NOTE findings and a verdict. Audit-only; never edits code."
+description: "Asks whether a stockHODL change still works once it is built, installed or deployed for real, not only in the test suite — packaging, configuration, persisted data from an older version, CI and the release path. Returns BLOCK/WARN/NOTE findings and a verdict. Audit-only; never edits code."
 model: grok-4.5
 ---
 

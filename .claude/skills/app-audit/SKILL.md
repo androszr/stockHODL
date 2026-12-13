@@ -1,6 +1,6 @@
 ---
 name: app-audit
-description: Standalone audit of everything stock-follow's simulator test suite
+description: Standalone audit of everything stockHODL's simulator test suite
   cannot see — entitlement drift between Debug and Release, undeclared privacy
   strings, ATS exceptions in a shipping plist, money as Double, unregistered
   background tasks, keychain-group drift — then spawns sf-app-reviewer for

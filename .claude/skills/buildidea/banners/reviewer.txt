@@ -1,4 +1,4 @@
-REVIEWER -- Watch         |  Phase 6.8  |  default model  |  STOCK-FOLLOW
+REVIEWER -- Watch         |  Phase 6.8  |  default model  |  STOCKHODL
 
   .---------------------------------------------------.
   |  [dark army // review]              [_][=][X]      |
@@ -17,5 +17,5 @@ REVIEWER -- Watch         |  Phase 6.8  |  default model  |  STOCK-FOLLOW
   '----------------------------------------------------'
                         |||
                _________|_|_________
-  Agent Watch - Domain pass (stock-follow)
+  Agent Watch - Domain pass (stockHODL)
     default model

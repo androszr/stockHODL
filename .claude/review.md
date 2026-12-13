@@ -1,12 +1,12 @@
 <!-- BEGIN DARK ARMY PACK — managed, edits here are overwritten -->
-# Review profile — stock-follow
+# Review profile — stockHODL
 
 Read by the `/review` skill. Names this project's reviewer and what "risky"
 means here, so a review is about *this* codebase rather than generic.
 
 ```yaml
-reviewer_agent: sf-app-reviewer
-gitnexus_repo: finance-app
+reviewer_agent: sf-security-reviewer
+gitnexus_repo: stockHODL
 ```
 
 **`gitnexus_repo` is the name GitNexus indexed this project under** — the git
@@ -18,6 +18,31 @@ against the wrong name finds nothing and looks exactly like a clean review.
 
 These are the project's own conventions (`docs/context.md`). A change that
 weakens one is a finding even when the tests pass.
+
+### web-next-vercel
+
+- **Money is never a float.** Database `numeric` → string → decimal through
+  the money module. A `parseFloat` or `Number()` on a price, quantity, fee or
+  rate is a bug, full stop. **Lead with this one**: the damage is silent and
+  cumulative. Plain-language framing: "the numbers would be slightly wrong in
+  a way nobody notices until they do not add up."
+- **Third-party data is server-mediated.** A client component calling a vendor
+  directly is both a key-exposure and a rate-limit problem in one.
+- **The auth gates stay intact.** Any change that widens who can get in is the
+  most serious thing a review here can find.
+- **`server-only` on anything reading `process.env` or the database.** Its
+  absence is how a secret reaches the client bundle.
+- **Migrations are additive.** They run *before* the new code deploys, so a
+  destructive change has to be split across two deploys. A single-deploy
+  destructive migration is a production outage with data loss.
+- **Secrets and injection.** Keys in the client bundle, unparameterised SQL,
+  unvalidated input reaching a vendor call.
+- **Cookie flags, CSP and headers.** Regressions here are invisible until they
+  are exploited.
+- **Both shells, one pass.** A UI change handling only mobile or only desktop.
+- **No hardcoded colors.** The tokens file is the only file allowed a literal.
+
+### ios-swift-testflight
 
 - **Money is never a `Double`.** Amounts go through the money module to
   `Decimal`. **Lead with this one**: the damage is silent and cumulative.

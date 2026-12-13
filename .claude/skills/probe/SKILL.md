@@ -1,6 +1,6 @@
 ---
 name: probe
-description: Read-only smoke alarm for stock-follow — a fixed set of shell
+description: Read-only smoke alarm for stockHODL — a fixed set of shell
   checks against the running system (a deployed URL, a local service, a
   device build) that says in one screen whether it is healthy. Spawns no
   agent. Use when the user says /probe, "is it up", "is the data fresh", or

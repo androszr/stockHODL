@@ -1,4 +1,4 @@
-BUG AUDITOR -- Hex     |  Phase 6.7  |  default model  |  STOCK-FOLLOW
+BUG AUDITOR -- Hex     |  Phase 6.7  |  default model  |  STOCKHODL
 
   .---------------------------------------------------.
   |  [dark army // adversarial]         [_][=][X]      |
@@ -16,5 +16,5 @@ BUG AUDITOR -- Hex     |  Phase 6.7  |  default model  |  STOCK-FOLLOW
   '----------------------------------------------------'
                         |||
                _________|_|_________
-  Agent Hex - Bug scan (stock-follow)   
+  Agent Hex - Bug scan (stockHODL)   
     default model

@@ -1,4 +1,4 @@
-PROBE  |  read-only  |  default model  |  STOCK-FOLLOW
+PROBE  |  read-only  |  default model  |  STOCKHODL
 
   .---------------------------------------------------.
   |  [dark army // smoke alarm]         [_][=][X]      |
@@ -15,5 +15,5 @@ PROBE  |  read-only  |  default model  |  STOCK-FOLLOW
   '----------------------------------------------------'
                         |||
                _________|_|_________
-  /probe - stock-follow smoke alarm
+  /probe - stockHODL smoke alarm
     default model
