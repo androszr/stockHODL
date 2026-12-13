@@ -69,7 +69,7 @@ struct DashboardDayChart: View {
                 ZStack(alignment: .topLeading) {
                     Color.clear
                         .contentShape(Rectangle())
-                        .pressAndHoldScrub { x in
+                        .pressAndHoldScrub(chart: "dashboard_day") { x in
                             guard let x, width > 0 else {
                                 scrubIndex = nil
                                 return

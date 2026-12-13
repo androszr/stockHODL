@@ -153,7 +153,7 @@ struct OptionContractView: View {
                 trades: TradeMark.fromLots(item.map { [$0] } ?? [])
             )
             HStack(alignment: .center, spacing: 8) {
-                RangeTabs(selected: range) { store.range = $0 }
+                RangeTabs(selected: range, chart: "option_contract") { store.range = $0 }
                 // The SAME store's mode as the Options tab chart, deliberately:
                 // one contract and the whole book are the same question asked
                 // at two scales, and a per-screen answer would make the toggle

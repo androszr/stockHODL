@@ -177,7 +177,7 @@ struct DashboardView: View {
                     HStack {
                         QuietSectionHeading(title: "Holdings")
                         Spacer(minLength: 0)
-                        SortMenu(selected: sort) { picked in
+                        SortMenu(selected: sort, list: "dashboard_holdings") { picked in
                             sort = picked
                             picked.remember(for: .dashboard)
                         }
@@ -201,7 +201,7 @@ struct DashboardView: View {
         // Concurrently, not in series: the two fetches are independent, and
         // `APIClient` allows each 20 s, so awaiting them one after the other
         // would pin the spinner for 40 s on a dead connection.
-        .hapticRefreshable {
+        .hapticRefreshable(screen: "dashboard") {
             async let holdings: Void = store.refresh()
             async let strip: Void? = marketStrip?.refresh()
             async let dayLine: Void? = dayChart?.load(force: true)
@@ -296,7 +296,7 @@ struct DashboardView: View {
                 HStack {
                     QuietSectionHeading(title: "Options")
                     Spacer(minLength: 0)
-                    SortMenu(selected: optionsSort) { picked in
+                    SortMenu(selected: optionsSort, list: "dashboard_options") { picked in
                         optionsSort = picked
                         picked.remember(for: .dashboard)
                     }

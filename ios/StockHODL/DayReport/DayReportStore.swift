@@ -81,11 +81,13 @@ final class DayReportStore {
 
     func stepPrev() async {
         guard let day = view?.prevDay else { return }
+        Telemetry.track("day_report_navigated", ["direction": "previous"])
         await load(day: day, kind: selectedKind, portfolioId: portfolioId)
     }
 
     func stepNext() async {
         guard let day = view?.nextDay else { return }
+        Telemetry.track("day_report_navigated", ["direction": "next"])
         await load(day: day, kind: selectedKind, portfolioId: portfolioId)
     }
 
@@ -135,6 +137,7 @@ final class DayReportStore {
     }
 
     private func recordFailure(_ error: Error? = nil) {
+        Telemetry.track("data_refresh_failed", ["screen": "day_report", "error_kind": .string(Telemetry.errorKind(error))])
         stale.connectivityChanged(to: isConnected())
         stale.failed()
         if view == nil {

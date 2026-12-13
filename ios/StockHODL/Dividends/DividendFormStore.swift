@@ -171,6 +171,7 @@ final class DividendFormStore {
                 guard let body = draft.createRequest() else { return }
                 try await client.create(body, token: token)
             }
+            Telemetry.track("dividend_saved", ["is_edit": .bool(editing != nil)])
             errorMessage = nil
             didSave = true
         } catch let APIError.http(_, message) {

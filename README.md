@@ -196,6 +196,9 @@ It fills itself in and stays editable.
 - The phone never contacts a market-data vendor; keys live only on the server.
 - Scheduled jobs refuse any caller without the shared `CRON_SECRET`.
 - Recovery is a local command-line tool, not a web page.
+- Optional anonymous usage telemetry goes from the app to its own server and
+  only from there to PostHog: no amounts, tickers or names, off unless
+  `POSTHOG_PROJECT_KEY` is set ([analytics/events.md](analytics/events.md)).
 - A strict Content-Security-Policy and the usual security headers on every
   response.
 

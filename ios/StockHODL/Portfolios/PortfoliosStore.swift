@@ -43,15 +43,19 @@ final class PortfoliosStore {
     /// rather than matching on a name that may not be unique on screen yet.
     @discardableResult
     func create(name: String) async -> String? {
-        await write { client, token in try await client.create(name: name, token: token) }
+        let id = await write { client, token in try await client.create(name: name, token: token) }
+        if id != nil { Telemetry.track("portfolio_created") }
+        return id
     }
 
     @discardableResult
     func rename(id: String, to name: String) async -> Bool {
-        await write { client, token in
+        let ok = await write { client, token in
             try await client.rename(id: id, to: name, token: token)
             return true
         } != nil
+        if ok { Telemetry.track("portfolio_renamed") }
+        return ok
     }
 
     /// Move one portfolio one slot, submitting the whole resulting order.
@@ -70,18 +74,22 @@ final class PortfoliosStore {
         let moved = next.remove(at: index)
         next.insert(moved, at: target)
 
-        return await write { client, token in
+        let ok = await write { client, token in
             try await client.reorder(ids: next, token: token)
             return true
         } != nil
+        if ok { Telemetry.track("portfolio_reordered") }
+        return ok
     }
 
     @discardableResult
     func delete(id: String) async -> Bool {
-        await write { client, token in
+        let ok = await write { client, token in
             try await client.delete(id: id, token: token)
             return true
         } != nil
+        if ok { Telemetry.track("portfolio_deleted") }
+        return ok
     }
 
     func dismissError() { errorMessage = nil }

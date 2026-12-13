@@ -70,6 +70,7 @@ struct ScrubCallout: View {
 ///
 /// This is the only `LongPressGesture` in the app's chart code.
 private struct PressAndHoldScrub: ViewModifier {
+    let chart: String
     let onChange: (CGFloat?) -> Void
 
     /// True for exactly as long as the hold is engaged; resets by itself when
@@ -95,6 +96,8 @@ private struct PressAndHoldScrub: ViewModifier {
                 .onEnded { _ in onChange(nil) }
             )
             .onChange(of: holding) { _, isHolding in
+                // Once per gesture: the hold engaging is the scrub starting.
+                if isHolding { Telemetry.track("chart_scrubbed", ["chart": .string(chart)]) }
                 if !isHolding { onChange(nil) }
             }
     }
@@ -103,7 +106,8 @@ private struct PressAndHoldScrub: ViewModifier {
 extension View {
     /// Reports the finger's x, in this view's own coordinates, while it is held
     /// down on the view, and `nil` when it lifts or the gesture is cancelled.
-    func pressAndHoldScrub(onChange: @escaping (CGFloat?) -> Void) -> some View {
-        modifier(PressAndHoldScrub(onChange: onChange))
+    /// `chart` names the chart for `chart_scrubbed`.
+    func pressAndHoldScrub(chart: String = "unknown", onChange: @escaping (CGFloat?) -> Void) -> some View {
+        modifier(PressAndHoldScrub(chart: chart, onChange: onChange))
     }
 }

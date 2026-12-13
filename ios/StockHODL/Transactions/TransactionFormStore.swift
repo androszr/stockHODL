@@ -358,14 +358,24 @@ final class TransactionFormStore {
         awaitingNetwork = false
         defer { isSaving = false }
 
+        let telemetry: [String: TelemetryValue] = [
+            "side": .string(draft.side.rawValue),
+            "from_import": .bool(!importedFields.isEmpty),
+        ]
         do {
             if let editing {
                 try await client.update(id: editing, body, token: token)
+                Telemetry.track("transaction_updated", telemetry)
             } else {
                 _ = try await client.create(body, token: token)
+                Telemetry.track("transaction_created", telemetry)
             }
             didSave = true
-        } catch let APIError.http(_, message) {
+        } catch let APIError.http(status, message) {
+            Telemetry.track(
+                "transaction_save_failed",
+                telemetry.merging(["error_kind": .string(Telemetry.errorKind(APIError.http(status: status, message: nil)))]) { a, _ in a }
+            )
             // The server's own words. A 400 names the offending field the same
             // way the web form would, and a 409 explains a conflict this
             // client could not have predicted — a symbol already bound to
@@ -375,6 +385,10 @@ final class TransactionFormStore {
             #if DEBUG
                 print("[transactions] save failed: \(error)")
             #endif
+            Telemetry.track(
+                "transaction_save_failed",
+                telemetry.merging(["error_kind": .string(Telemetry.errorKind(error))]) { a, _ in a }
+            )
             if let offline = LoadFailure.writeMessage(
                 for: error,
                 connected: isConnected(),

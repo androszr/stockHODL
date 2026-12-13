@@ -144,7 +144,7 @@ struct HoldingDayScrubLayer: View {
                 ZStack(alignment: .topLeading) {
                     Color.clear
                         .contentShape(Rectangle())
-                        .pressAndHoldScrub { x in
+                        .pressAndHoldScrub(chart: "holding_day") { x in
                             guard let x, width > 0 else {
                                 scrubIndex = nil
                                 return

@@ -257,7 +257,7 @@ struct HoldingsView: View {
             // Pull to refresh stays available even when the cadence is off,
             // because "the market is closed" is exactly when a user distrusts
             // a stale number and wants to force the question.
-            .hapticRefreshable {
+            .hapticRefreshable(screen: "holdings") {
                 async let refreshed: Void = store.refresh()
                 await dayLines?.load(force: true)
                 await refreshed

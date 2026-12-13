@@ -137,6 +137,7 @@ final class DividendsStore {
     }
 
     private func recordFailure(_ error: Error? = nil) {
+        Telemetry.track("data_refresh_failed", ["screen": "dividends", "error_kind": .string(Telemetry.errorKind(error))])
         stale.connectivityChanged(to: isConnected())
         stale.failed()
         // A list already on screen stays on screen: it was true a moment ago,
@@ -179,6 +180,7 @@ final class DividendsStore {
             failed = true
         }
 
+        Telemetry.track("dividends_synced", ["ok": .bool(!failed)])
         await reload()
         // AFTER the reload, deliberately. A successful reload clears
         // `errorMessage` — as it should, since the list on screen is now
@@ -203,6 +205,7 @@ final class DividendsStore {
 
         do {
             try await client.delete(id: payment.id, token: token)
+            Telemetry.track("dividend_deleted")
         } catch let APIError.http(status, _) where status == 404 {
             // Already gone — deleted on the web, or a second tap. Fall through
             // to the reload rather than complain about a row that is not there.

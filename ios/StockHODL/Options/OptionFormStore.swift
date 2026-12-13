@@ -107,6 +107,9 @@ final class OptionFormStore: Identifiable {
     /// an import that landed here; tapping one calls `adopt(_:)`.
     private(set) var matchAlternatives: [OptionContractRef] = []
 
+    /// A screenshot filled this form — for telemetry's `from_import` only.
+    private var didImport = false
+
     /// Drive the cascade from a read screenshot.
     ///
     /// It DRIVES rather than fills: setting `underlying` fetches the real
@@ -122,6 +125,7 @@ final class OptionFormStore: Identifiable {
     func applyExtraction(_ response: OptionImportResponse) async {
         let extraction = response.extraction
         var unresolved: [String] = []
+        didImport = true
 
         if let quantity = extraction.quantity { self.quantity = quantity }
         if let entryPrice = extraction.entryPrice { self.entryPrice = entryPrice }
@@ -476,7 +480,16 @@ final class OptionFormStore: Identifiable {
             )
         }
 
-        if ok { didSave = true }
+        if ok {
+            didSave = true
+            if case .add = mode {
+                Telemetry.track("option_created", ["from_import": .bool(didImport)])
+            } else {
+                Telemetry.track("option_updated", ["from_import": .bool(didImport)])
+            }
+        } else {
+            Telemetry.track("option_save_failed", ["from_import": .bool(didImport)])
+        }
     }
 
     /// Empty means zero, matching the server's `preprocess`. Sending "" would

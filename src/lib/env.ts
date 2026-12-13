@@ -78,6 +78,18 @@ const serverEnvSchema = z.object({
   APNS_PRIVATE_KEY: z.string().min(1).optional(),
   APNS_BUNDLE_ID: z.string().min(1).optional(),
   APNS_ENVIRONMENT: z.enum(['sandbox', 'production']).optional().default('sandbox'),
+
+  /**
+   * PostHog product telemetry (analytics/events.md). All three OPTIONAL for
+   * the same build-time reason as the keys above. Absent project key =
+   * telemetry is off: `/api/mobile/v1/events` accepts and drops. The project
+   * key (`phc_…`) is PostHog's write-only key; the host defaults to the EU
+   * cloud; the salt keys the anonymous id. Only `src/lib/telemetry/index.ts`
+   * may read them — the single-door rule.
+   */
+  POSTHOG_PROJECT_KEY: z.string().min(1).optional(),
+  POSTHOG_HOST: z.string().url().optional(),
+  POSTHOG_ID_SALT: z.string().min(8).optional(),
 });
 
 let cached: z.infer<typeof serverEnvSchema> | undefined;

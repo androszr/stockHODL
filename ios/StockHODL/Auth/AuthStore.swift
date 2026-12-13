@@ -83,6 +83,7 @@ final class AuthStore {
             #endif
             users.clear()
             state = .signedOut
+            Telemetry.track("session_restored", ["outcome": "no_token"])
             return
         }
         #if DEBUG
@@ -93,12 +94,14 @@ final class AuthStore {
             if let user = try await auth.currentUser(token: token) {
                 users.write(user)
                 state = .signedIn(user)
+                Telemetry.track("session_restored", ["outcome": "valid"])
             } else {
                 // The server SAID no. That is the one answer that clears
                 // everything, because it is the only one that proves anything.
                 try? tokens.clear()
                 users.clear()
                 state = .signedOut
+                Telemetry.track("session_restored", ["outcome": "rejected"])
             }
         } catch {
             // Unreachable server, not a rejected token — so the token stays,
@@ -121,8 +124,10 @@ final class AuthStore {
                     print("[auth] restore could not reach the server — staying on \(remembered.id): \(error)")
                 #endif
                 state = .signedIn(remembered)
+                Telemetry.track("session_restored", ["outcome": "offline_kept"])
             } else {
                 state = .signedOut
+                Telemetry.track("session_restored", ["outcome": "failed"])
             }
         }
     }
@@ -148,6 +153,7 @@ final class AuthStore {
         guard state != .signingIn else { return }
         state = .signingIn
         errorMessage = nil
+        Telemetry.track("sign_in_started", ["method": "passkey"])
 
         do {
             let (options, cookies) = try await auth.authenticationOptions()
@@ -184,9 +190,11 @@ final class AuthStore {
             try tokens.write(token)
             users.write(user)
             state = .signedIn(user)
+            Telemetry.track("sign_in_succeeded", ["method": "passkey"])
         } catch PasskeyError.cancelled {
             // Not a failure. The user closed the sheet.
             state = .signedOut
+            Telemetry.track("sign_in_cancelled", ["method": "passkey"])
         } catch {
             // The user gets one deliberately vague sentence; the developer
             // should not have to. Without this the first on-device failure is
@@ -195,6 +203,7 @@ final class AuthStore {
             #if DEBUG
                 print("[auth] sign-in failed: \(error)")
             #endif
+            Telemetry.track("sign_in_failed", ["method": "passkey", "error_kind": .string(Telemetry.errorKind(error))])
             errorMessage = AuthStore.genericError
             state = .signedOut
         }
@@ -209,6 +218,8 @@ final class AuthStore {
         state = .signingIn
         errorMessage = nil
 
+        Telemetry.track("sign_in_started", ["method": "password"])
+
         do {
             let (token, user) = try await auth.signInWithEmail(email: email, password: password)
 
@@ -216,10 +227,12 @@ final class AuthStore {
             try tokens.write(token)
             users.write(user)
             state = .signedIn(user)
+            Telemetry.track("sign_in_succeeded", ["method": "password"])
         } catch {
             #if DEBUG
                 print("[auth] password sign-in failed: \(error)")
             #endif
+            Telemetry.track("sign_in_failed", ["method": "password", "error_kind": .string(Telemetry.errorKind(error))])
             errorMessage = AuthStore.genericError
             state = .signedOut
         }
@@ -236,6 +249,11 @@ final class AuthStore {
     /// its own schedule, which is the lesser of the two problems by a wide
     /// margin.
     func signOut() async {
+        // Last word while the session still works: post it, then forget the
+        // queue so nothing from this session waits for the next one.
+        Telemetry.track("signed_out")
+        await Telemetry.flush()
+        Telemetry.detach()
         let token = try? tokens.read()
         if let token, !token.isEmpty {
             try? await auth.signOut(token: token)

@@ -47,7 +47,7 @@ struct MarketDetailView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .center, spacing: 8) {
-                        RangeTabs(selected: store.range) { store.range = $0 }
+                        RangeTabs(selected: store.range, chart: "market_detail") { store.range = $0 }
                             .padding(.leading, -16)
 
                         ChartToggle(
@@ -73,7 +73,7 @@ struct MarketDetailView: View {
             }
             .padding(16)
         }
-        .hapticRefreshable {
+        .hapticRefreshable(screen: "market_detail") {
             // Both halves: the header's figure and the chart. The strip's
             // refresh is the same request the Dashboard makes.
             async let chart: Void = store.load()

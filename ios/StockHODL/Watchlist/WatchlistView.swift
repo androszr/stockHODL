@@ -129,7 +129,7 @@ struct WatchlistView: View {
             }
             .padding(.bottom, 24)
         }
-        .hapticRefreshable { await store.refresh() }
+        .hapticRefreshable(screen: "watchlist") { await store.refresh() }
         .haptic(.removed, trigger: store.removalCount)
     }
 

@@ -60,7 +60,7 @@ struct HoldingsHeaderBand: View {
                         .frame(width: 1, height: 24)
                         .padding(.horizontal, 4)
 
-                    SortMenu(selected: sort, onSelect: onSort)
+                    SortMenu(selected: sort, list: "holdings", onSelect: onSort)
 
                     if let manageScope {
                         ScopeManageMenu(

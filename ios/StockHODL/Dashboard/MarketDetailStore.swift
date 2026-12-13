@@ -123,6 +123,7 @@ final class MarketDetailStore {
     }
 
     private func recordFailure() {
+        Telemetry.track("data_refresh_failed", ["screen": "market_detail", "error_kind": .string(Telemetry.errorKind(nil))])
         stale.connectivityChanged(to: isConnected())
         stale.failed()
     }

@@ -45,7 +45,12 @@ struct ScopeChips: View {
                     Chip(
                         title: chip.name,
                         isSelected: chip.id == selected,
-                        action: { onSelect(chip.id) }
+                        action: {
+                            if chip.id != selected {
+                                Telemetry.track("portfolio_scope_changed", ["is_all": .bool(chip.id == LiveStore.allScopeID)])
+                            }
+                            onSelect(chip.id)
+                        }
                     )
                 }
 

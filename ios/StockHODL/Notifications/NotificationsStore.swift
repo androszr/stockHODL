@@ -114,10 +114,12 @@ final class NotificationsStore {
     }
 
     func setPriceAlerts(_ enabled: Bool) async {
+        Telemetry.track("notification_pref_changed", ["pref": "price_alerts", "enabled": .bool(enabled)])
         await apply(priceAlerts: enabled, dailySummary: dailySummaryEnabled)
     }
 
     func setDailySummary(_ enabled: Bool) async {
+        Telemetry.track("notification_pref_changed", ["pref": "daily_summary", "enabled": .bool(enabled)])
         await apply(priceAlerts: priceAlertsEnabled, dailySummary: enabled)
     }
 
@@ -126,6 +128,7 @@ final class NotificationsStore {
     /// prompt for OS permission or register / unregister the device token.
     func setDayReports(_ enabled: Bool) async {
         errorMessage = nil
+        Telemetry.track("notification_pref_changed", ["pref": "day_reports", "enabled": .bool(enabled)])
         guard let bearer = tokenProvider() else { return }
         isBusy = true
         defer { isBusy = false }
@@ -164,6 +167,7 @@ final class NotificationsStore {
         if !wasAnyOn && willAnyBeOn {
             do {
                 let granted = try await center.requestAuthorization(options: [.alert, .sound, .badge])
+                Telemetry.track("push_permission_result", ["granted": .bool(granted)])
                 await refreshAuthorizationStatus()
                 guard granted else { return }
             } catch {

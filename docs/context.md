@@ -426,6 +426,28 @@ Production is `https://sawa-finance.vercel.app`. Raw
 `finance-<hash>-sawa12.vercel.app` URLs 302 to Vercel SSO — that is deployment
 protection, not a broken deploy.
 
+### Product telemetry (2026-12-13)
+
+Anonymous usage events, catalogued in `analytics/events.md` (the analytics
+contract: one wrapper, one catalogue, safe properties). The phone still never
+contacts a vendor: `ios/StockHODL/Telemetry/Telemetry.swift` (app target
+only — not `StockHODLShared`, which the widget compiles; not `Analytics`,
+which is the returns screen) queues events in memory and posts them every
+30 s, at 20 queued, on backgrounding and on sign-out to
+`POST /api/mobile/v1/events` with the ordinary bearer token. The handler is
+the usual guard-and-call; `src/lib/telemetry/batch.ts` (pure, unit-tested)
+keeps only `snake_case` `object_verb` names and string ≤ 64 / integer /
+boolean properties (≤ 50 events, ≤ 20 keys, no `$` keys), sets `app`
+server-side and replaces the account with `sha256(salt:userId)`;
+`src/lib/telemetry/index.ts` is the one reader of `POSTHOG_PROJECT_KEY`,
+`POSTHOG_HOST` (default EU cloud) and `POSTHOG_ID_SALT`, all optional — no
+key means accepted and dropped (204). It never forwards under Vitest and
+never reports a PostHog failure to the app. The app sends nothing under
+XCTest, with UserDefaults `telemetry.optOut` set, or while signed out
+(events wait, capped at 200, and sign-out clears them). No PostHog SDK, no
+new dependency. A `track("…")` the catalogue does not list fails
+`analytics_check.py`.
+
 ### Design system
 
 There is no web product UI. The iPhone app is the only human surface.
@@ -590,7 +612,8 @@ change must work on every iPhone size the app already supports.
   scopes, watchlist, live payload), `transactions` (+`/[id]`), `portfolios`
   (+`/[id]`, `/reorder`), `watchlist` (+`/[instrumentId]`), `fx-rate`,
   `series/portfolio`, `series/price/[symbol]`, `instrument/[symbol]`,
-  `live` and `live/stream`, plus logo, news, options, passkeys, widget.
+  `live` and `live/stream`, plus logo, news, options, passkeys, widget, and
+  `events` (anonymous usage telemetry, § Product telemetry).
 
   **How the phone authenticates (stage S2, 2026-08-17).** Three changes,
   which only make sense read together:

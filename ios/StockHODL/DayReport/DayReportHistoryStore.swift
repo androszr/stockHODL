@@ -116,6 +116,7 @@ final class DayReportHistoryStore {
     }
 
     private func recordFailure(_ error: Error? = nil) {
+        Telemetry.track("data_refresh_failed", ["screen": "day_report_history", "error_kind": .string(Telemetry.errorKind(error))])
         stale.connectivityChanged(to: isConnected())
         stale.failed()
         if items.isEmpty {

@@ -189,7 +189,8 @@ final class WatchlistStore {
     /// Add from a search result. Idempotent on the server's composite key, so
     /// re-adding an already-watched stock is a 200 and a no-op — the tile is
     /// simply already there.
-    func add(_ match: SymbolMatch) async {
+    /// `source` is where the add was tapped, for telemetry only.
+    func add(_ match: SymbolMatch, source: String = "watchlist") async {
         guard let token = tokenProvider(), let body = WatchlistAddRequest(match) else {
             // The only way the body fails to build is an unmapped currency,
             // and inventing one would bind the symbol permanently.
@@ -199,6 +200,7 @@ final class WatchlistStore {
 
         do {
             try await client.add(body, token: token)
+            Telemetry.track("watchlist_item_added", ["source": .string(source)])
             await refresh()
         } catch let APIError.http(_, message) {
             errorMessage = message ?? "Could not add that to your watchlist."
@@ -219,6 +221,7 @@ final class WatchlistStore {
 
         do {
             try await client.remove(instrumentId: item.instrumentId, token: token)
+            Telemetry.track("watchlist_item_removed", ["source": "watchlist"])
             items.removeAll { $0.instrumentId == item.instrumentId }
             removalCount += 1
         } catch let APIError.http(status, _) where status == 404 {

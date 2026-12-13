@@ -234,7 +234,7 @@ struct DividendsView: View {
             }
             .padding(.vertical, 12)
         }
-        .hapticRefreshable { await store.reload() }
+        .hapticRefreshable(screen: "dividends") { await store.reload() }
         .haptic(.removed, trigger: store.removalCount)
     }
 

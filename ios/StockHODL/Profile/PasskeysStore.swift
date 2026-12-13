@@ -80,6 +80,7 @@ final class PasskeysStore {
 
         do {
             try await client.remove(id: item.id, token: token)
+            Telemetry.track("passkey_removed")
         } catch let APIError.http(_, message) {
             // The server's own sentence when it wrote one — "this is your
             // only passkey" is the answer, and a generic failure in its place
@@ -133,6 +134,7 @@ final class PasskeysStore {
                 cookies: cookies,
                 token: token
             )
+            Telemetry.track("passkey_added")
         } catch PasskeyError.cancelled {
             return
         } catch let APIError.http(_, message) {

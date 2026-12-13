@@ -163,7 +163,7 @@ struct InstrumentView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     QuietSectionHeading(title: "Price history")
-                    RangeTabs(selected: store.range) { store.range = $0 }
+                    RangeTabs(selected: store.range, chart: "instrument") { store.range = $0 }
                         .padding(.leading, -16)
 
                     // Line or candles read the same payload; ValueChart falls
@@ -232,7 +232,7 @@ struct InstrumentView: View {
             }
             .padding(16)
         }
-        .hapticRefreshable { await store.load() }
+        .hapticRefreshable(screen: "instrument") { await store.load() }
     }
 
     @ViewBuilder
@@ -690,6 +690,6 @@ private struct SeededHeader: View {
             }
             .padding(16)
         }
-        .hapticRefreshable { @MainActor in retry() }
+        .hapticRefreshable(screen: "instrument") { @MainActor in retry() }
     }
 }

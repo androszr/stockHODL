@@ -72,6 +72,17 @@ All from the server; the phone never contacts a vendor.
 - **Apple Push Notification service** (optional, `APNS_*`) for price alerts,
   the morning brief and the close summary. A push carries the ticker or the
   day's figure you asked to be told about, in plaintext as far as Apple.
+- **PostHog** (optional, `POSTHOG_PROJECT_KEY`) for anonymous usage events.
+  The app posts them to its own server (`/api/mobile/v1/events`), and only
+  the server forwards them, so the phone still talks to no vendor. What is
+  sent: which screen was opened, which action succeeded or failed and why in
+  a word, the app version, platform and build — under an id derived by
+  hashing your account id with a salt, never the account id or your email,
+  with no person profile. Never amounts, prices, quantities, tickers, names,
+  emails, portfolio names, notes, search text or URLs; the server drops any
+  property that is not a short string, a number or a boolean. Without the key
+  the events are dropped on arrival. The catalogue is
+  [analytics/events.md](analytics/events.md).
 
 ## What is stored
 

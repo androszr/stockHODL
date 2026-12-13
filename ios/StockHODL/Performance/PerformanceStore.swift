@@ -149,6 +149,7 @@ final class PerformanceStore {
     }
 
     private func recordFailure(month: String) {
+        Telemetry.track("data_refresh_failed", ["screen": "performance", "error_kind": .string(Telemetry.errorKind(nil))])
         stale.connectivityChanged(to: isConnected())
         stale.failed()
         if months[month] == nil { failedMonth = month }
@@ -165,11 +166,13 @@ final class PerformanceStore {
 
     func showPrevious() async {
         guard canShowPrevious, let month = PerformanceMonthMath.previous(of: visibleMonth) else { return }
+        Telemetry.track("performance_month_changed", ["direction": "previous"])
         await show(month: month)
     }
 
     func showNext() async {
         guard canShowNext, let month = PerformanceMonthMath.next(of: visibleMonth) else { return }
+        Telemetry.track("performance_month_changed", ["direction": "next"])
         await show(month: month)
     }
 

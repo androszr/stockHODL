@@ -128,6 +128,7 @@ final class DashboardDayChartStore {
     }
 
     private func recordFailure() {
+        Telemetry.track("data_refresh_failed", ["screen": "dashboard_day_chart", "error_kind": .string(Telemetry.errorKind(nil))])
         stale.connectivityChanged(to: isConnected())
         stale.failed()
     }

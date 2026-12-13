@@ -130,6 +130,7 @@ final class TransactionsStore {
     }
 
     private func recordFailure(_ error: Error? = nil) {
+        Telemetry.track("data_refresh_failed", ["screen": "transactions", "error_kind": .string(Telemetry.errorKind(error))])
         stale.connectivityChanged(to: isConnected())
         stale.failed()
         // Only when there is nothing on screen. A failed refresh over a
@@ -151,6 +152,7 @@ final class TransactionsStore {
 
         do {
             try await client.delete(id: row.id, token: token)
+            Telemetry.track("transaction_deleted", ["screen": "transactions"])
             rows.removeAll { $0.id == row.id }
             removalCount += 1
             // The cache has to follow the deletion, or the next cold launch

@@ -336,6 +336,7 @@ final class LiveStore {
     }
 
     private func recordFailure(_ error: Error? = nil) {
+        Telemetry.track("data_refresh_failed", ["screen": "holdings", "error_kind": .string(Telemetry.errorKind(error))])
         stale.connectivityChanged(to: isConnected())
         stale.failed()
         // A failure with something already on screen is a staleness problem,

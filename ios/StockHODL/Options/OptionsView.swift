@@ -143,7 +143,7 @@ struct OptionsView: View {
             .padding(.horizontal, QuietDesign.Space.page)
             .padding(.bottom, 24)
         }
-        .hapticRefreshable {
+        .hapticRefreshable(screen: "options") {
             async let options: Void = store.refresh()
             async let lines: Void = dayLines?.load(force: true) ?? ()
             _ = await (options, lines)
@@ -157,7 +157,7 @@ struct OptionsView: View {
             Text("Period")
                 .font(QuietDesign.TypeRole.metadata)
                 .foregroundStyle(Color(Tokens.textMuted))
-            RangeTabs(selected: store.range) { store.range = $0 }
+            RangeTabs(selected: store.range, chart: "options") { store.range = $0 }
                 .padding(.horizontal, -16)
             Text("Metric")
                 .font(QuietDesign.TypeRole.metadata)
@@ -213,7 +213,7 @@ struct OptionsView: View {
                 .accessibilityAddTraits(store.showExpired ? [.isSelected] : [])
             }
             Spacer(minLength: 0)
-            SortMenu(selected: store.sort) { store.sort = $0 }
+            SortMenu(selected: store.sort, list: "options") { store.sort = $0 }
         }
     }
 

@@ -122,6 +122,7 @@ final class AnalyticsStore {
     }
 
     private func recordFailure(_ error: Error? = nil) {
+        Telemetry.track("data_refresh_failed", ["screen": "analytics", "error_kind": .string(Telemetry.errorKind(error))])
         stale.connectivityChanged(to: isConnected())
         stale.failed()
         // Figures already on screen stay on screen: they were true a moment
@@ -176,6 +177,7 @@ final class AnalyticsStore {
         }
         do {
             try await targetsClient.put(portfolioId: portfolioId, rows: rows, token: token)
+            Telemetry.track("allocation_targets_saved", ["row_count": .int(rows.count)])
         } catch let APIError.http(_, message) {
             // The server's own words — "Unknown instrument." and the
             // validation bounds read better than anything restated here.

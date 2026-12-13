@@ -42,19 +42,20 @@ final class ImportStore {
     private var sequence = 0
 
     func readTransaction(_ image: PlatformImage) async -> TransactionImportResponse? {
-        await read(image) { base64, token in
+        await read(image, kind: "transaction") { base64, token in
             try await self.client.transaction(imageBase64: base64, token: token)
         }
     }
 
     func readOption(_ image: PlatformImage) async -> OptionImportResponse? {
-        await read(image) { base64, token in
+        await read(image, kind: "option") { base64, token in
             try await self.client.option(imageBase64: base64, token: token)
         }
     }
 
     private func read<T>(
         _ image: PlatformImage,
+        kind: String,
         _ call: @escaping (String, String) async throws -> T
     ) async -> T? {
         guard let token = tokenProvider() else {
@@ -66,6 +67,10 @@ final class ImportStore {
 
         sequence += 1
         let mine = sequence
+        Telemetry.track("screenshot_import_started", ["kind": .string(kind)])
+        let failed = { (reason: String) in
+            Telemetry.track("screenshot_import_failed", ["kind": .string(kind), "error_kind": .string(reason)])
+        }
         #if DEBUG
             print("[import] #\(mine) starting read, source image \(Int(image.size.width))x\(Int(image.size.height))")
         #endif
@@ -90,12 +95,14 @@ final class ImportStore {
             #if DEBUG
                 print("[import] #\(mine) image too large even after downscale")
             #endif
+            failed("image_too_large")
             errorMessage = "That picture is too big even after shrinking it. Try a screenshot rather than a photo."
             return nil
         } catch {
             #if DEBUG
                 print("[import] #\(mine) image prep failed: \(error)")
             #endif
+            failed("image_unreadable")
             errorMessage = "That file could not be read as an image."
             return nil
         }
@@ -113,10 +120,12 @@ final class ImportStore {
             #if DEBUG
                 print("[import] #\(mine) succeeded")
             #endif
+            Telemetry.track("screenshot_import_succeeded", ["kind": .string(kind)])
             return result
         } catch let APIError.http(status, message) {
             guard mine == sequence else { return nil }
             isRateLimited = status == 429
+            failed(status == 429 ? "rate_limited" : Telemetry.errorKind(APIError.http(status: status, message: nil)))
             #if DEBUG
                 print("[import] #\(mine) server refused: status=\(status) message=\(message ?? "nil")")
             #endif
@@ -130,6 +139,7 @@ final class ImportStore {
             #if DEBUG
                 print("[import] #\(mine) response did not match the expected shape: \(underlying)")
             #endif
+            failed("decoding")
             errorMessage = "Could not read that screenshot."
             return nil
         } catch let APIError.transport(underlying) {
@@ -137,6 +147,7 @@ final class ImportStore {
             #if DEBUG
                 print("[import] #\(mine) network transport failed: \(underlying)")
             #endif
+            failed("network")
             errorMessage = "Could not read that screenshot."
             return nil
         } catch {
@@ -144,6 +155,7 @@ final class ImportStore {
             #if DEBUG
                 print("[import] #\(mine) read failed: \(error)")
             #endif
+            failed(Telemetry.errorKind(error))
             errorMessage = "Could not read that screenshot."
             return nil
         }

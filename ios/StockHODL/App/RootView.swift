@@ -60,7 +60,10 @@ struct RootView: View {
                 SignedInView(auth: store, user: user)
             }
         }
-        .task { await store.restore() }
+        .task {
+            Telemetry.track("app_opened")
+            await store.restore()
+        }
         // A cold or backgrounded launch via the private URL scheme
         // (`stockhodl://ticker/AAPL`, `stockhodl://day-report/…`, or a widget
         // tap: `stockhodl://holdings`, `…://options`, `…://dashboard`) — the
@@ -69,6 +72,7 @@ struct RootView: View {
         // `SignedInView` exists yet.
         .onOpenURL { url in
             guard let destination = PushDeepLink.destination(from: url) else { return }
+            Telemetry.track("deep_link_opened", ["source": "url", "destination": .string(Telemetry.caseName(destination))])
             PushCoordinator.shared.pendingDestination = destination
         }
     }
@@ -231,6 +235,18 @@ struct SignedInView: View {
             // so returning shows the normal grid rather than yesterday's edit.
             isEditingWatchlist = false
         }
+        // The one place screens are counted: a tab switch and a push or pop
+        // both land here, once, as the screen now on top. A route sends its
+        // case name only — never the ticker or key it carries.
+        .onChange(of: screenName, initial: true) { previous, screen in
+            Telemetry.track("screen_viewed", ["screen": .string(screen)])
+            if screen == "instrument", previous != screen {
+                Telemetry.track("instrument_opened", ["source": .string(previous)])
+            }
+        }
+        .onChange(of: isSearching) { _, searching in
+            if searching { Telemetry.track("search_opened") }
+        }
         // The edge that used to have nobody listening. A phone regaining
         // signal now reloads every started store within a frame, instead of
         // waiting for the user to background the app or pull to refresh.
@@ -253,7 +269,7 @@ struct SignedInView: View {
                 form: TransactionFormStore.live(editing: nil, auth: auth),
                 recents: recents,
                 onOpen: { symbol in paths[tab, default: []].append(.instrument(symbol)) },
-                onWatch: { match in Task { await watchlist?.add(match) } },
+                onWatch: { match in Task { await watchlist?.add(match, source: "search") } },
                 isWatched: { symbol in watchlist?.items.contains { $0.symbol == symbol } == true }
             )
         }
@@ -304,6 +320,7 @@ struct SignedInView: View {
             // the very first refresh is even attempted, and `start()` is
             // idempotent.
             reachability.start()
+            Telemetry.attach { [auth] in auth.sessionToken }
             if live == nil { live = LiveStore.live(auth: auth) }
             if watchlist == nil { watchlist = WatchlistStore.live(auth: auth) }
             if portfolios == nil { portfolios = PortfoliosStore.live(auth: auth) }
@@ -455,6 +472,10 @@ struct SignedInView: View {
     /// Foreground and background, forwarded to every store that owns a live
     /// cadence. Each one decides for itself whether it has anything to resume.
     private func sceneChanged(toActive active: Bool) {
+        if !active {
+            Telemetry.track("app_backgrounded")
+            Task { await Telemetry.flush() }
+        }
         live?.scenePhaseChanged(toActive: active)
         watchlist?.scenePhaseChanged(toActive: active)
         options?.scenePhaseChanged(toActive: active)
@@ -508,6 +529,11 @@ struct SignedInView: View {
     }
 
     private var currentDestination: Route? { paths[tab]?.last }
+
+    /// What `screen_viewed` reports: the pushed route's case name, or the tab.
+    private var screenName: String {
+        currentDestination.map { Telemetry.caseName($0) } ?? tab.rawValue
+    }
 
     private var topBarMode: TopBarMode {
         guard let destination = currentDestination else { return .brand }

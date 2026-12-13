@@ -37,7 +37,7 @@ struct PortfolioChartSection: View {
                 Text("Period")
                     .font(QuietDesign.TypeRole.metadata)
                     .foregroundStyle(Color(Tokens.textMuted))
-                RangeTabs(selected: store.range) { store.range = $0 }
+                RangeTabs(selected: store.range, chart: "portfolio") { store.range = $0 }
                     .padding(.horizontal, -16)
 
                 Text("Metric")

@@ -103,6 +103,7 @@ extension AppDelegate {
     ) {
         if let urlString = response.notification.request.content.userInfo["url"] as? String,
            let destination = PushDeepLink.destination(fromURLString: urlString) {
+            Telemetry.track("deep_link_opened", ["source": "notification", "destination": .string(Telemetry.caseName(destination))])
             Task { @MainActor in
                 PushCoordinator.shared.pendingDestination = destination
             }

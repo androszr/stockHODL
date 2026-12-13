@@ -54,18 +54,24 @@ extension View {
     }
 
     /// `.refreshable` that taps once when the refresh has FINISHED.
-    func hapticRefreshable(_ action: @escaping @Sendable () async -> Void) -> some View {
-        modifier(HapticRefreshable(action: action))
+    /// `screen` names the screen for `screen_refreshed` (analytics/events.md).
+    func hapticRefreshable(
+        screen: String = "unknown",
+        _ action: @escaping @Sendable () async -> Void
+    ) -> some View {
+        modifier(HapticRefreshable(screen: screen, action: action))
     }
 }
 
 private struct HapticRefreshable: ViewModifier {
+    let screen: String
     let action: @Sendable () async -> Void
     @State private var completed = 0
 
     func body(content: Content) -> some View {
         content
             .refreshable {
+                Telemetry.track("screen_refreshed", ["screen": .string(screen)])
                 await action()
                 completed += 1
             }

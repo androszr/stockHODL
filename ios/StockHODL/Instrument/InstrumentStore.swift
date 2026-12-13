@@ -163,6 +163,7 @@ final class InstrumentStore {
         do {
             if isWatched {
                 try await watchlist.remove(instrumentId: detail.instrumentId, token: token)
+                Telemetry.track("watchlist_item_removed", ["source": "instrument"])
                 watchOverride = false
                 watchToggleCount += 1
             } else {
@@ -175,6 +176,7 @@ final class InstrumentStore {
                     ),
                     token: token
                 )
+                Telemetry.track("watchlist_item_added", ["source": "instrument"])
                 watchOverride = true
                 watchToggleCount += 1
             }
@@ -253,6 +255,7 @@ final class InstrumentStore {
                 PriceTargetCreateRequest(instrumentId: detail.instrumentId, targetPrice: price),
                 token: token
             )
+            Telemetry.track("price_target_created")
             let gone = deletingTargetIds.union(removedTargetIds)
             targetsOverride = response.targets.filter { !gone.contains($0.id) }
             statusOverride = response.status
@@ -286,6 +289,7 @@ final class InstrumentStore {
 
         do {
             let response = try await client.deleteTarget(id: target.id, token: token)
+            Telemetry.track("price_target_deleted")
             removedTargetIds.insert(target.id)
             let adopted = response.targets.isEmpty ? priceTargets : response.targets
             let gone = deletingTargetIds.union(removedTargetIds)
@@ -323,6 +327,7 @@ final class InstrumentStore {
 
         do {
             try await transactionsClient.delete(id: row.id, token: token)
+            Telemetry.track("transaction_deleted", ["screen": "instrument"])
         } catch let APIError.http(status, _) where status == 404 {
             // Already gone — deleted from the web, or a second tap. Reload
             // below shows the current, correct state either way.
@@ -426,6 +431,7 @@ final class InstrumentStore {
     }
 
     private func recordFailure(_ error: Error? = nil) {
+        Telemetry.track("data_refresh_failed", ["screen": "instrument", "error_kind": .string(Telemetry.errorKind(error))])
         stale.connectivityChanged(to: isConnected())
         stale.failed()
         // Only shout when there is nothing on screen. A refresh that fails

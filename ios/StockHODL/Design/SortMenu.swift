@@ -28,6 +28,8 @@ extension OptionsSort: SortOption {}
 /// button itself.
 struct SortMenu<Option: SortOption>: View {
     let selected: Option
+    /// Which list this orders, for `list_sorted`.
+    var list: String = "unknown"
     let onSelect: (Option) -> Void
 
     var body: some View {
@@ -37,7 +39,12 @@ struct SortMenu<Option: SortOption>: View {
             // single-selection group rather than N unrelated buttons.
             Picker(
                 "Sort",
-                selection: Binding(get: { selected }, set: onSelect)
+                selection: Binding(get: { selected }, set: { picked in
+                    if picked != selected {
+                        Telemetry.track("list_sorted", ["list": .string(list), "sort": .string(Telemetry.caseName(picked))])
+                    }
+                    onSelect(picked)
+                })
             ) {
                 ForEach(Array(Option.allCases), id: \.self) { option in
                     Text(option.label)

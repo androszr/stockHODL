@@ -154,6 +154,7 @@ final class HoldingsDayLinesStore {
     }
 
     private func recordFailure() {
+        Telemetry.track("data_refresh_failed", ["screen": "holdings_day_lines", "error_kind": .string(Telemetry.errorKind(nil))])
         stale.connectivityChanged(to: isConnected())
         stale.failed()
     }

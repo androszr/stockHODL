@@ -24,6 +24,8 @@ extension ChartRange: ChartRangeOption {}
 /// row of pills keeps every label readable and matches `range-tabs.tsx`.
 struct RangeTabs<Range: ChartRangeOption>: View {
     let selected: Range
+    /// Which chart this row drives, for `chart_range_changed`.
+    var chart: String = "unknown"
     let onSelect: (Range) -> Void
 
     var body: some View {
@@ -31,6 +33,9 @@ struct RangeTabs<Range: ChartRangeOption>: View {
             HStack(spacing: 6) {
                 ForEach(Array(Range.allCases), id: \.self) { range in
                     RangePill(label: range.label, isSelected: range == selected) {
+                        if range != selected {
+                            Telemetry.track("chart_range_changed", ["chart": .string(chart), "range": .string(range.label)])
+                        }
                         onSelect(range)
                     }
                 }

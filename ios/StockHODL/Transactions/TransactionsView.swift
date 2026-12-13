@@ -111,7 +111,7 @@ struct TransactionsView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .hapticRefreshable { await store.load() }
+        .hapticRefreshable(screen: "transactions") { await store.load() }
         .haptic(.removed, trigger: store.removalCount)
     }
 }

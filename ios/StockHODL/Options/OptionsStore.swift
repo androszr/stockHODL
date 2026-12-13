@@ -269,6 +269,7 @@ final class OptionsStore {
     }
 
     private func recordFailure(_ error: Error? = nil) {
+        Telemetry.track("data_refresh_failed", ["screen": "options", "error_kind": .string(Telemetry.errorKind(error))])
         stale.connectivityChanged(to: isConnected())
         stale.failed()
         // Only with nothing on screen. A failed refresh over a painted book is
@@ -402,6 +403,7 @@ final class OptionsStore {
         guard let token = tokenProvider() else { return }
         do {
             try await client.remove(lotID: lotID, token: token)
+            Telemetry.track("option_removed")
             removalCount += 1
             await refresh()
             await loadSeries()
