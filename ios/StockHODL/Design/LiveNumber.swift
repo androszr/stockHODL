@@ -69,6 +69,14 @@ struct LiveNumberModifier: ViewModifier {
                         .transition(.opacity)
                 }
             }
+            // The roll animates the digits only, never the figure's place on
+            // screen. SwiftUI pushes a parent's move down to the leaf Text, so
+            // when a tick both changes this text AND re-sorts the grid (the
+            // Dashboard sorts by Value), the tile jumped unanimated while the
+            // Text animated its frame from the old slot and was drawn below
+            // its tile. The group resolves its position in the parent's own
+            // (unanimated) transaction before the roll sees it.
+            .geometryGroup()
             .onAppear { previous = text }
             .onChange(of: text) { _, new in
                 let token = LiveNumberRules.flashToken(
