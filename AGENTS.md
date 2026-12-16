@@ -103,6 +103,7 @@ any of this.
 | `/deploy-web` | runbook for CI, preview and production deploys (push to main = deploy) | confirmation the deploy landed |
 | `/app-audit` | entitlement drift, privacy strings, ATS, money-as-Double, background registration, then the app reviewer | a verdict |
 | `/release-ios` | runbook for the TestFlight upload a push to main sets in motion, and the one-time App Store Connect setup | confirmation the build reached the phone |
+| `/taste <source>` | capture a source's look as `taste/<slug>/index.html`, checked | a checked canvas, a knowledge note |
 
 Skills live in `.claude/skills/` (canonical) and are byte-copied to
 `.agents/skills/` for Codex and Grok by Dark Army's agent-pack sync. **Never edit a
