@@ -46,6 +46,37 @@ export const FX_CAPTION = 'PLN per 1 USD';
 /** Rates print four decimals everywhere: 3,7955, never 3,80. */
 export const FX_FRACTION_DIGITS = 4;
 
+/**
+ * Past this, the newest bar is too old to pass as the current rate and the
+ * caption says when it is from (2026-12-16). A trading pair prints a bar
+ * every few minutes on a real-time feed, so half an hour of silence means
+ * the feed is not live: the weekend, a rate-limited instance answering with
+ * held bars, or — the case that froze the tile all day — a currency
+ * entitlement whose aggregates are END-OF-DAY, where today's bars never
+ * arrive and the newest bar is always yesterday's last.
+ */
+export const FX_STALE_AFTER_MS = 30 * 60_000;
+
+const asOfFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Warsaw',
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/**
+ * The tile's caption: the unit alone while the rate is current, the unit
+ * plus "as of <Warsaw date and time>" once the newest bar is older than
+ * {@link FX_STALE_AFTER_MS}. Server-authored, so an installed phone shows it
+ * with no app update; `caption` already wraps rather than truncates.
+ */
+export function fxCaption(tipMs: number | null | undefined, nowMs: number): string {
+  if (tipMs == null || nowMs - tipMs <= FX_STALE_AFTER_MS) return FX_CAPTION;
+  return `${FX_CAPTION} · as of ${asOfFormat.format(tipMs)}`;
+}
+
 /** The pure output: formatted strings and a downsampled spark, nothing else. */
 export interface FxFigures {
   /** `fmtDecimal(tip, 4, 4)`, or null when there is no tip. */
@@ -56,6 +87,8 @@ export interface FxFigures {
   spark: ChartPoint[];
   /** Five UTC-day moves on the daily closes, FX bands; absent when ungradable. */
   trend?: TrendSlot[];
+  /** Epoch ms of the bar `last` was read from; absent when there is none. */
+  tipMs?: number;
 }
 
 export const NULL_FX_FIGURES: Readonly<FxFigures> = Object.freeze({
@@ -146,5 +179,5 @@ export function composeFxFigures(
   const points: ChartPoint[] = intradayCandles.map((candle) => ({ t: candle.t, v: candle.close }));
   const spark = downsample(sliceLastUtcDays(points, 1));
 
-  return { last, dayPct, spark, trend: fxTrend(dailyCandles) };
+  return { last, dayPct, spark, trend: fxTrend(dailyCandles), tipMs: tip.t };
 }

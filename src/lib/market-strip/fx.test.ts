@@ -6,8 +6,10 @@ import {
   composeFxFigures,
   FX_CAPTION,
   FX_PAIR_LABEL,
+  FX_STALE_AFTER_MS,
   FX_TICKER,
   fxBaseClose,
+  fxCaption,
   sliceLastUtcDays,
   utcDateISOAt,
 } from './fx';
@@ -175,5 +177,39 @@ describe('composeFxFigures', () => {
     expect(FX_TICKER).toBe('C:USDPLN');
     expect(FX_PAIR_LABEL).toBe('USD/PLN');
     expect(FX_CAPTION).toBe('PLN per 1 USD');
+  });
+});
+
+describe('fxCaption — a frozen rate never reads as live', () => {
+  // 2026-12-16 17:42 UTC: a Wednesday afternoon, US market open.
+  const NOW = Date.UTC(2026, 11, 16, 17, 42);
+
+  it('is the bare unit while the newest bar is recent', () => {
+    expect(fxCaption(NOW - 5 * 60_000, NOW)).toBe('PLN per 1 USD');
+    expect(fxCaption(NOW - FX_STALE_AFTER_MS, NOW)).toBe('PLN per 1 USD');
+  });
+
+  it('is the bare unit when there is no tip at all (the tile already says "—")', () => {
+    expect(fxCaption(null, NOW)).toBe('PLN per 1 USD');
+    expect(fxCaption(undefined, NOW)).toBe('PLN per 1 USD');
+  });
+
+  it('names the tip in Warsaw time once it is older than the threshold', () => {
+    // 15:00 UTC is 16:00 in Warsaw (CET, winter).
+    expect(fxCaption(Date.UTC(2026, 11, 16, 15, 0), NOW)).toBe('PLN per 1 USD · as of 16 Dec, 16:00');
+  });
+
+  it('flags the end-of-day entitlement: the newest minute bar is yesterday\'s last, all day long', () => {
+    // What an END-OF-DAY currency plan answers mid-session: the window runs
+    // to "now", but the newest bar it holds is the previous UTC day's 23:55.
+    const yesterday = Date.UTC(2026, 11, 15);
+    const minutes = [
+      candle(yesterday + 23 * HOUR, '4.1400'),
+      candle(yesterday + 23 * HOUR + 55 * 60_000, '4.1417'),
+    ];
+    const figures = composeFxFigures([daily(yesterday - DAY, '4.1537'), daily(yesterday, '4.1417')], minutes);
+
+    expect(figures.tipMs).toBe(yesterday + 23 * HOUR + 55 * 60_000);
+    expect(fxCaption(figures.tipMs, NOW)).toBe('PLN per 1 USD · as of 16 Dec, 00:55');
   });
 });

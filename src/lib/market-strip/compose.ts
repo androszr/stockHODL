@@ -9,7 +9,7 @@ import type { ChartPoint } from '@/lib/charts/series';
 import { quoteFigures, type HoldingQuote, type LiveMarket } from '@/lib/holdings/live-payload';
 import type { MarketSessionInfo } from '@/lib/market-data/provider';
 
-import { FX_CAPTION, FX_PAIR_LABEL, type FxFigures } from './fx';
+import { FX_PAIR_LABEL, fxCaption, type FxFigures } from './fx';
 
 /**
  * The Dashboard index strip's payload composition — pure and isomorphic like
@@ -99,6 +99,8 @@ export function composeMarketStrip(
   fx: FxFigures,
   /** Proxy symbol → its strip; absent entries render no lights. */
   trendBySymbol: ReadonlyMap<string, TrendSlot[]> = new Map(),
+  /** Injected for tests; what the fx caption measures the tip's age against. */
+  nowMs: number = Date.now(),
 ): MarketStripPayloadContract {
   const tiles: IndexTileContract[] = INDEX_PROXIES.map((proxy) => {
     const figures = quoteFigures(quotes.get(proxy.proxySymbol), 'USD');
@@ -117,13 +119,13 @@ export function composeMarketStrip(
   const fxTile: CurrencyTileContract = {
     key: 'USDPLN',
     pairLabel: FX_PAIR_LABEL,
-    caption: FX_CAPTION,
+    caption: fxCaption(fx.tipMs, nowMs),
     last: fx.last,
     dayPct: fx.dayPct,
     trend: fx.trend,
     spark: [...fx.spark],
   };
 
-  const liveMarket: LiveMarket = { ...market, serverNowMs: Date.now() };
+  const liveMarket: LiveMarket = { ...market, serverNowMs: nowMs };
   return { tiles, fx: fxTile, market: liveMarket };
 }

@@ -94,7 +94,9 @@ export const currencyTileSchema = z.object({
   key: marketTileKeySchema,
   /** 'USD/PLN'. */
   pairLabel: displayStringSchema,
-  /** 'PLN per 1 USD' — the unit of the figure, rendered under the title. */
+  /** 'PLN per 1 USD' — the unit of the figure, rendered under the title.
+   *  Suffixed ' · as of <Warsaw date, time>' when the newest bar is more than
+   *  30 minutes old, so a frozen rate never reads as live (`fxCaption`). */
   caption: displayStringSchema,
   /** Four-decimal pre-formatted rate; null when the vendor answered nothing. */
   last: displayStringSchema.nullable(),

@@ -191,6 +191,23 @@ describe('composeMarketStrip', () => {
     expect(payload.fx.spark).not.toBe(FX.spark);
   });
 
+  it('says how old the rate is when the newest fx bar is stale, and nothing while it is fresh', () => {
+    const now = Date.UTC(2026, 11, 16, 17, 42);
+    const fresh = composeMarketStrip(allQuotes(), new Map(), MARKET, { ...FX, tipMs: now - 60_000 }, new Map(), now);
+    const frozen = composeMarketStrip(
+      allQuotes(),
+      new Map(),
+      MARKET,
+      { ...FX, tipMs: Date.UTC(2026, 11, 15, 23, 55) },
+      new Map(),
+      now,
+    );
+
+    expect(fresh.fx.caption).toBe('PLN per 1 USD');
+    expect(frozen.fx.caption).toBe('PLN per 1 USD · as of 16 Dec, 00:55');
+    expect(frozen.fx.last).toBe('3,7955');
+  });
+
   it('a degraded fx tile does not disturb the three index tiles', () => {
     const payload = composeMarketStrip(allQuotes(), new Map([['SPY', SPARK]]), MARKET, {
       ...NULL_FX_FIGURES,
